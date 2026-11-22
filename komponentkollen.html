@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Komponentkollen – quiz om elektronikkomponenter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1a17; --panel:#16241f; --panel2:#1d2f29; --line:#2c4339;
+    --text:#e8efe9; --muted:#9db3a8; --copper:#e0a458; --green:#4cc38a; --red:#ef6b5b;
+    --trace:#2f5a47;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif}
+  body{
+    min-height:100vh;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.04) 1px, transparent 0);
+    background-size:22px 22px;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  header .logo{width:34px;height:34px;color:var(--copper)}
+  header h1{font-size:20px;margin:0;letter-spacing:.2px}
+  header h1 span{color:var(--copper)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .lead{color:var(--muted);line-height:1.5;margin:0 0 18px}
+  .modes{display:grid;gap:10px}
+  .mode{display:flex;align-items:center;gap:14px;text-align:left;width:100%;
+    background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--text);
+    font:inherit;cursor:pointer;transition:border-color .15s, transform .1s}
+  .mode:hover{border-color:var(--copper)}
+  .mode:active{transform:scale(.99)}
+  .mode .ic{width:46px;height:30px;flex:none;color:var(--copper)}
+  .mode b{display:block;font-size:16px}
+  .mode small{color:var(--muted);font-size:13px}
+  .mode .best{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);white-space:nowrap}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px;color:var(--muted)}
+  .topbar .stat{font-family:'JetBrains Mono',monospace}
+  .topbar .streak{color:var(--copper)}
+  .progress{height:6px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-bottom:16px}
+  .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--copper),#f3c98b);width:0;transition:width .3s}
+  .qtype{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--copper)}
+  .qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+  .lvbadge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap;border:1px solid}
+  .lvbadge.l1{color:#7fe0ae;background:rgba(76,195,138,.12);border-color:rgba(76,195,138,.45)}
+  .lvbadge.l2{color:#f3c98b;background:rgba(224,164,88,.12);border-color:rgba(224,164,88,.45)}
+  .lvbadge.l3{color:#ff9d8f;background:rgba(239,107,91,.12);border-color:rgba(239,107,91,.45)}
+  .rv .lvbadge{float:right;margin-left:8px;font-size:11px;padding:1px 7px}
+  .prompt{font-size:20px;font-weight:500;line-height:1.35;margin:0 0 14px}
+  .figure{background:#0b1411;border:1px solid var(--line);border-radius:12px;display:flex;justify-content:center;align-items:center;
+    padding:18px;margin-bottom:16px;color:#f1f5f2}
+  .figure svg{width:100%;max-width:300px;height:auto}
+  .figure.wide{padding:12px 8px}
+  .bignum{font-family:'JetBrains Mono',monospace;font-size:32px;letter-spacing:2px;color:var(--copper);padding:14px 0}
+  .bignum sub{font-size:14px;color:var(--muted);margin-left:4px;letter-spacing:0}
+  .opts{display:grid;gap:10px}
+  .opts.grid{grid-template-columns:1fr 1fr}
+  .opt{background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;color:var(--text);font:inherit;font-size:16px;
+    padding:14px;text-align:left;cursor:pointer;transition:border-color .15s, background .15s;display:flex;align-items:center;gap:10px}
+  .opt:hover:not(:disabled){border-color:var(--copper)}
+  .opt .k{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+  .opt.sym{justify-content:center;padding:10px;color:#f1f5f2;position:relative}
+  .opt.sym .k{position:absolute;top:6px;left:6px}
+  .opt.sym svg{width:100%;height:auto;max-height:80px}
+  .opt:disabled{cursor:default}
+  .opt.right{border-color:var(--green);background:rgba(76,195,138,.13)}
+  .opt.wrong{border-color:var(--red);background:rgba(239,107,91,.13)}
+  .opt.dim{opacity:.45}
+  .feedback{margin-top:14px;border-radius:12px;padding:14px;line-height:1.5;font-size:15px;display:none}
+  .feedback.show{display:block}
+  .feedback.ok{background:rgba(76,195,138,.1);border:1px solid rgba(76,195,138,.4)}
+  .feedback.bad{background:rgba(239,107,91,.1);border:1px solid rgba(239,107,91,.4)}
+  .feedback b{display:block;margin-bottom:4px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--copper);color:#1b130a;border:0;border-radius:12px;
+    font:inherit;font-weight:700;font-size:16px;padding:13px 20px;cursor:pointer;width:100%;margin-top:14px}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500}
+  .btn:hover{filter:brightness(1.07)}
+  .hidden{display:none !important}
+  details.table{margin:-4px 0 14px;font-size:14px;color:var(--muted)}
+  details.table summary{cursor:pointer;color:var(--copper)}
+  .cc{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 14px;margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:12.5px}
+  .cc div{display:flex;align-items:center;gap:8px}
+  .sw{width:14px;height:14px;border-radius:3px;border:1px solid rgba(255,255,255,.25);flex:none}
+  .result-big{font-size:56px;font-weight:700;text-align:center;margin:6px 0 0;color:var(--copper);font-family:'JetBrains Mono',monospace}
+  .result-sub{text-align:center;color:var(--muted);margin:4px 0 18px}
+  .rating{text-align:center;font-size:18px;margin-bottom:18px}
+  .review h3{font-size:15px;color:var(--muted);font-weight:500;margin:18px 0 8px}
+  .rv{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;font-size:14px;line-height:1.45}
+  .rv .q{color:var(--muted)}
+  .rv .a{color:var(--green)}
+  .rv .y{color:var(--red)}
+  .row{display:flex;gap:10px}
+  .row .btn{flex:1}
+  .settings{display:grid;gap:10px;margin-bottom:16px}
+  .set{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .set>span{font-size:14px;color:var(--muted)}
+  .seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px}
+  .seg button{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;padding:7px 12px;border-radius:8px;cursor:pointer}
+  .seg button.on{background:var(--copper);color:#1b130a;font-weight:700}
+  .mode:disabled{opacity:.4;cursor:not-allowed}
+  .lvinfo{font-size:13px;color:var(--muted);line-height:1.45;margin-top:-2px;padding-left:2px}
+  .mode:disabled:hover{border-color:var(--line)}
+  table.tt{border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:18px}
+  table.tt th,table.tt td{padding:6px 18px;text-align:center;border-bottom:1px solid var(--line)}
+  table.tt th{color:var(--muted);font-weight:500}
+  table.tt td:last-child,table.tt th:last-child{border-left:2px solid var(--copper);color:var(--copper)}
+  .ov{display:inline-block;border-top:2px solid currentColor;padding-top:3px;line-height:1.1}
+  .mono{font-family:'JetBrains Mono',monospace;letter-spacing:3px}
+  .quizbar{display:flex;justify-content:space-between;align-items:center;margin:-6px 0 10px}
+  .linkbtn{background:none;border:1px solid var(--line);color:var(--text);font:inherit;font-size:14px;padding:6px 12px;border-radius:99px;cursor:pointer}
+  .linkbtn:hover{border-color:var(--copper);color:var(--copper)}
+  .modename{font-size:13px;color:var(--muted)}
+  .confirm{background:var(--panel2);border:1px solid var(--copper);border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px}
+  .confirm .row{margin-top:4px}
+  .btn.small{font-size:14px;padding:10px 12px;margin-top:8px}
+  .stage{background:linear-gradient(90deg,rgba(224,164,88,.25),rgba(224,164,88,.05));border-left:3px solid var(--copper);border-radius:8px;padding:8px 12px;margin-bottom:12px;font-weight:700;font-size:15px}
+  .mode.hl{border-color:var(--copper);background:linear-gradient(90deg,rgba(224,164,88,.14),var(--panel2))}
+  details.links{margin-top:16px;font-size:14px;color:var(--muted)}
+  details.links summary{cursor:pointer;color:var(--copper)}
+  details.links code{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  .linkrows{display:grid;gap:4px;margin:8px 0}
+  .linkrows div{display:flex;justify-content:space-between;gap:10px}
+  footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="logo" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 20h8"/><rect x="10" y="14" width="20" height="12" rx="1"/><path d="M30 20h8"/>
+      <path d="M15 14v12M19 14v12M24 14v12" stroke-width="2"/>
+    </svg>
+    <h1>Komponent<span>kollen</span></h1>
+  </header>
+
+  <!-- START -->
+  <section id="start" class="card">
+    <p class="lead">Hur väl känner du dina elektronikkomponenter? Välj ett läge och testa dig själv. Efter varje svar får du en kort förklaring.</p>
+    <div class="settings">
+      <div class="set"><span>Komponenter</span>
+        <div class="seg" id="segCat"><button data-v="a">Analoga</button><button data-v="d">Digitala</button><button data-v="all">Alla</button></div></div>
+      <div class="set"><span>Nivå</span>
+        <div class="seg" id="segLv"><button data-v="1">Åk 7–9</button><button data-v="2">Gy 1</button><button data-v="3">Gy 2–3</button></div></div>
+      <div class="lvinfo" id="lvInfo"></div>
+      <div class="set" id="styleRow"><span>Grindsymboler</span>
+        <div class="seg" id="segStyle"><button data-v="ansi">ANSI</button><button data-v="iec">IEC</button><button data-v="mix">Båda</button></div></div>
+    </div>
+    <div class="modes" id="modes"></div>
+    <details class="links"><summary>🔗 Direktlänkar till lägena</summary><div id="links"></div></details>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="card hidden">
+    <div class="quizbar">
+      <button class="linkbtn" id="quit">← Byt läge</button>
+      <span class="modename" id="modename"></span>
+    </div>
+    <div class="confirm hidden" id="confirm">
+      <span id="confirmText">Avbryta omgången? Resultatet sparas inte.</span>
+      <div class="row"><button class="btn small" id="quitYes">Ja, byt läge</button><button class="btn small ghost" id="quitNo">Fortsätt spela</button></div>
+    </div>
+    <div class="topbar">
+      <span class="stat" id="count">1 / 10</span>
+      <span class="stat streak" id="streak"></span>
+      <span class="stat" id="score">0 p</span>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="stage hidden" id="stage"></div>
+    <div class="qhead"><div class="qtype" id="qtype"></div><span class="lvbadge" id="lvbadge"></span></div>
+    <p class="prompt" id="prompt"></p>
+    <div class="figure hidden" id="figure"></div>
+    <details class="table hidden" id="cctable">
+      <summary>Visa färgkodstabell</summary>
+      <div class="cc" id="ccgrid"></div>
+    </details>
+    <div class="opts" id="opts"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn hidden" id="next">Nästa →</button>
+  </section>
+
+  <!-- RESULT -->
+  <section id="goal" class="card hidden" style="text-align:center">
+    <div class="result-big">🏁🏆</div>
+    <div class="rating" style="font-size:24px;font-weight:700;margin-bottom:6px">I mål!</div>
+    <p class="lead" style="margin:0 0 8px">Du har klarat alla nivåer från Åk 7–9 till Gy 2–3.</p>
+    <div class="result-sub" id="goalSub"></div>
+    <div class="result-big" id="goalScore" style="font-size:40px"></div>
+    <div class="rating" id="goalRec"></div>
+    <p class="lead" style="font-size:14px">Fortsätt i extrarundor på Gy 2–3 och samla mer poäng tills missarna tar slut – eller avsluta här.</p>
+    <div class="row"><button class="btn" id="goalGo">Extrarunda →</button><button class="btn ghost" id="goalEnd">Avsluta</button></div>
+  </section>
+
+  <section id="praise" class="card hidden" style="text-align:center">
+    <div class="result-big">🎉</div>
+    <div class="rating" id="praiseText"></div>
+    <p class="lead" style="margin-bottom:0">När du svarar fel på en fråga sparas den här, så att du kan öva på den igen.</p>
+    <button class="btn" id="praiseBack">Tillbaka</button>
+  </section>
+
+  <section id="result" class="card hidden">
+    <div class="result-big" id="rPct"></div>
+    <div class="result-sub" id="rSub"></div>
+    <div class="rating" id="rRate"></div>
+    <div class="row">
+      <button class="btn" id="again">Spela igen</button>
+      <button class="btn ghost" id="menu">Byt läge</button>
+    </div>
+    <div class="review" id="review"></div>
+  </section>
+
+  <footer>Analoga symboler följer europeisk standard (IEC). Grindar visas som ANSI (amerikansk, vanligast i läromedel) eller IEC (rektangulär).</footer>
+</div>
+
+<script>
+/* ---------- SVG-hjälpare ---------- */
+const S = (inner, vb='0 0 120 80') =>
+  `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+function head(x,y,ang,len=8,w=4.5){
+  const bx=x-len*Math.cos(ang), by=y-len*Math.sin(ang);
+  const px=-Math.sin(ang)*w, py=Math.cos(ang)*w;
+  return `<polygon points="${x},${y} ${bx+px},${by+py} ${bx-px},${by-py}" fill="currentColor" stroke="none"/>`;
+}
+function arrow(x1,y1,x2,y2,sw=2.4){
+  const a=Math.atan2(y2-y1,x2-x1);
+  const ex=x2-6*Math.cos(a), ey=y2-6*Math.sin(a);
+  return `<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" stroke-width="${sw}"/>`+head(x2,y2,a);
+}
+const RES = `<path d="M0 40H30M90 40H120"/><rect x="30" y="30" width="60" height="20"/>`;
+const DIODE = `<path d="M0 40H45M75 40H120"/><polygon points="45,25 45,55 75,40" fill="currentColor" stroke-width="2"/>`;
+const coil = `M0 40H25a8.75 8.75 0 0 1 17.5 0a8.75 8.75 0 0 1 17.5 0a8.75 8.75 0 0 1 17.5 0a8.75 8.75 0 0 1 17.5 0H120`;
+
+function bjt(pnp){
+  let s = `<circle cx="62" cy="40" r="29" stroke-width="2.4"/>
+    <path d="M0 40H50M50 24V56" /><path d="M50 32L74 17V0M50 48L74 63V80"/>`;
+  const a = Math.atan2(63-48,74-50);
+  s += pnp ? head(50+24*0.35,48+15*0.35,a+Math.PI) : head(50+24*0.85,48+15*0.85,a);
+  return S(s);
+}
+
+/* ---------- Komponenter ---------- */
+const C = [
+ {id:'resistor',g:'R',name:'Resistor (motstånd)',
+  func:'Begränsar strömmen och ger ett spänningsfall enligt Ohms lag.',
+  info:'Resistans mäts i ohm (Ω). Värdet anges ofta med färgringar.',
+  svg:S(RES)},
+ {id:'pot',g:'R',name:'Potentiometer',
+  func:'Ett vridbart motstånd med tre anslutningar, till exempel för volymreglering.',
+  info:'Pilen är släpkontakten (mittbenet) som glider längs resistansbanan.',
+  svg:S(RES+arrow(60,76,60,52))},
+ {id:'ldr',g:'R',name:'Fotoresistor (LDR)',
+  func:'Ett motstånd vars resistans minskar när det blir ljusare.',
+  info:'Pilarna in mot symbolen visar att komponenten påverkas av ljus.',
+  svg:S(RES+arrow(30,4,44,24)+arrow(48,4,62,24))},
+ {id:'fuse',g:'R',name:'Säkring',
+  func:'Bryter kretsen om strömmen blir för hög och skyddar mot överbelastning.',
+  info:'En smältsäkring har en tunn tråd som smälter av vid för hög ström.',
+  svg:S(`<path d="M0 40H120"/><rect x="35" y="31" width="50" height="18"/>`)},
+ {id:'cap',g:'C',name:'Kondensator',
+  func:'Lagrar elektrisk laddning, spärrar likström men släpper igenom växelström.',
+  info:'Kapacitans mäts i farad (F). Vanliga värden är pF, nF och µF.',
+  svg:S(`<path d="M0 40H54M66 40H120M54 20V60M66 20V60" />`)},
+ {id:'elcap',g:'C',name:'Elektrolytkondensator',
+  func:'En polariserad kondensator med stor kapacitans, ofta för glättning i nätaggregat.',
+  info:'Måste kopplas åt rätt håll – fel polaritet kan förstöra den.',
+  svg:S(`<path d="M0 40H54M68 40H120M54 20V60"/><rect x="62" y="20" width="6" height="40" fill="currentColor" stroke-width="1"/>
+         <path d="M38 18h10M43 13v10" stroke-width="2.4"/>`)},
+ {id:'crystal',g:'C',name:'Kristall (kvartskristall)',
+  func:'Svänger med en mycket exakt frekvens och ger klocksignal till t.ex. mikrokontroller.',
+  info:'Symbolen är en kvartsbit (rektangeln) mellan två elektroder.',
+  svg:S(`<path d="M0 40H44M76 40H120M44 24V56M76 24V56"/><rect x="51" y="28" width="18" height="24" stroke-width="2.6"/>`)},
+ {id:'ind',g:'L',name:'Spole (induktor)',
+  func:'Lagrar energi i ett magnetfält och motverkar snabba strömförändringar.',
+  info:'Induktans mäts i henry (H).',
+  svg:S(`<path d="${coil}"/>`)},
+ {id:'transformer',g:'L',name:'Transformator',
+  func:'Omvandlar växelspänning till en högre eller lägre nivå med hjälp av två lindningar.',
+  info:'Linjerna mellan spolarna visar järnkärnan. Omsättningen bestäms av varvtalen.',
+  svg:S(`<path d="M28 8H46V16a6 6 0 0 1 0 12a6 6 0 0 1 0 12a6 6 0 0 1 0 12a6 6 0 0 1 0 12V72H28"/>
+         <path d="M92 8H74V16a6 6 0 0 0 0 12a6 6 0 0 0 0 12a6 6 0 0 0 0 12a6 6 0 0 0 0 12V72H92"/>
+         <path d="M57 10V70M63 10V70" stroke-width="2.4"/>`)},
+ {id:'diode',g:'D',name:'Diod',
+  func:'Släpper igenom ström i bara en riktning.',
+  info:'Strecket markerar katoden. En kiseldiod har ca 0,6–0,7 V framspänning.',
+  svg:S(DIODE+`<path d="M75 25V55"/>`)},
+ {id:'led',g:'D',name:'Lysdiod (LED)',
+  func:'En diod som lyser när ström går i framriktningen.',
+  info:'Behöver nästan alltid ett förkopplingsmotstånd. Det längre benet är anoden (+).',
+  svg:S(DIODE+`<path d="M75 25V55"/>`+arrow(64,22,78,6)+arrow(76,28,90,12))},
+ {id:'zener',g:'D',name:'Zenerdiod',
+  func:'Leder i backriktningen vid en bestämd spänning och används för att stabilisera spänning.',
+  info:'De böjda ändarna på katodstrecket skiljer den från en vanlig diod.',
+  svg:S(DIODE+`<path d="M68 20L75 25V55L82 60"/>`)},
+ {id:'npn',g:'T',name:'NPN-transistor',
+  func:'En liten basström styr en större ström från kollektor till emitter – används som förstärkare eller brytare.',
+  info:'Pilen på emittern pekar UT. Minnesregel: ”Not Pointing iN”.',
+  svg:bjt(false)},
+ {id:'pnp',g:'T',name:'PNP-transistor',
+  func:'Bipolär transistor som leder när basen dras lägre än emittern.',
+  info:'Pilen på emittern pekar IN mot basen. Minnesregel: ”Pointing iN”.',
+  svg:bjt(true)},
+ {id:'mosfet',g:'T',name:'N-kanals MOSFET',
+  func:'Fälteffekttransistor som styrs av spänningen på gaten – vanlig som snabb strömbrytare.',
+  info:'Benen heter gate, drain och source. Gaten drar nästan ingen ström.',
+  svg:S(`<path d="M8 58H44M44 22V58"/>
+         <path d="M52 18V31M52 34V46M52 49V62"/>
+         <path d="M52 25H76V0M52 55H76V80M76 40V55" />
+         <path d="M76 40H64" stroke-width="2.4"/>`+head(53,40,Math.PI))},
+ {id:'battery',g:'V',name:'Batteri',
+  func:'Spänningskälla som omvandlar kemisk energi till elektrisk energi.',
+  info:'Det långa tunna strecket är pluspolen, det korta tjocka är minuspolen.',
+  svg:S(`<path d="M0 40H55M65 40H120M55 18V62"/><path d="M65 29V51" stroke-width="7" stroke-linecap="butt"/>
+         <path d="M38 16h10M43 11v10" stroke-width="2.4"/>`)},
+ {id:'ground',g:'V',name:'Jord (GND)',
+  func:'Kretsens referenspunkt, 0 V, som andra spänningar mäts mot.',
+  info:'Symbolen ritas som tre allt kortare streck.',
+  svg:S(`<path d="M60 6V42M34 42H86M44 52H76M54 62H66"/>`)},
+ {id:'switch',g:'S',name:'Strömbrytare',
+  func:'Öppnar eller sluter en krets manuellt och stannar kvar i sitt läge.',
+  info:'Symbolen visar en öppen (bruten) kontakt.',
+  svg:S(`<path d="M0 40H38M82 40H120M40 40L78 20"/><circle cx="40" cy="40" r="2.5" fill="currentColor"/><circle cx="80" cy="40" r="2.5" fill="currentColor"/>`)},
+ {id:'button',g:'S',name:'Tryckknapp',
+  func:'Sluter kretsen bara så länge den hålls intryckt och fjädrar sedan tillbaka.',
+  info:'Kallas ofta momentan eller fjädrande kontakt.',
+  svg:S(`<path d="M0 48H38M82 48H120M34 34H86M60 34V12M50 12H70"/><circle cx="40" cy="48" r="2.5" fill="currentColor"/><circle cx="80" cy="48" r="2.5" fill="currentColor"/>`)},
+ {id:'lamp',g:'O',name:'Glödlampa',
+  func:'Omvandlar elektrisk energi till ljus genom att en tråd blir glödhet.',
+  info:'Krysset i cirkeln är IEC-symbolen för lampa.',
+  svg:S(`<path d="M0 40H40M80 40H120"/><circle cx="60" cy="40" r="20"/><path d="M46 26L74 54M74 26L46 54"/>`)},
+ {id:'motor',g:'O',name:'Motor',
+  func:'Omvandlar elektrisk energi till mekanisk rörelse.',
+  info:'Ritas som en cirkel med bokstaven M.',
+  svg:S(`<path d="M0 40H40M80 40H120"/><circle cx="60" cy="40" r="20"/><path d="M51 50V30L60 42L69 30V50" stroke-width="2.6"/>`)},
+ {id:'speaker',g:'O',name:'Högtalare',
+  func:'Omvandlar elektriska signaler till ljud.',
+  info:'Symbolen liknar en liten låda med en kon.',
+  svg:S(`<path d="M10 34H44M10 46H44"/><rect x="44" y="28" width="14" height="24"/><path d="M58 28L80 10V70L58 52"/>`)},
+];
+
+C.forEach(c=>c.cat='a');
+
+/* ---------- Digitala: grindar ---------- */
+const TXT = (x,y,t,size=22,anchor='middle') =>
+  `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-family="Space Grotesk,sans-serif" font-weight="500" fill="currentColor" stroke="none">${t}</text>`;
+function gate(type, style){ return S(gateBody(type,style)); }
+function gateBody(type, style){
+  const inv=['nand','nor','xnor','not'].includes(type), one=(type==='not'||type==='buf');
+  let s='';
+  if(style==='iec'){
+    const lab={and:'&amp;',nand:'&amp;',or:'≥1',nor:'≥1',xor:'=1',xnor:'=1',not:'1',buf:'1'}[type];
+    s+=`<rect x="36" y="12" width="48" height="56"/>` + (one?`<path d="M0 40H36"/>`:`<path d="M0 28H36M0 52H36"/>`) + TXT(60,48,lab);
+    s+= inv ? `<circle cx="89" cy="40" r="5" stroke-width="2.6"/><path d="M94 40H120"/>` : `<path d="M84 40H120"/>`;
+  } else {
+    let out;
+    if(type==='and'||type==='nand'){ s+=`<path d="M34 14H58A26 26 0 0 1 58 66H34Z"/><path d="M0 28H34M0 52H34"/>`; out=84; }
+    else if(type==='or'||type==='nor'){ s+=`<path d="M30 14C56 14 74 22 88 40C74 58 56 66 30 66C42 52 42 28 30 14Z"/><path d="M0 28H37M0 52H37"/>`; out=88; }
+    else if(type==='xor'||type==='xnor'){ s+=`<path d="M36 14C62 14 80 22 94 40C80 58 62 66 36 66C48 52 48 28 36 14Z"/><path d="M28 14C40 28 40 52 28 66"/><path d="M0 28H35M0 52H35"/>`; out=94; }
+    else { s+=`<path d="M36 14V66L80 40Z"/><path d="M0 40H36"/>`; out=80; }
+    s+= inv ? `<circle cx="${out+5}" cy="40" r="5" stroke-width="2.6"/><path d="M${out+10} 40H120"/>` : `<path d="M${out} 40H120"/>`;
+  }
+  return s;
+}
+/* vippor */
+function ff(ins){
+  let s=`<rect x="38" y="6" width="46" height="68"/>`;
+  ins.forEach(p=>{
+    s+=`<path d="M0 ${p.y}H38"/>`;
+    if(p.clk){ s+=`<path d="M38 ${p.y-6}L47 ${p.y}L38 ${p.y+6}" stroke-width="2.2"/>`; }
+    else s+=TXT(43,p.y+5,p.l,14,'start');
+  });
+  s+=`<path d="M84 24H120M84 56H120"/>`+TXT(79,29,'Q',14,'end')+TXT(79,61,'Q',14,'end')+`<path d="M70 46H79" stroke-width="1.8"/>`;
+  return S(s);
+}
+const DIG = [
+ {id:'and',g:'G2',tt:'0001',name:'AND-grind (OCH)',
+  func:'Ger 1 på utgången bara när alla ingångar är 1.',
+  info:'Y = A · B. ANSI-symbolen har rak baksida och rund front; IEC-symbolen är en ruta med &.'},
+ {id:'or',g:'G2',tt:'0111',name:'OR-grind (ELLER)',
+  func:'Ger 1 på utgången när minst en ingång är 1.',
+  info:'Y = A + B. IEC-tecknet ≥1 betyder ”minst en ingång är 1”.'},
+ {id:'not',g:'G1',name:'NOT-grind (inverterare)',
+  func:'Inverterar signalen: 1 blir 0 och 0 blir 1.',
+  info:'Y = Ā. Ringen på utgången betyder alltid invertering.'},
+ {id:'buf',g:'G1',name:'Buffert',
+  func:'Släpper igenom signalen oförändrad men kan driva en större last.',
+  info:'Samma symbol som NOT-grinden, men utan ringen på utgången.'},
+ {id:'nand',g:'G2',tt:'1110',name:'NAND-grind',
+  func:'Ger 0 på utgången bara när alla ingångar är 1.',
+  info:'NAND = AND + inverterare. Den är universell: alla andra grindar kan byggas av bara NAND.'},
+ {id:'nor',g:'G2',tt:'1000',name:'NOR-grind',
+  func:'Ger 1 på utgången bara när alla ingångar är 0.',
+  info:'NOR = OR + inverterare. Även NOR är en universell grind.'},
+ {id:'xor',g:'G2',tt:'0110',name:'XOR-grind (exklusiv ELLER)',
+  func:'Ger 1 när ingångarna är olika.',
+  info:'IEC-tecknet =1 betyder ”exakt en ingång är 1”. XOR används bland annat i adderare.'},
+ {id:'xnor',g:'G2',tt:'1001',name:'XNOR-grind',
+  func:'Ger 1 när ingångarna är lika.',
+  info:'XNOR = XOR + inverterare. Kallas ibland likhetsgrind.'},
+ {id:'sr',g:'F',name:'SR-latch',
+  func:'Det enklaste minneselementet: sätts till 1 med S och nollställs med R.',
+  info:'S = Set, R = Reset. S = R = 1 är ett förbjudet läge.',
+  svg:ff([{y:24,l:'S'},{y:56,l:'R'}])},
+ {id:'dlatch',g:'F',name:'D-latch',
+  func:'Utgången följer D så länge Enable är 1 och håller kvar värdet när Enable blir 0.',
+  info:'Nivåstyrd – därför saknar den klocktriangeln i symbolen.',
+  svg:ff([{y:24,l:'D'},{y:56,l:'E'}])},
+ {id:'dff',g:'F',name:'D-vippa',
+  func:'Sparar värdet på D i det ögonblick klockflanken kommer.',
+  info:'Triangeln vid klockingången betyder att den är flanktriggad. Grundbyggstenen i register.',
+  svg:ff([{y:24,l:'D'},{y:56,clk:true}])},
+ {id:'jk',g:'F',name:'JK-vippa',
+  func:'Som en SR-vippa, men när båda ingångarna är 1 växlar utgången vid varje klockpuls.',
+  info:'J = K = 0 håller, J = 1 sätter, K = 1 nollställer och J = K = 1 växlar (togglar).',
+  svg:ff([{y:20,l:'J'},{y:40,clk:true},{y:60,l:'K'}])},
+ {id:'tff',g:'F',name:'T-vippa',
+  func:'Växlar utgångens läge vid varje klockpuls när ingången är 1 – används i räknare och frekvensdelare.',
+  info:'T = Toggle. Varje T-vippa delar klockfrekvensen med två.',
+  svg:ff([{y:24,l:'T'},{y:56,clk:true}])},
+];
+DIG.forEach(c=>{ c.cat='d'; C.push(c); });
+const symOf = (c,style) => c.svg || gate(c.id, style);
+const GATES2 = DIG.filter(c=>c.tt);
+const gates2Lv = () => GATES2.filter(g=>(g.lv||1)<=SET.lv);
+
+/* ---------- Färgkod ---------- */
+const COL = [
+ ['svart','#141414'],['brun','#7b3f1d'],['röd','#d33a2c'],['orange','#f07d12'],['gul','#f5c518'],
+ ['grön','#2e9e4f'],['blå','#1f6fd1'],['violett','#8239b5'],['grå','#9a9a9a'],['vit','#f5f5f5']
+];
+const GOLD = ['guld','#c9a227'];
+function fmtOhm(v){
+  let u='Ω', x=v;
+  if(v>=1e6){x=v/1e6;u='MΩ'} else if(v>=1e3){x=v/1e3;u='kΩ'}
+  x=Math.round(x*100)/100;
+  return String(x).replace('.',',')+' '+u;
+}
+function resistorSVG(bands){
+  const xs=[66,88,110,148];
+  let b = bands.map((c,i)=>`<rect x="${xs[i]}" y="22" width="11" height="56" fill="${c[1]}" stroke="none"/>`).join('');
+  return `<svg viewBox="0 0 240 100"><path d="M0 50H50M190 50H240" stroke="#b9c0bb" stroke-width="5" stroke-linecap="round"/>
+    <rect x="48" y="20" width="144" height="60" rx="24" fill="#d9c09a"/>${b}
+    <rect x="48" y="20" width="144" height="60" rx="24" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2"/></svg>`;
+}
+
+/* ---------- Faktafrågor ---------- */
+const FACTS = [
+ {q:'Vilken enhet mäts kapacitans i?',a:'Farad (F)',w:['Henry (H)','Ohm (Ω)','Watt (W)'],e:'Kapacitans mäts i farad. Henry är för induktans och ohm för resistans.'},
+ {q:'Vilken enhet mäts induktans i?',a:'Henry (H)',w:['Farad (F)','Tesla (T)','Ampere (A)'],e:'Induktans mäts i henry, efter fysikern Joseph Henry.'},
+ {q:'Hur lyder Ohms lag?',a:'U = R · I',w:['U = R / I','P = R · I','I = U · R'],e:'Spänningen U är resistansen R gånger strömmen I.'},
+ {q:'Vilket ben på en ny lysdiod är oftast längst?',a:'Anoden (+)',w:['Katoden (−)','De är lika långa','Gaten'],e:'Anoden är längst. Katodsidan har ofta också en platt kant på höljet.'},
+ {q:'Varför behöver en lysdiod oftast ett förkopplingsmotstånd?',a:'För att begränsa strömmen',w:['För att höja spänningen','För att göra ljuset vitt','För att vända polariteten'],e:'Utan motstånd kan strömmen bli så stor att lysdioden går sönder.'},
+ {q:'Vad heter benen på en bipolär transistor?',a:'Bas, kollektor, emitter',w:['Gate, drain, source','Anod, katod, gate','Plus, minus, jord'],e:'Gate, drain och source är benen på en MOSFET.'},
+ {q:'Vad heter benen på en MOSFET?',a:'Gate, drain, source',w:['Bas, kollektor, emitter','Anod, katod, gate','In, ut, jord'],e:'Spänningen mellan gate och source styr strömmen från drain till source.'},
+ {q:'Två resistorer på 100 Ω och 220 Ω seriekopplas. Total resistans?',a:'320 Ω',w:['69 Ω','120 Ω','22 kΩ'],e:'I serie adderas resistanserna: 100 + 220 = 320 Ω.'},
+ {q:'Två resistorer på 1 kΩ parallellkopplas. Total resistans?',a:'500 Ω',w:['2 kΩ','1 kΩ','250 Ω'],e:'Två lika stora parallellt ger halva värdet.'},
+ {q:'Vad kan hända om en elektrolytkondensator kopplas bakvänt?',a:'Den kan bli varm och gå sönder',w:['Inget, den är opolariserad','Kapacitansen fördubblas','Den börjar lysa'],e:'Elektrolytkondensatorer är polariserade. Fel polaritet kan få dem att svälla eller till och med spricka.'},
+ {q:'Vad betyder ”µ” i 100 µF?',a:'Miljondel (10⁻⁶)',w:['Tusendel (10⁻³)','Miljard­del (10⁻⁹)','Miljon (10⁶)'],e:'µ (mikro) är 10⁻⁶. n (nano) är 10⁻⁹ och p (piko) 10⁻¹².'},
+ {q:'Ungefär hur stor är framspänningen över en vanlig kiseldiod?',a:'0,6–0,7 V',w:['0,1 V','3,3 V','12 V'],e:'Kiseldioder har cirka 0,6–0,7 V. Lysdioder har högre, ofta 1,8–3,3 V beroende på färg.'},
+];
+
+FACTS.forEach(f=>f.cat='a');
+[
+ {q:'Vilka grindar kallas universella, eftersom alla andra grindar kan byggas av dem?',a:'NAND och NOR',w:['AND och OR','XOR och XNOR','NOT och buffert'],e:'Med bara NAND (eller bara NOR) kan man bygga vilken logisk funktion som helst.'},
+ {q:'Vad markerar den lilla triangeln vid klockingången på en vippa?',a:'Att den är flanktriggad',w:['Att den är inverterad','Att den har högre spänning','Att ingången är en utgång'],e:'Triangeln betyder att vippan reagerar på klockflanken, inte på nivån.'},
+ {q:'Vad betyder den lilla ringen på utgången av en grind?',a:'Invertering',w:['Förstärkning','Jordanslutning','Klockingång'],e:'Ringen inverterar signalen, så AND med ring blir NAND.'},
+ {q:'Vad blir 1 XOR 1?',a:'0',w:['1','2','Odefinierat'],e:'XOR ger 1 bara när ingångarna är olika.'},
+ {q:'Hur skrivs det decimala talet 10 binärt?',a:'1010',w:['1100','0110','1001'],e:'8 + 2 = 10, alltså 1010.'},
+ {q:'Hur många olika värden kan 4 bitar representera?',a:'16',w:['4','8','32'],e:'2⁴ = 16 kombinationer, 0–15.'},
+ {q:'Hur många vippor behövs för att lagra en byte?',a:'8',w:['4','2','16'],e:'En vippa lagrar en bit, och en byte är 8 bitar.'},
+ {q:'Vad händer i en JK-vippa när J = K = 1 och en klockpuls kommer?',a:'Utgången växlar läge',w:['Utgången blir 0','Utgången blir 1','Ingenting händer'],e:'J = K = 1 är JK-vippans toggle-läge.'},
+ {q:'Vilket ingångsläge är förbjudet i en SR-latch byggd av NOR-grindar?',a:'S = 1 och R = 1',w:['S = 0 och R = 0','S = 1 och R = 0','S = 0 och R = 1'],e:'Då ska vippan både sättas och nollställas, och Q och Q̄ blir inte längre varandras motsats.'},
+ {q:'Enligt De Morgan är NOT(A · B) samma sak som…',a:'Ā + B̄',w:['Ā · B̄','A + B','A · B'],e:'De Morgan: NOT(A·B) = Ā + B̄ och NOT(A+B) = Ā · B̄.'},
+ {q:'Tre T-vippor kopplas i kedja. Hur många steg kan räknaren räkna?',a:'8 (0–7)',w:['3','6','16'],e:'Tre bitar ger 2³ = 8 lägen.'},
+].forEach(f=>{ f.cat='d'; FACTS.push(f); });
+
+/* ---------- Hjälpfunktioner ---------- */
+const $ = id => document.getElementById(id);
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+/* ---------- Inställningar ---------- */
+const SET = {cat:'all', style:'ansi', lv:3};
+try{ Object.assign(SET, JSON.parse(localStorage.getItem('kk-set')||'{}')); }catch(e){}
+SET.lv = [1,2,3].includes(+SET.lv) ? +SET.lv : 3;
+const saveSet = () => { try{ localStorage.setItem('kk-set',JSON.stringify(SET)); }catch(e){} };
+const pool = () => C.filter(c=>(SET.cat==='all'||c.cat===SET.cat) && lvOK(c));
+const factPool = () => FACTS.filter(f=>(SET.cat==='all'||f.cat===SET.cat) && lvOK(f));
+const qStyle = () => SET.style==='mix' ? pick(['ansi','iec']) : SET.style;
+const styleName = s => s==='iec' ? 'IEC' : 'ANSI';
+
+function distractors(comp, n=3){
+  const ok=c=>c!==comp && lvOK(c);
+  const same = shuffle(C.filter(c=>c.g===comp.g && ok(c))).slice(0,2);
+  const rest = [...shuffle(C.filter(c=>c.cat===comp.cat && ok(c))), ...shuffle(C.filter(c=>c.cat!==comp.cat && ok(c))), ...shuffle(C.filter(c=>c!==comp))];
+  const out=[...same]; for(const c of rest){ if(out.length>=n) break; if(!out.includes(c)) out.push(c); }
+  return out;
+}
+
+/* ---------- Frågegeneratorer ---------- */
+const dispName = c => c.cat==='a' ? c.name.toLowerCase() : c.name;
+const styleNote = (c,s) => c.cat==='d' && !c.svg ? ` <span style="color:var(--muted)">(${styleName(s)}-symbol)</span>` : '';
+function qSymbolToName(comp){
+  const s=qStyle(), opts = shuffle([comp, ...distractors(comp)]);
+  return {type:'Symbol → namn', prompt:'Vilken komponent har den här symbolen?'+styleNote(comp,s), fig:symOf(comp,s),
+    opts:opts.map(o=>({label:o.name, ok:o===comp})), answer:comp.name, expl:comp.info, sym:false};
+}
+function qNameToSymbol(comp){
+  const s=qStyle(), opts = shuffle([comp, ...distractors(comp)]);
+  return {type:'Namn → symbol', prompt:`Vilken symbol är <b>${dispName(comp)}</b>?`+styleNote(comp,s), fig:null,
+    opts:opts.map(o=>({label:symOf(o,s), name:o.name, ok:o===comp})), answer:comp.name, expl:comp.info, sym:true};
+}
+function qFuncToName(comp){
+  const opts = shuffle([comp, ...distractors(comp)]);
+  return {type:'Funktion', prompt:comp.func, fig:null, preface:'Vilken komponent beskrivs?',
+    opts:opts.map(o=>({label:o.name, ok:o===comp})), answer:comp.name, expl:comp.info, sym:false};
+}
+const ttHTML = tt => `<table class="tt"><tr><th>A</th><th>B</th><th>Y</th></tr>${['00','01','10','11'].map((ab,i)=>`<tr><td>${ab[0]}</td><td>${ab[1]}</td><td>${tt[i]}</td></tr>`).join('')}</table>`;
+const ttStr = tt => tt.split('').join(' ');
+function qTableToGate(){
+  const G=gates2Lv(), g=pick(G), opts=shuffle([g,...shuffle(G.filter(x=>x!==g)).slice(0,3)]);
+  return {type:'Sanningstabell', prompt:'Vilken grind har den här sanningstabellen?', fig:ttHTML(g.tt),
+    opts:opts.map(o=>({label:o.name, ok:o===g})), answer:g.name, expl:g.func+' '+g.info};
+}
+function qGateToTable(){
+  const s=qStyle(), G=gates2Lv(), g=pick(G), opts=shuffle([g,...shuffle(GATES2.filter(x=>x!==g)).slice(0,3)]);
+  return {type:'Sanningstabell', prompt:`Vilken utgång Y ger grinden för AB = 00, 01, 10, 11?`+styleNote(g,s), fig:gate(g.id,s),
+    opts:opts.map(o=>({label:`<span class="mono">${ttStr(o.tt)}</span>`, ok:o===g})), answer:`${g.name}: Y = ${ttStr(g.tt)}`, expl:g.func+' '+g.info};
+}
+const qTruth = () => qTruthLv();
+function qColor(){
+  const d1=1+Math.floor(Math.random()*9), d2=Math.floor(Math.random()*10), m=Math.floor(Math.random()*6);
+  const v=(d1*10+d2)*Math.pow(10,m);
+  const cands=[v*10, v/10, v*100, (d2*10+d1)*Math.pow(10,m), v/100].filter(x=>x>=10 && x!==v && x<1e8);
+  let wrong=[...new Set(cands.map(fmtOhm))].filter(s=>s!==fmtOhm(v));
+  wrong=shuffle(wrong).slice(0,3);
+  while(wrong.length<3){const r=fmtOhm((10+Math.floor(Math.random()*90))*Math.pow(10,Math.floor(Math.random()*5))); if(r!==fmtOhm(v)&&!wrong.includes(r)) wrong.push(r);}
+  const right=fmtOhm(v);
+  const bands=[COL[d1],COL[d2],COL[m],GOLD];
+  return {type:'Färgkod', prompt:'Vilket värde har den här resistorn?', fig:resistorSVG(bands), cc:true,
+    opts:shuffle([right,...wrong]).map(s=>({label:s, ok:s===right})), answer:right,
+    expl:`${bands[0][0]} = ${d1}, ${bands[1][0]} = ${d2}, ${bands[2][0]} = ×${Math.pow(10,m).toLocaleString('sv-SE')} → ${d1}${d2} × ${Math.pow(10,m).toLocaleString('sv-SE')} = ${right}. Guldringen betyder ±5 % tolerans.`};
+}
+function qFact(f){
+  return {type:'Fakta', prompt:f.q, fig:f.fig?f.fig():null, opts:shuffle([f.a,...f.w]).map(s=>({label:s, ok:s===f.a})), answer:f.a, expl:f.e};
+}
+
+/* ---------- Talsystem ---------- */
+const rint = (a,b) => a+Math.floor(Math.random()*(b-a+1));
+const nf = x => String(Math.round(x*100)/100).replace('.',',').replace('-','−');
+const bin8 = v => { const s=(v&255).toString(2).padStart(8,'0'); return s.slice(0,4)+' '+s.slice(4); };
+const hex2 = v => (v&255).toString(16).toUpperCase().padStart(2,'0');
+const rev8 = v => parseInt((v&255).toString(2).padStart(8,'0').split('').reverse().join(''),2);
+const signed = b => (b&128) ? (b&255)-256 : (b&255);
+const big = (t,sub) => `<div class="bignum">${t}${sub?`<sub>${sub}</sub>`:''}</div>`;
+const monoB = v => `<span class="mono">${bin8(v)}</span>`;
+function fill3(right, cands, gen){
+  const out=[]; const key=x=>String(x);
+  for(const c of shuffle(cands)){ if(out.length<3 && key(c)!==key(right) && !out.some(o=>key(o)===key(c))) out.push(c); }
+  let guard=0; while(out.length<3 && guard++<200){ const c=gen(); if(key(c)!==key(right) && !out.some(o=>key(o)===key(c))) out.push(c); }
+  return out;
+}
+const weights = v => { const p=[]; for(let i=7;i>=0;i--) if(v&(1<<i)) p.push(1<<i); return p.length?p.join(' + '):'0'; };
+function mcq(type,prompt,fig,right,wrong,answer,expl,lab=x=>x){
+  return {type,prompt,fig,opts:shuffle([right,...wrong]).map(o=>({label:lab(o),ok:String(o)===String(right)})),answer,expl};
+}
+const NUMQ = {
+  b2d(){ const v=rint(5,255);
+    return mcq('Binärt → decimalt','Vilket decimalt tal är detta?',big(bin8(v),'2'),v,
+      fill3(v,[v^(1<<rint(0,3)),v^(1<<rint(4,7)),rev8(v),v+1,v-1].filter(x=>x>=0&&x<=255),()=>rint(1,255)),
+      String(v),`Lägg ihop vikterna för ettorna: ${weights(v)} = ${v}.`); },
+  d2b(){ const v=rint(5,255);
+    return mcq('Decimalt → binärt',`Hur skrivs ${v} som ett 8-bitars binärt tal?`,big(v,'10'),v,
+      fill3(v,[v^(1<<rint(0,3)),v^(1<<rint(4,7)),rev8(v),v+1].filter(x=>x>=0&&x<=255),()=>rint(1,255)),
+      bin8(v),`${v} = ${weights(v)} → ${bin8(v)}.`,monoB); },
+  h2d(){ const hi=rint(1,15), lo=rint(0,15), v=hi*16+lo;
+    const c=[v+16,v-16,lo*16+hi, v+1]; if(lo<10) c.push(hi*10+lo);
+    return mcq('Hexadecimalt','Vilket decimalt tal är detta?',big('0x'+hex2(v)),v,
+      fill3(v,c.filter(x=>x>0&&x<=255),()=>rint(16,255)),String(v),
+      `${hex2(v)[0]} = ${hi} och ${hex2(v)[1]} = ${lo}. ${hi} · 16 + ${lo} = ${v}.`); },
+  b2h(){ const v=rint(17,255);
+    return mcq('Binärt → hex','Vilket hexadecimalt tal är detta?',big(bin8(v),'2'),'0x'+hex2(v),
+      fill3('0x'+hex2(v),['0x'+hex2(((v&15)<<4)|(v>>4)),'0x'+hex2(v^1),'0x'+hex2(v^16),'0x'+hex2(v^64)],()=>'0x'+hex2(rint(17,255))),
+      '0x'+hex2(v),`Dela upp i grupper om 4 bitar: ${bin8(v).split(' ')[0]} = ${hex2(v)[0]}, ${bin8(v).split(' ')[1]} = ${hex2(v)[1]}.`,x=>`<span class="mono">${x}</span>`); },
+  tc2d(){ const v = Math.random()<.8 ? rint(-128,-1) : rint(1,127), b=v&255;
+    const c=[b, -(b&127), v+1, -v].filter(x=>x!==v);
+    const e = v<0
+      ? `MSB = 1, alltså negativt. Invertera alla bitar och lägg till 1: ${bin8(~b)} + 1 = ${bin8(-v)} = ${-v}. Talet är alltså ${nf(v)}. (Alternativt: −128 + ${b-128} = ${nf(v)}.)`
+      : `MSB = 0, alltså positivt – läses som ett vanligt binärt tal: ${weights(v)} = ${v}.`;
+    return mcq('Tvåkomplement','Vilket värde har 8-bitars talet i tvåkomplement?',big(bin8(b),'2'),v,
+      fill3(v,c,()=>rint(-128,127)),nf(v),e,nf); },
+  d2tc(){ const v=rint(-100,-1), b=v&255, a=-v;
+    return mcq('Tvåkomplement',`Hur skrivs ${nf(v)} i 8-bitars tvåkomplement?`,big(nf(v),'10'),b,
+      fill3(b,[(~a)&255, 128|a, a, (b+1)&255],()=>rint(128,255)),bin8(b),
+      `Skriv ${a} binärt: ${bin8(a)}. Invertera bitarna: ${bin8(~a)}. Lägg till 1: ${bin8(b)}.`,monoB); },
+  shift(){
+    const left=Math.random()<.5, n=Math.random()<.7?1:2;
+    let v = left ? (Math.random()<.8 ? rint(1,(256>>n)-1) : rint(256>>n,255)) : rint(3,255);
+    const res = left ? (v<<n)&255 : v>>n;
+    const opp = left ? v>>n : (v<<n)&255;
+    const lab = x=>`${monoB(x)} = ${x}`;
+    const f = left?Math.pow(2,n):Math.pow(2,n);
+    let e = left
+      ? `Varje steg åt vänster multiplicerar med 2, så ${n} steg ger ×${f}: ${v} · ${f} = ${v*f}.`
+      : `Varje steg åt höger delar med 2 (heltalsdivision), så ${n} steg ger ÷${f}: ${v} / ${f} = ${nf(v/f)} → ${res}.`;
+    if(left && v*f>255) e += ` Men ${v*f} får inte plats i 8 bitar – de översta bitarna skiftas ut (overflow) och kvar blir ${res}.`;
+    if(!left && v%f) e += ' Bitarna som skiftas ut till höger försvinner, därför avrundas resultatet nedåt.';
+    return mcq('Skiftregister',`Registret skiftas ${n} steg åt <b>${left?'vänster':'höger'}</b>. Vad innehåller det sedan?`,
+      regSVG(v, left?'L':'R'),res,fill3(res,[opp, left?(v<<(n+1))&255:v>>(n+1), left?(v<<Math.max(1,n-1))&255:v>>Math.max(1,n-1), v^1].filter(x=>x!==v||true),()=>rint(1,255)),
+      `${bin8(res)} = ${res}`,e,lab); },
+  sar(){ const v=-2*rint(1,60), b=v&255, res=(v>>1)&255;
+    const lab = x=>`${monoB(x)} = ${nf(signed(x))}`;
+    return mcq('Skiftregister','Talet är i tvåkomplement och skiftas ett steg med <b>aritmetiskt högerskift</b>. Vad blir resultatet?',
+      regSVG(b,'A'),res,fill3(res,[b>>>1&255, (b<<1)&255, (-v/2)&255],()=>rint(128,255)),
+      `${bin8(res)} = ${nf(v/2)}`,`Vid aritmetiskt högerskift kopieras teckenbiten (MSB) in från vänster, så talet förblir negativt: ${nf(v)} / 2 = ${nf(v/2)}. Ett logiskt skift hade fyllt på med 0 och gett ett stort positivt tal.`,lab); },
+};
+function regSVG(v, dir){
+  const bits=(v&255).toString(2).padStart(8,'0');
+  let s=''; const x0=40, cw=30;
+  for(let i=0;i<8;i++){
+    s+=`<rect x="${x0+i*cw}" y="24" width="${cw}" height="34" stroke-width="2"/>`+TXT(x0+i*cw+15,48,bits[i],18);
+    s+=`<text x="${x0+i*cw+15}" y="16" text-anchor="middle" font-size="11" font-family="JetBrains Mono,monospace" style="fill:var(--muted)" stroke="none">${1<<(7-i)}</text>`;
+  }
+  const lab={L:'skift vänster (×2 per steg)',R:'skift höger (÷2 per steg)',A:'aritmetiskt skift höger'}[dir];
+  if(dir==='L'){ s+=arrow(270,82,50,82,2)+TXT(305,46,'0',16)+arrow(298,41,284,41,1.8); }
+  else { s+=arrow(50,82,270,82,2)+(dir==='R'?TXT(15,46,'0',16)+arrow(22,41,36,41,1.8):`<path d="M44 24V12H26V41H36" stroke-width="1.6" stroke-dasharray="3 3"/>`+head(38,41,0,6,3.5)); }
+  s+=`<text x="160" y="98" text-anchor="middle" font-size="15" font-family="Space Grotesk,sans-serif" style="fill:var(--copper)" stroke="none">${lab}</text>`;
+  return `<svg viewBox="0 0 320 106" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="max-width:420px">${s}</svg>`;
+}
+const NUMFACTS = [
+ {q:'Hur många steg vänsterskift motsvarar multiplikation med 8?',a:'3',w:['2','4','8'],e:'Varje steg är ×2, och 2³ = 8.'},
+ {q:'Vilket talområde har ett 8-bitars tal i tvåkomplement?',a:'−128 till 127',w:['−127 till 127','0 till 255','−255 till 255'],e:'Det finns 256 kombinationer: 128 negativa, noll och 127 positiva.'},
+ {q:'Vilken bit avgör om ett tvåkomplementtal är negativt?',a:'Den mest signifikanta (MSB)',w:['Den minst signifikanta (LSB)','Bit nummer 4','Antalet ettor'],e:'MSB är teckenbiten: 1 betyder negativt.'},
+ {q:'Hur många bitar motsvarar en hexadecimal siffra?',a:'4',w:['2','8','16'],e:'En hexsiffra har 16 värden (0–F), och 2⁴ = 16.'},
+];
+NUMFACTS.forEach(f=>{ f.cat='d'; FACTS.push(f); });
+function qNum(){
+  return qNumLv();
+  const k=pick(['b2d','d2b','h2d','b2h','tc2d','tc2d','d2tc','d2tc','shift','shift','shift','sar']);
+  return NUMQ[k]();
+}
+
+/* ---------- Kretsberäkning ---------- */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const Fr=(n,d=1)=>{const g=gcd(n,d);return {n:n/g,d:d/g}};
+const fadd=(a,b)=>Fr(a.n*b.d+b.n*a.d,a.d*b.d), finv=a=>Fr(a.d,a.n);
+const Lf=()=>({t:'l'}), Ser=(...c)=>({t:'s',c}), Par=(...c)=>({t:'p',c});
+const TEMPL=[
+  ()=>Ser(Lf(),Lf()),
+  ()=>Ser(Lf(),Lf(),Lf()),
+  ()=>Par(Lf(),Lf()),
+  ()=>Par(Lf(),Lf(),Lf()),
+  ()=>Ser(Lf(),Par(Lf(),Lf())),
+  ()=>Par(Ser(Lf(),Lf()),Lf()),
+  ()=>Ser(Lf(),Par(Lf(),Lf()),Lf()),
+  ()=>Ser(Par(Lf(),Lf()),Par(Lf(),Lf())),
+  ()=>Par(Ser(Lf(),Par(Lf(),Lf())),Lf()),
+  ()=>Par(Ser(Lf(),Lf()),Ser(Lf(),Lf())),
+];
+const BASE=[2,3,4,5,6,8,10,12,15,20,24,30,40,60];
+const isAdd=(t,kind)=> kind==='R' ? t==='s' : t==='p';
+function evalN(n,kind){
+  if(n.t==='l') return Fr(n.v);
+  const vs=n.c.map(c=>evalN(c,kind));
+  return isAdd(n.t,kind) ? vs.reduce(fadd) : finv(vs.map(finv).reduce(fadd));
+}
+const leaves=n=>n.t==='l'?[n]:n.c.flatMap(leaves);
+function makeNet(kind){
+  for(let tries=0;tries<2000;tries++){
+    const T = SET.lv===1 ? [TEMPL[0],TEMPL[1],TEMPL[2]] : SET.lv===2 ? TEMPL.slice(0,7) : TEMPL.slice(1);
+    const tree=pick(T)(); leaves(tree).forEach(l=>l.v=pick(BASE));
+    if(SET.lv===1 && tree.t==='p'){ const v=pick(BASE.filter(x=>x%2===0)); leaves(tree).forEach(l=>l.v=v); }
+    const r=evalN(tree,kind);
+    if((r.n*10)%r.d===0 && r.n/r.d<1000) return {tree,r};
+  }
+  const tree=Ser(Lf(),Lf()); leaves(tree).forEach(l=>l.v=pick(BASE)); return {tree,r:evalN(tree,kind)};
+}
+function netSize(n){
+  if(n.t==='l'){n.w=66;n.h=48;return}
+  n.c.forEach(netSize);
+  if(n.t==='s'){n.w=n.c.reduce((a,c)=>a+c.w,0);n.h=Math.max(...n.c.map(c=>c.h))}
+  else{n.w=Math.max(...n.c.map(c=>c.w))+28;n.h=n.c.reduce((a,c)=>a+c.h,0)+4*(n.c.length-1)}
+}
+function netDraw(n,x,cy,kind,fmt){
+  if(n.t==='l'){
+    const lab=`<text x="${x+33}" y="${cy-15}" text-anchor="middle" font-size="12.5" font-family="Space Grotesk,sans-serif" font-weight="500" style="fill:var(--copper)" stroke="none">${fmt(n.v)}</text>`;
+    return lab + (kind==='R'
+      ? `<path d="M${x} ${cy}H${x+15}M${x+51} ${cy}H${x+66}"/><rect x="${x+15}" y="${cy-7}" width="36" height="14" stroke-width="2.4"/>`
+      : `<path d="M${x} ${cy}H${x+29}M${x+37} ${cy}H${x+66}"/><path d="M${x+29} ${cy-11}V${cy+11}M${x+37} ${cy-11}V${cy+11}" stroke-width="2.6"/>`);
+  }
+  let s='';
+  if(n.t==='s'){ let xc=x; n.c.forEach(c=>{s+=netDraw(c,xc,cy,kind,fmt); xc+=c.w}); return s; }
+  const L=x+14, R=x+n.w-14, inner=n.w-28; let yc=cy-n.h/2; const cs=[];
+  n.c.forEach(c=>{ const ccy=yc+c.h/2, cx=L+(inner-c.w)/2;
+    s+=netDraw(c,cx,ccy,kind,fmt)+`<path d="M${L} ${ccy}H${cx}M${cx+c.w} ${ccy}H${R}"/>`; cs.push(ccy); yc+=c.h+4; });
+  s+=`<path d="M${L} ${cs[0]}V${cs[cs.length-1]}M${R} ${cs[0]}V${cs[cs.length-1]}M${x} ${cy}H${L}M${R} ${cy}H${x+n.w}"/>`;
+  s+=`<circle cx="${L}" cy="${cy}" r="3" fill="currentColor" stroke="none"/><circle cx="${R}" cy="${cy}" r="3" fill="currentColor" stroke="none"/>`;
+  return s;
+}
+function netSVG(tree,kind,fmt){
+  netSize(tree); const W=tree.w+56, H=tree.h+14, cy=H/2+4;
+  const term=(xx,l)=>`<circle cx="${xx}" cy="${cy}" r="4.5" style="fill:#0b1411" stroke-width="2"/>`+`<text x="${xx}" y="${cy+22}" text-anchor="middle" font-size="13" font-family="Space Grotesk,sans-serif" fill="currentColor" stroke="none">${l}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H+8}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="max-width:${Math.min(560,W*1.5)}px">
+    <path d="M10 ${cy}H28M${W-28} ${cy}H${W-10}"/>${netDraw(tree,28,cy,kind,fmt)}${term(10,'A')}${term(W-10,'B')}</svg>`;
+}
+function qNet(kindArg){
+  const kind = SET.lv===1 ? 'R' : (kindArg || (Math.random()<.6?'R':'C'));
+  let fmt, u;
+  if(kind==='R'){ u=pick(SET.lv===1?[1,10,100]:[10,100,1000]); fmt=v=>fmtOhm(Math.round(v*u*100)/100); }
+  else { const unit=pick(['µF','nF']); u=1; fmt=v=>nf(v)+' '+unit; }
+  const {tree,r}=makeNet(kind), val=r.n/r.d;
+  const steps=[];
+  (function walk(n){
+    if(n.t==='l') return Fr(n.v);
+    const vs=n.c.map(walk), add=isAdd(n.t,kind), res=add?vs.reduce(fadd):finv(vs.map(finv).reduce(fadd));
+    const f=x=>fmt(x.n/x.d), word=n.t==='s'?'Serie':'Parallellt';
+    if(add) steps.push(`${word}: ${vs.map(f).join(' + ')} = ${f(res)}`);
+    else if(vs.length===2) steps.push(`${word}: (${f(vs[0])} · ${f(vs[1])}) / (${f(vs[0])} + ${f(vs[1])}) = ${f(res)}`);
+    else steps.push(`${word}: 1 / (${vs.map(v=>'1/'+f(v)).join(' + ')}) = ${f(res)}`);
+    return res;
+  })(tree);
+  const rnd=x=> x>=10?Math.round(x):Math.round(x*10)/10;
+  const other=evalN(tree,kind==='R'?'C':'R'), sum=leaves(tree).reduce((a,l)=>a+l.v,0);
+  const cands=[other.n/other.d, sum, val*2, val/2, val*1.5, val+pick(BASE)].map(rnd).map(fmt);
+  const right=fmt(val);
+  const wrong=fill3(right,cands,()=>fmt(rnd(val*(0.3+Math.random()*2.5))));
+  const rule = kind==='R'
+    ? 'Resistorer: i serie adderas de, parallellt blir det mindre än det minsta värdet.'
+    : 'Kondensatorer räknas tvärtom mot resistorer: parallellt adderas de, i serie blir det mindre än det minsta värdet.';
+  return {lv:netLv(tree,kind),type:'Kretsberäkning', prompt:`Vilken är den totala ${kind==='R'?'resistansen':'kapacitansen'} mellan A och B?`,
+    fig:netSVG(tree,kind,v=>fmt(v)), wide:true,
+    opts:shuffle([right,...wrong]).map(s=>({label:s,ok:s===right})), answer:right,
+    expl:`${rule}<br>`+steps.map(s=>'• '+s).join('<br>')};
+}
+
+/* ---------- Räknekretsar: symboler ---------- */
+function blk(center, ins, outs, csize=15){
+  let s=`<rect x="34" y="4" width="52" height="72"/>`+TXT(60,22,center,csize);
+  ins.forEach(p=>{ s+=`<path d="M0 ${p.y}H34"/>`;
+    if(p.clk) s+=`<path d="M34 ${p.y-6}L43 ${p.y}L34 ${p.y+6}" stroke-width="2.2"/>`; else s+=TXT(38,p.y+4,p.l,11,'start'); });
+  outs.forEach(p=>{ s+=`<path d="M86 ${p.y}H120"/>`+TXT(82,p.y+4,p.l,11,'end'); });
+  return S(s);
+}
+const ALUSVG = S(`<polygon points="14,10 50,10 60,26 70,10 106,10 86,66 34,66"/><path d="M32 0V10M88 0V10M60 66V80M0 50H28"/>`
+  +TXT(60,50,'ALU',15)+TXT(32,24,'A',11)+TXT(88,24,'B',11)+TXT(10,44,'OP',9));
+[
+ {id:'ha',g:'A',name:'Halvadderare',func:'Adderar två bitar och ger en summa och en carry (minnessiffra).',
+  info:'S = A XOR B och C = A AND B – den byggs alltså av en XOR- och en AND-grind.',
+  svg:blk('Σ',[{y:42,l:'A'},{y:62,l:'B'}],[{y:42,l:'S'},{y:62,l:'C'}],20)},
+ {id:'fa',g:'A',name:'Heladderare',func:'Adderar tre bitar – två talbitar och en inkommande carry – och ger summa och carry ut.',
+  info:'Byggs av två halvadderare och en OR-grind. Kedjar man heladderare får man en adderare för flerbitstal.',
+  svg:blk('Σ',[{y:38,l:'A'},{y:52,l:'B'},{y:66,l:'Cin'}],[{y:42,l:'S'},{y:62,l:'Cout'}],20)},
+ {id:'ctr',g:'A',name:'Binärräknare',func:'Räknar klockpulser och visar antalet som ett binärt tal på utgångarna.',
+  info:'Byggs av vippor. En 4-bitars räknare räknar 0–15 och slår sedan runt till 0.',
+  svg:blk('CTR4',[{y:38,l:'CLR'},{y:64,clk:true}],[{y:32,l:'Q0'},{y:44,l:'Q1'},{y:56,l:'Q2'},{y:68,l:'Q3'}],13)},
+ {id:'alu',g:'A',name:'ALU (aritmetisk logisk enhet)',func:'Utför räkne- och logikoperationer, som addition, subtraktion, AND och OR, på två tal beroende på en styrsignal.',
+  info:'ALU:n är hjärtat i varje processor. Den sätter också flaggor, till exempel Zero och Carry.', svg:ALUSVG},
+].forEach(c=>{ c.cat='d'; C.push(c); });
+
+/* ---------- Räknekretsar: frågor ---------- */
+const binN=(v,n)=>(v>>>0).toString(2).padStart(n,'0').slice(-n);
+const monoN=(v,n)=>`<span class="mono">${binN(v,n)}</span>`;
+const byId = id => C.find(c=>c.id===id);
+function fmtHz(f){ let u='Hz',x=f; if(f>=1e6){x=f/1e6;u='MHz'} else if(f>=1e3){x=f/1e3;u='kHz'} return String(Math.round(x*1000)/1000).replace('.',',')+' '+u; }
+const ARQ = {
+  ha(){ const A=rint(0,1),B=rint(0,1), S_=A^B, C_=A&B, L=(s,c)=>`S = ${s}, C = ${c}`;
+    const all=[L(0,0),L(0,1),L(1,0),L(1,1)];
+    return {type:'Halvadderare',prompt:`Halvadderaren får A = ${A} och B = ${B}. Vad blir summan S och carry C?`,fig:byId('ha').svg,
+      opts:all.map(x=>({label:x,ok:x===L(S_,C_)})),answer:L(S_,C_),
+      expl:`${A} + ${B} = ${A+B} = ${binN(A+B,2)}₂. S = A XOR B = ${S_} och C = A AND B = ${C_}.`}; },
+  fa(){ const A=rint(0,1),B=rint(0,1),Ci=rint(0,1), t=A+B+Ci, L=(s,c)=>`S = ${s}, Cout = ${c}`;
+    const all=[L(0,0),L(0,1),L(1,0),L(1,1)];
+    return {type:'Heladderare',prompt:`Heladderaren får A = ${A}, B = ${B} och Cin = ${Ci}. Vad blir S och Cout?`,fig:byId('fa').svg,
+      opts:all.map(x=>({label:x,ok:x===L(t&1,t>>1)})),answer:L(t&1,t>>1),
+      expl:`${A} + ${B} + ${Ci} = ${t} = ${binN(t,2)}₂. Den högra biten är summan S = ${t&1}, den vänstra är carry ut = ${t>>1}.`}; },
+  add4(){ const A=rint(1,15),B=rint(1,15), s=A+B, lab=x=>`${monoN(x,5)} = ${x}`;
+    return mcq('Adderare','En 4-bitars adderare (fyra heladderare i kedja) räknar A + B. Vad blir resultatet inklusive carry ut?',
+      `<div class="bignum" style="font-size:24px;text-align:right;line-height:1.5"><span style="color:var(--muted);font-size:15px">A = </span>${binN(A,4)}<br><span style="color:var(--muted);font-size:15px">B = </span>${binN(B,4)}</div>`,
+      s,fill3(s,[A^B,A|B,s&15,s+1,s-1,s^2].filter(x=>x>=0&&x<32),()=>rint(2,30)),`${binN(s,5)} = ${s}`,
+      `${A} + ${B} = ${s}. Varje heladderare tar hand om en bitposition och skickar sin carry vidare till nästa.${s>15?' Summan är större än 15, så carry ut (den femte biten) blir 1.':''}`,lab); },
+  ctr(){ const up=Math.random()<.7, v=rint(0,15), n=rint(1,5), r=(v+(up?n:-n)+16)&15, lab=x=>`${monoN(x,4)} = ${x}`;
+    const wrap = up ? v+n>15 : v-n<0;
+    return mcq('Räknare',`En 4-bitars ${up?'uppräknare':'nedräknare'} står på ${binN(v,4)}. Vad visar den efter ${n} klockpuls${n>1?'er':''}?`,byId('ctr').svg,
+      r,fill3(r,[(r+1)&15,(r+15)&15,(v+(up?-n:n)+16)&15,(v<<1)&15],()=>rint(0,15)),`${binN(r,4)} = ${r}`,
+      `${v} ${up?'+':'−'} ${n} = ${v+(up?n:-n)}.${wrap?` En 4-bitars räknare kan bara visa 0–15, så den slår runt: ${up?'efter 15 kommer 0':'efter 0 kommer 15'}. Resultatet blir ${r}.`:''}`,lab); },
+  freq(){ const f=pick([1e6,8e6,16e3,32768,4e6]), k=rint(0,3), r=f/Math.pow(2,k+1);
+    return mcq('Räknare',`En binärräknare klockas med ${fmtHz(f)}. Vilken frekvens har utgången Q${k}?`,byId('ctr').svg,
+      fmtHz(r),fill3(fmtHz(r),[fmtHz(f/Math.pow(2,k)),fmtHz(f/Math.pow(2,k+2)),fmtHz(f/(k+1)/2),fmtHz(f/Math.pow(2,k+3))],()=>fmtHz(f/Math.pow(2,rint(0,6)))),fmtHz(r),
+      `Varje steg i räknaren halverar frekvensen. Q0 får f/2, Q1 f/4 och så vidare. Q${k} får alltså f/${Math.pow(2,k+1)} = ${fmtHz(r)}.`); },
+  bits(){ const N=pick([7,9,15,31,59,99,255,1000]), b=Math.ceil(Math.log2(N+1));
+    return mcq('Räknare',`Hur många vippor behövs för en räknare som ska kunna räkna 0–${N}?`,null,String(b),
+      fill3(String(b),[b-1,b+1,b+2,Math.ceil(N/2)>20?b+3:Math.ceil(N/2)].map(String),()=>String(rint(2,12))),String(b),
+      `${b} vippor ger 2^${b} = ${Math.pow(2,b)} lägen (0–${Math.pow(2,b)-1}), vilket räcker till ${N}. ${b-1} vippor ger bara ${Math.pow(2,b-1)} lägen.`); },
+  alu(){ const ops=['AND','OR','XOR','ADD','SUB']; const op=pick(ops);
+    let A=rint(1,15), B=rint(1,15); if(op==='ADD'){ while(A+B>15){A=rint(1,12);B=rint(1,15-A);} } if(op==='SUB'&&B>A)[A,B]=[B,A];
+    const f={AND:A&B,OR:A|B,XOR:A^B,ADD:(A+B)&15,SUB:(A-B)&15};
+    const r=f[op], lab=x=>`${monoN(x,4)} = ${x}`;
+    const e={AND:'AND jämför bit för bit: 1 bara där båda har 1.',OR:'OR jämför bit för bit: 1 där minst en har 1.',XOR:'XOR jämför bit för bit: 1 där bitarna är olika.',
+      ADD:`${A} + ${B} = ${r}.`,SUB:`ALU:n subtraherar genom att addera tvåkomplementet av B: A + ¬B + 1 = ${binN(A,4)} + ${binN(~B,4)} + 1 = ${binN(r,4)} (carry ut ignoreras). ${A} − ${B} = ${r}.`}[op];
+    return mcq('ALU',`ALU:n får A = ${binN(A,4)} och B = ${binN(B,4)}. Operationen är <b>${op}</b>. Vad blir utgången?`,ALUSVG,
+      r,fill3(r,ops.filter(o=>o!==op).map(o=>f[o]),()=>rint(0,15)),`${binN(r,4)} = ${r}`,
+      `<span class="mono" style="letter-spacing:1px">A = ${binN(A,4)}<br>B = ${binN(B,4)}<br>F = ${binN(r,4)}</span><br>${e}`,lab); },
+};
+function qArith(){ return ARQ[pick(['ha','fa','add4','add4','ctr','ctr','freq','bits','alu','alu','alu'])](); }
+
+/* ---------- Verkliga komponenter (fotolika illustrationer) ---------- */
+const PT=(x,y,t,size,fill,extra='')=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-family="Arial,Helvetica,sans-serif" font-weight="700" fill="${fill}" ${extra}>${t}</text>`;
+let _pu=0;
+const METAL='<stop offset="0" stop-color="#737a80"/><stop offset=".35" stop-color="#f4f6f7"/><stop offset=".6" stop-color="#b3b9be"/><stop offset="1" stop-color="#626970"/>';
+function photo(draw){
+  const u='ph'+(++_pu);
+  return `<svg viewBox="0 0 200 120" style="max-width:340px;border-radius:10px;display:block">
+  <defs>
+    <radialGradient id="${u}bg" cx="50%" cy="35%" r="80%"><stop offset="0" stop-color="#fdfdfb"/><stop offset=".7" stop-color="#e5e5e0"/><stop offset="1" stop-color="#cbcbc5"/></radialGradient>
+    <filter id="${u}ds" x="-25%" y="-25%" width="150%" height="160%"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#2a2a20" flood-opacity=".35"/></filter>
+    <linearGradient id="${u}mv" x1="0" x2="1" y1="0" y2="0">${METAL}</linearGradient>
+    <linearGradient id="${u}mh" x1="0" x2="0" y1="0" y2="1">${METAL}</linearGradient>
+    <linearGradient id="${u}cyl" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".28" stop-color="#fff" stop-opacity=".32"/><stop offset=".45" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="${u}cylh" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".28" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
+  </defs>
+  <rect width="200" height="120" rx="10" fill="url(#${u}bg)"/>
+  <g filter="url(#${u}ds)">${draw(u)}</g></svg>`;
+}
+const HL=(u,x1,x2,y,w=3.2)=>`<rect x="${x1}" y="${y-w/2}" width="${x2-x1}" height="${w}" rx="${w/2}" fill="url(#${u}mh)"/>`;
+const VL=(u,x,y1,y2,w=3.2)=>`<rect x="${x-w/2}" y="${y1}" width="${w}" height="${y2-y1}" rx="${Math.min(w/2,1.6)}" fill="url(#${u}mv)"/>`;
+const lg=(id,dir,stops)=>`<linearGradient id="${id}" ${dir==='h'?'x1="0" x2="1" y1="0" y2="0"':dir==='d'?'x1="0" y1="0" x2="1" y2="1"':'x1="0" x2="0" y1="0" y2="1"'}>${stops.map(([o,c,a])=>`<stop offset="${o}" stop-color="${c}"${a!==undefined?` stop-opacity="${a}"`:''}/>`).join('')}</linearGradient>`;
+const rg=(id,cx,cy,r,stops)=>`<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops.map(([o,c,a])=>`<stop offset="${o}" stop-color="${c}"${a!==undefined?` stop-opacity="${a}"`:''}/>`).join('')}</radialGradient>`;
+const metalH = id => lg(id,'h',[[0,'#8f969c'],[.4,'#f3f5f6'],[.58,'#c4c9cd'],[1,'#7f868c']]);
+
+const DRAW = {
+ resistor:u=>{ const b='M50 47Q50 40 58 40H72Q78 44 84 44H116Q122 44 128 40H142Q150 40 150 47V73Q150 80 142 80H128Q122 76 116 76H84Q78 76 72 80H58Q50 80 50 73Z';
+   return `<clipPath id="${u}c"><path d="${b}"/></clipPath>`+HL(u,4,54,60)+HL(u,146,196,60)+`<path d="${b}" fill="#dcbd8c"/>
+   <g clip-path="url(#${u}c)"><rect x="61" y="38" width="8" height="44" fill="#6b3a1a"/><rect x="88" y="38" width="8" height="44" fill="#151515"/><rect x="104" y="38" width="8" height="44" fill="#c42e22"/><rect x="132" y="38" width="7" height="44" fill="#c9a227"/></g>
+   <path d="${b}" fill="url(#${u}cylh)"/>`; },
+ cap:u=> rg(u+'d','40%','35%','70%',[[0,'#f7b46e'],[.55,'#d9772b'],[1,'#94440f']])+VL(u,87,72,116)+VL(u,113,72,116)+
+   `<path d="M82 68Q86 82 87 86Q89 82 93 68Z" fill="#b85a1c"/><path d="M107 68Q111 82 113 86Q114 82 118 68Z" fill="#b85a1c"/>
+   <ellipse cx="100" cy="46" rx="38" ry="33" fill="url(#${u}d)"/>`+PT(100,53,'104',18,'#5a2a0a','opacity=".75"')+`<ellipse cx="87" cy="30" rx="14" ry="5" fill="#fff" opacity=".35"/>`,
+ elcap:u=> rg(u+'t','40%','40%','70%',[[0,'#f6f7f8'],[1,'#8f969c']])+VL(u,88,88,117)+VL(u,112,88,107)+
+   `<rect x="68" y="14" width="64" height="76" rx="5" fill="#1f46a6"/><rect x="106" y="14" width="18" height="76" fill="#c6d2f0"/>`+
+   PT(115,38,'−',16,'#1f46a6')+PT(115,60,'−',16,'#1f46a6')+PT(115,82,'−',16,'#1f46a6')+
+   `<text x="90" y="52" text-anchor="middle" font-size="10.5" font-family="Arial" font-weight="700" fill="#e6ecfa" transform="rotate(-90 90 52)">470µF 25V</text>
+   <rect x="68" y="14" width="64" height="76" rx="5" fill="url(#${u}cyl)"/><ellipse cx="100" cy="89" rx="32" ry="4.5" fill="#0d1f4d"/>
+   <ellipse cx="100" cy="15" rx="32" ry="6" fill="url(#${u}t)"/><path d="M90 12L110 18M110 12L90 18" stroke="#6f767c" stroke-width="1"/>
+   <ellipse cx="100" cy="18" rx="32" ry="5" fill="none" stroke="#163a8c" stroke-width="2"/>`,
+ led:u=> lg(u+'r','h',[[0,'#7a0c0c'],[.28,'#ff7b6e'],[.5,'#e8282a'],[1,'#6e0909']])+VL(u,90,78,118)+VL(u,110,78,104)+
+   `<path d="M104 80V56H113L109 64V80Z" fill="#5a0808" opacity=".75"/><path d="M91 80V60" stroke="#5a0808" stroke-width="3" opacity=".7"/>
+   <path d="M78 80V38a22 22 0 0 1 44 0V80Z" fill="url(#${u}r)" opacity=".86"/>
+   <path d="M74 72H122V80H74Z" fill="#b71c1c"/><path d="M74 72H122V80H74Z" fill="url(#${u}cyl)"/>
+   <ellipse cx="87" cy="42" rx="3.5" ry="13" fill="#fff" opacity=".6"/><ellipse cx="97" cy="22" rx="7" ry="3" fill="#fff" opacity=".45"/>`,
+ diode:u=> HL(u,4,62,60)+HL(u,138,196,60)+`<rect x="60" y="47" width="80" height="26" rx="6" fill="#161616"/><rect x="118" y="47" width="11" height="26" fill="#cfd4d8"/>`+
+   PT(89,63,'1N4007',8.5,'#9a9fa4')+`<rect x="60" y="47" width="80" height="26" rx="6" fill="url(#${u}cylh)"/>`,
+ npn:u=> VL(u,86,76,118,2.8)+VL(u,100,76,118,2.8)+VL(u,114,76,118,2.8)+
+   `<path d="M70 80V34Q70 14 100 14Q130 14 130 34V80Z" fill="#1b1b1b"/><path d="M70 80V34Q70 14 100 14Q130 14 130 34V80Z" fill="url(#${u}cyl)" opacity=".7"/>`+
+   PT(100,46,'BC',11,'#c3c7cb')+PT(100,61,'547',11,'#c3c7cb')+PT(100,73,'B',7,'#8a8f94'),
+ mosfet:u=> metalH(u+'tab')+lg(u+'bd','v',[[0,'#2c2c2c'],[1,'#121212']])+VL(u,84,84,118,5.5)+VL(u,100,84,118,5.5)+VL(u,116,84,118,5.5)+
+   `<rect x="68" y="4" width="64" height="44" rx="2" fill="url(#${u}tab)"/><circle cx="100" cy="22" r="7" fill="#d8d8d3" stroke="#5f666c" stroke-width="1.6"/>
+   <rect x="66" y="40" width="68" height="48" rx="2" fill="url(#${u}bd)"/><rect x="66" y="40" width="68" height="3" fill="#fff" opacity=".12"/>`+PT(100,62,'IRF',11,'#c3c7cb')+PT(100,77,'540N',11,'#c3c7cb'),
+ pot:u=> metalH(u+'m')+lg(u+'b','h',[[0,'#2b2f34'],[.35,'#6a7178'],[.6,'#454b51'],[1,'#25292d']])+
+   [76,100,124].map(x=>`<rect x="${x-4}" y="76" width="8" height="34" rx="1" fill="url(#${u}mv)"/><circle cx="${x}" cy="100" r="2" fill="#d6d6d1"/>`).join('')+
+   `<rect x="56" y="44" width="88" height="36" rx="3" fill="url(#${u}b)"/><rect x="82" y="28" width="36" height="17" fill="url(#${u}m)"/>`+
+   [31,35,39,43].map(y=>`<rect x="82" y="${y}" width="36" height="1" fill="#6d747a" opacity=".7"/>`).join('')+
+   `<rect x="91" y="4" width="18" height="26" fill="url(#${u}m)"/>`+[93,96,99,102,105].map(x=>`<rect x="${x}" y="4" width="1.2" height="13" fill="#5f666c" opacity=".8"/>`).join(''),
+ ldr:u=> rg(u+'w','45%','40%','65%',[[0,'#ffffff'],[.7,'#ece6d6'],[1,'#d2c9b1']])+VL(u,90,80,118)+VL(u,110,80,118)+
+   `<circle cx="100" cy="50" r="34" fill="url(#${u}w)" stroke="#b8ad92" stroke-width="1.5"/><rect x="72" y="30" width="7" height="40" rx="1" fill="#a8461c"/><rect x="121" y="30" width="7" height="40" rx="1" fill="#a8461c"/>
+   <path d="M79 34H116M84 42H121M79 50H116M84 58H121M79 66H116" stroke="#a8461c" stroke-width="3.4"/>
+   <ellipse cx="88" cy="31" rx="14" ry="6" fill="#fff" opacity=".55"/>`,
+ ind:u=>{ let w=''; for(let i=0;i<28;i++){ const a=i/28*2*Math.PI+.05, c=Math.cos(a), s=Math.sin(a);
+     const p=`x1="${(100+19*c).toFixed(1)}" y1="${(50+19*s).toFixed(1)}" x2="${(100+45*c).toFixed(1)}" y2="${(50+45*s).toFixed(1)}"`;
+     w+=`<line ${p} stroke="#7c3f14" stroke-width="4.4" stroke-linecap="round"/><line ${p} stroke="#e8a46a" stroke-width="1.4" stroke-linecap="round"/>`; }
+   return `<rect x="-1.6" y="0" width="3.2" height="40" fill="url(#${u}mv)" transform="translate(80 78) rotate(12)"/><rect x="-1.6" y="0" width="3.2" height="40" fill="url(#${u}mv)" transform="translate(120 78) rotate(-12)"/>
+   <circle cx="100" cy="50" r="32" fill="none" stroke="#3a3a3a" stroke-width="22"/>`+w; },
+ crystal:u=> lg(u+'c','h',[[0,'#8f969c'],[.38,'#f6f7f8'],[.6,'#c3c8cc'],[1,'#7a8187']])+VL(u,86,80,118)+VL(u,114,80,118)+
+   `<rect x="60" y="74" width="80" height="10" rx="3" fill="#7d848a"/><rect x="62" y="22" width="76" height="58" rx="20" fill="url(#${u}c)"/>
+   <rect x="66" y="26" width="68" height="50" rx="17" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/>`+PT(100,56,'16.000',13,'#4a4f54'),
+ fuse:u=> `<rect x="36" y="42" width="28" height="36" rx="3" fill="url(#${u}mh)"/><rect x="136" y="42" width="28" height="36" rx="3" fill="url(#${u}mh)"/>
+   <rect x="44" y="42" width="1.2" height="36" fill="#5f666c"/><rect x="155" y="42" width="1.2" height="36" fill="#5f666c"/>
+   <rect x="62" y="46" width="76" height="28" fill="#d4ebf7" fill-opacity=".45" stroke="#9cc0d6" stroke-opacity=".8"/>
+   <line x1="62" y1="60" x2="138" y2="60" stroke="#6b6b6b" stroke-width="1.3"/>
+   <rect x="64" y="49" width="72" height="4" rx="2" fill="#fff" opacity=".8"/><rect x="64" y="67" width="72" height="2" rx="1" fill="#fff" opacity=".45"/>`,
+ button:u=> lg(u+'f','d',[[0,'#eef0f2'],[.5,'#a8afb5'],[1,'#d9dde0']])+rg(u+'k','42%','38%','60%',[[0,'#5a5a5a'],[.7,'#1e1e1e'],[1,'#0e0e0e']])+
+   VL(u,66,84,112,3.5)+VL(u,134,84,112,3.5)+
+   `<rect x="58" y="22" width="84" height="66" rx="4" fill="url(#${u}f)"/><rect x="64" y="28" width="72" height="54" rx="3" fill="#1b1b1b"/>
+   <circle cx="100" cy="55" r="19" fill="url(#${u}k)"/><ellipse cx="93" cy="47" rx="6" ry="3" fill="#fff" opacity=".25"/>`+
+   [[71,35],[129,35],[71,75],[129,75]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="#2c2c2c" stroke="#4a4a4a"/>`).join(''),
+ switch:u=> metalH(u+'m')+lg(u+'b','v',[[0,'#3a3a3a'],[1,'#141414']])+VL(u,84,88,116,3.5)+VL(u,100,88,116,3.5)+VL(u,116,88,116,3.5)+
+   `<rect x="64" y="56" width="72" height="36" rx="3" fill="url(#${u}b)"/><rect x="82" y="36" width="36" height="18" fill="url(#${u}m)"/>`+
+   [39,43,47].map(y=>`<rect x="82" y="${y}" width="36" height="1" fill="#6d747a" opacity=".7"/>`).join('')+
+   `<rect x="74" y="50" width="52" height="8" rx="1" fill="url(#${u}m)"/>
+   <g transform="translate(100 42) rotate(30)"><rect x="-4.5" y="-40" width="9" height="42" rx="4.5" fill="url(#${u}mv)"/></g>`,
+ battery:u=> lg(u+'g','v',[[0,'#f5c45c'],[1,'#d48a24']])+rg(u+'s','40%','40%','60%',[[0,'#f6f7f8'],[1,'#878e94']])+
+   `<rect x="52" y="26" width="96" height="88" rx="5" fill="#1d1d1d"/><rect x="52" y="50" width="96" height="44" fill="url(#${u}g)"/>`+
+   PT(100,80,'9V',24,'#1d1d1d')+PT(100,104,'ALKALINE',7,'#9a9a9a')+
+   `<rect x="52" y="26" width="96" height="88" rx="5" fill="url(#${u}cyl)" opacity=".5"/>
+   <polygon points="66,17 71,8 81,8 86,17 81,26 71,26" fill="url(#${u}s)"/><polygon points="71,17 74,12 78,12 81,17 78,22 74,22" fill="#4a4f54"/>
+   <circle cx="120" cy="17" r="8" fill="url(#${u}s)"/><circle cx="120" cy="17" r="4" fill="#9aa1a7" stroke="#5f666c"/>`,
+ speaker:u=> rg(u+'f','45%','40%','60%',[[0,'#dfe3e6'],[1,'#7d848a']])+rg(u+'c','50%','50%','50%',[[0,'#3a3a3a'],[.6,'#262626'],[1,'#181818']])+rg(u+'d','40%','35%','60%',[[0,'#7a7a7a'],[1,'#111']])+
+   `<circle cx="100" cy="60" r="52" fill="url(#${u}f)"/><circle cx="100" cy="60" r="43" fill="url(#${u}c)" stroke="#0e0e0e" stroke-width="4"/>
+   <circle cx="100" cy="60" r="35" fill="none" stroke="#000" stroke-opacity=".3"/><circle cx="100" cy="60" r="28" fill="none" stroke="#000" stroke-opacity=".3"/>
+   <circle cx="100" cy="60" r="12" fill="url(#${u}d)"/><ellipse cx="96" cy="55" rx="4" ry="2.5" fill="#fff" opacity=".35"/>`+
+   [[64,24],[136,24],[64,96],[136,96]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#e2e2dd" stroke="#6b7177"/>`).join(''),
+ motor:u=> lg(u+'c','v',[[0,'#8a9197'],[.28,'#f4f6f7'],[.55,'#bcc2c7'],[1,'#666d73']])+lg(u+'e','v',[[0,'#f4efe4'],[1,'#c8bfaa']])+lg(u+'t','v',[[0,'#e8a878'],[1,'#a35d28']])+
+   HL(u,14,52,60,4)+`<rect x="44" y="52" width="10" height="16" rx="2" fill="url(#${u}mh)"/><rect x="50" y="30" width="92" height="60" rx="12" fill="url(#${u}c)"/>
+   <rect x="136" y="34" width="24" height="52" rx="5" fill="url(#${u}e)"/><rect x="158" y="40" width="12" height="7" fill="url(#${u}t)"/><rect x="158" y="73" width="12" height="7" fill="url(#${u}t)"/>
+   <rect x="70" y="40" width="5" height="7" rx="1" fill="#4a5056"/><rect x="70" y="73" width="5" height="7" rx="1" fill="#4a5056"/>`,
+ lamp:u=> rg(u+'g','40%','35%','65%',[[0,'#ffffff',.7],[.7,'#f2eed8',.35],[1,'#d8d0a8',.5]])+
+   `<path d="M84 72Q86 78 86 80H114Q114 78 116 72" fill="#ede7cc" fill-opacity=".5"/><circle cx="100" cy="44" r="34" fill="url(#${u}g)" stroke="#bdb594" stroke-opacity=".8"/>
+   <path d="M93 80V54M107 80V54" stroke="#7d7d7d" stroke-width="1.2"/><path d="M93 54L95.5 48L98 54L100.5 48L103 54L105.5 48L107 54" fill="none" stroke="#a87f22" stroke-width="1.6"/>
+   <ellipse cx="86" cy="32" rx="5" ry="12" fill="#fff" opacity=".75" transform="rotate(20 86 32)"/>
+   <rect x="84" y="80" width="32" height="24" fill="url(#${u}mv)"/>`+[84,90,96].map(y=>`<path d="M84 ${y+2}L116 ${y-1}" stroke="#6d747a" stroke-width="1.6"/>`).join('')+
+   `<rect x="93" y="104" width="14" height="7" rx="2" fill="#4a4a4a"/><circle cx="100" cy="111" r="2.5" fill="#c9cdd0"/>`,
+};
+function dipDraw(label,pins=14){
+  return u=>{ const n=pins/2, step=110/(n-1); let s=lg(u+'b','v',[[0,'#2b2b2b'],[1,'#141414']]);
+    for(let i=0;i<n;i++){ const x=45+i*step; s+=`<rect x="${x-3}" y="20" width="6" height="15" fill="url(#${u}mv)"/><rect x="${x-3}" y="85" width="6" height="15" fill="url(#${u}mv)"/>`; }
+    return s+`<rect x="32" y="34" width="136" height="52" rx="3" fill="url(#${u}b)"/><path d="M32 50C45 50 45 70 32 70Z" fill="#060606" stroke="#3a3a3a" stroke-width="1"/>
+      <circle cx="44" cy="76" r="3" fill="#111" stroke="#333"/>`+PT(104,62,label,15,'#c9cccf','letter-spacing="1"')+PT(104,76,'2318',7,'#7d8185'); };
+}
+const PICS = [
+ ...['resistor','cap','elcap','led','diode','npn','mosfet','pot','ldr','ind','crystal','fuse','button','switch','battery','speaker','motor','lamp'].map(c=>({c,draw:DRAW[c]})),
+];
+PICS.forEach(p=>{ p.comp=byId(p.c); Object.defineProperty(p,'svg',{get(){ return photo(p.draw); }}); });
+
+const CHIPNOTE=' I 74-serien anger de sista siffrorna funktionen: 00 = NAND, 02 = NOR, 04 = NOT, 08 = AND, 32 = OR, 86 = XOR.';
+const picPool = () => PICS.filter(p=>(SET.cat==='all'||p.comp.cat===SET.cat) && lvOK(p.comp) && (!p.chip || SET.lv>=3));
+function qPic(){
+  const p=pick(picPool()), comp=p.comp, s=qStyle();
+  const expl=(p.note?p.note+(p.chip.match(/0[0248]|32|86/)?CHIPNOTE:''):'')+' '+comp.info;
+  const opts=shuffle([comp,...distractors(comp)]);
+  if(Math.random()<.6) return {lv:p.chip?3:comp.lv,type:'Verklig komponent',prompt:(p.chip?'Vilken symbol motsvarar innehållet i kretsen?':'Vilken symbol motsvarar komponenten?')+(comp.cat==='d'&&!comp.svg?styleNote(comp,s):''),
+    fig:p.svg,opts:opts.map(o=>({label:symOf(o,s),name:o.name,ok:o===comp})),sym:true,answer:comp.name,expl,photo:true};
+  return {lv:p.chip?3:comp.lv,type:'Verklig komponent',prompt:p.chip?'Vad innehåller kretsen?':'Vad är det här för komponent?',fig:p.svg,
+    opts:opts.map(o=>({label:o.name,ok:o===comp})),answer:comp.name,expl};
+}
+const picOf = c => PICS.find(p=>p.c===c).svg;
+
+/* fakta med bild */
+[
+ {cat:'a',fig:()=>picOf('led'),q:'Vilket ben på lysdioden är anoden (+)?',a:'Det långa benet',w:['Det korta benet','Benet vid den platta kanten','Det spelar ingen roll'],e:'Anoden är det längre benet. Katoden (−) har kortare ben och sitter vid den platta kanten på höljet.'},
+ {cat:'a',fig:()=>picOf('diode'),q:'Vad markerar den ljusa ringen på dioden?',a:'Katoden',w:['Anoden','Max-strömmen','Toleransen'],e:'Ringen motsvarar strecket i symbolen – katodsidan.'},
+ {cat:'a',fig:()=>picOf('elcap'),q:'Vad visar den ljusa randen med minustecken?',a:'Vilket ben som är minus',w:['Vilket ben som är plus','Max-spänningen','Att den är opolariserad'],e:'Randen markerar minusbenet, som också är det kortare benet.'},
+ {cat:'a',fig:()=>picOf('cap'),q:'Vilken kapacitans har en keramisk kondensator märkt 104?',a:'100 nF',w:['104 pF','10 nF','1 µF'],e:'Två siffror plus antal nollor i pikofarad: 10 + 4 nollor = 100 000 pF = 100 nF.'},
+ {cat:'a',fig:()=>picOf('mosfet'),q:'Vad är metallfliken med hål på TO-220-kapseln till för?',a:'Att fästa en kylfläns',w:['Att ansluta jord','Att visa ben 1','Att skärma mot störningar'],e:'Fliken leder bort värme. Den är oftast också elektriskt kopplad till drain.'},
+ {cat:'a',fig:()=>picOf('npn'),q:'BC547 i en TO-92-kapsel är en…',a:'NPN-transistor',w:['PNP-transistor','Spänningsregulator','MOSFET'],e:'BC547 är en vanlig NPN-transistor för små signaler. BC557 är motsvarande PNP.'},
+ {cat:'d',fig:()=>photo(dipDraw('IC')),q:'Vad markerar halvcirkeln (skåran) i kortsidan på en DIP-krets?',a:'Var ben 1 sitter',w:['Var jord sitter','Kretsens ovansida vid lödning','Att kretsen är trasig'],e:'Med skåran åt vänster är ben 1 nere till vänster. Benen räknas sedan moturs.'},
+ {cat:'d',q:'Vilka två grindar bygger en halvadderare?',a:'XOR och AND',w:['OR och NOT','NAND och NOR','AND och OR'],e:'XOR ger summan och AND ger carry.'},
+ {cat:'d',q:'Vad står ALU för?',a:'Arithmetic Logic Unit',w:['Analog Level Unit','Automatic Load Unit','Address Logic Unit'],e:'På svenska: aritmetisk logisk enhet.'},
+ {cat:'d',q:'Vilken ALU-flagga visar att resultatet blev noll?',a:'Z (Zero)',w:['C (Carry)','N (Negative)','V (Overflow)'],e:'Z-flaggan används bl.a. för att jämföra tal: A − B = 0 betyder att A = B.'},
+ {cat:'d',q:'Hur subtraherar en ALU talet B från A?',a:'Adderar A och tvåkomplementet av B',w:['Med en separat subtraherare','Skiftar B åt höger','Inverterar A'],e:'A − B = A + ¬B + 1. Samma adderare kan alltså användas för båda.'},
+ {cat:'d',q:'Vad betyder det när carry-flaggan sätts efter en addition?',a:'Resultatet fick inte plats i antalet bitar',w:['Resultatet blev noll','Resultatet är negativt','Additionen misslyckades'],e:'Carry ut betyder att det blev en minnessiffra över den högsta biten.'},
+ {cat:'d',q:'Hur många heladderare behövs för att addera två 8-bitars tal?',a:'8',w:['4','7','16'],e:'En heladderare per bitposition. (Den första kan vara en halvadderare om ingen carry kommer in.)'},
+].forEach(f=>FACTS.push(f));
+
+/* ---------- Nivåer ---------- */
+const LEVELS = {
+  1:{short:'Åk 7–9',info:'Högstadiet: grundläggande komponenter, enkla kretsar, Ohms lag, AND/OR/NOT och binära tal med 4 bitar.'},
+  2:{short:'Gy 1',info:'Gymnasiet år 1: fler komponenter, alla grindar, färgkoder, effekt, 8-bitars binärt och hex samt blandade kopplingar.'},
+  3:{short:'Gy 2–3',info:'Gymnasiet år 2–3: allt – vippor, tvåkomplement, skiftregister, adderare, räknare, ALU och svårare kretsar.'},
+};
+const LV = {resistor:1,battery:1,lamp:1,switch:1,button:1,led:1,diode:1,motor:1,speaker:1,fuse:1,pot:1,and:1,or:1,not:1,
+  cap:2,elcap:2,ind:2,ldr:2,ground:2,npn:2,pnp:2,zener:2,transformer:2,nand:2,nor:2,xor:2,xnor:2,buf:2};
+C.forEach(c=>c.lv=LV[c.id]||3);
+const lvOK = x => (x.lv||1) <= SET.lv;
+
+/* nya enkla faktafrågor */
+[
+ {q:'Vilken enhet mäts spänning i?',a:'Volt (V)',w:['Ampere (A)','Ohm (Ω)','Watt (W)'],e:'Spänning (U) mäts i volt. Ström mäts i ampere och resistans i ohm.'},
+ {q:'Vilken enhet mäts ström i?',a:'Ampere (A)',w:['Volt (V)','Ohm (Ω)','Joule (J)'],e:'Ström (I) mäts i ampere, ofta mA i elektronik.'},
+ {q:'Vilken enhet mäts resistans i?',a:'Ohm (Ω)',w:['Volt (V)','Ampere (A)','Watt (W)'],e:'Resistans (R) mäts i ohm, skrivs med den grekiska bokstaven Ω.'},
+ {q:'Vad krävs för att ström ska kunna gå i en krets?',a:'Att kretsen är sluten',w:['Att kretsen är bruten','Att det finns en lampa','Att sladdarna är röda'],e:'Strömmen måste kunna gå hela varvet från pluspolen tillbaka till minuspolen.'},
+ {q:'Vilket av materialen leder ström bäst?',a:'Koppar',w:['Plast','Glas','Trä'],e:'Metaller som koppar är bra ledare. Plast, glas och trä är isolatorer.'},
+ {q:'Vad kallas ett material som inte leder ström?',a:'Isolator',w:['Ledare','Halvledare','Resistor'],e:'Isolatorer, som plast och gummi, används runt sladdar för att skydda oss.'},
+ {q:'Två batterier på 1,5 V seriekopplas. Vilken spänning får man?',a:'3 V',w:['1,5 V','0,75 V','2,25 V'],e:'I serie adderas spänningarna: 1,5 V + 1,5 V = 3 V.'},
+ {q:'Tre lampor är seriekopplade och en går sönder. Vad händer?',a:'Alla lampor slocknar',w:['De andra lyser starkare','De andra lyser som vanligt','Bara den trasiga slocknar'],e:'I en seriekoppling finns bara en väg för strömmen – bryts den slocknar allt.'},
+ {q:'Tre lampor är parallellkopplade och en går sönder. Vad händer?',a:'De andra lyser som vanligt',w:['Alla slocknar','De andra blinkar','Säkringen löser ut'],e:'I en parallellkoppling har varje lampa sin egen väg för strömmen.'},
+ {q:'Vad är en kortslutning?',a:'När strömmen tar en väg nästan utan resistans',w:['När en lampa går sönder','När batteriet är slut','När kretsen är bruten'],e:'Strömmen blir då mycket stor, vilket kan ge värme och brand. Därför finns säkringar.'},
+ {q:'Vilka två värden kan en bit ha?',a:'0 och 1',w:['1 och 2','0 till 9','Plus och minus'],e:'En bit är den minsta informationsenheten: av eller på, 0 eller 1.',cat:'d'},
+ {q:'Hur många bitar är en byte?',a:'8',w:['4','10','16'],e:'En byte är 8 bitar och kan ha 256 olika värden.',cat:'d'},
+ {q:'En AND-grind får 1 på ena ingången och 0 på andra. Vad blir utgången?',a:'0',w:['1','Odefinierat','Både 0 och 1'],e:'AND kräver att alla ingångar är 1.',cat:'d'},
+ {q:'En OR-grind får 1 på ena ingången och 0 på andra. Vad blir utgången?',a:'1',w:['0','Odefinierat','Både 0 och 1'],e:'OR räcker med att minst en ingång är 1.',cat:'d'},
+].forEach(f=>{ f.cat=f.cat||'a'; f.lv=1; FACTS.push(f); });
+const FLV = [
+ [1,['Hur lyder Ohms lag','Vilket ben på en ny lysdiod','förkopplingsmotstånd','100 Ω och 220 Ω','talet 10 binärt','4 bitar representera','Vilket ben på lysdioden']],
+ [3,['benen på en MOSFET','triangeln','JK-vippa','SR-latch','De Morgan','T-vippor','lagra en byte','vänsterskift','talområde','tvåkomplementtal','TO-220','halvadderare','ALU','carry-flaggan','heladderare','subtraherar','74HC00']],
+];
+FACTS.forEach(f=>{ if(f.lv) return; f.lv=2; FLV.forEach(([l,keys])=>{ if(keys.some(k=>f.q.includes(k))) f.lv=l; }); });
+
+/* Ohms lag och effekt */
+function ohmSVG(U,I,R){
+  const t=(x,y,str,anchor)=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="15" font-family="Space Grotesk,sans-serif" font-weight="500" style="fill:var(--copper)" stroke="none">${str}</text>`;
+  return `<svg viewBox="0 0 300 124" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="max-width:380px">
+    <path d="M90 20H210V48M210 92V104H90V70M90 58V20"/>
+    <path d="M76 58H104"/><path d="M83 66H97" stroke-width="5" stroke-linecap="butt"/>
+    <rect x="200" y="48" width="20" height="44" style="fill:#0b1411"/>
+    ${head(156,20,0,9,5)}${TXT(70,52,'+',13)}
+    ${t(62,67,'U = '+U,'end')}${t(232,75,'R = '+R,'start')}${t(150,13,'I = '+I,'middle')}
+  </svg>`;
+}
+function qOhm(){
+  const Rs=[2,3,4,5,6,8,10,12,15,20,24,30,40,50,100], Is=[0.5,1,1.5,2,2.5,3,4,5];
+  let R,I,U; do{ R=pick(Rs); I=pick(Is); U=R*I; } while(!Number.isInteger(U) || U>240);
+  const power = SET.lv>=2 && Math.random()<.35;
+  const fV=x=>nf(x)+' V', fA=x=>nf(x)+' A', fO=x=>nf(x)+' Ω', fW=x=>nf(x)+' W';
+  const rnd=x=>Math.round(x*100)/100;
+  if(power){
+    const P=U*I, ask=pick(['P','I']);
+    if(ask==='P') return mcq('Effekt',`En komponent har spänningen ${fV(U)} och strömmen ${fA(I)}. Hur stor är effekten?`,null,fW(P),
+      fill3(fW(P),[fW(rnd(U/I)),fW(U+I),fW(rnd(P/2)),fW(P*2)],()=>fW(rint(1,400))),fW(P),`P = U · I = ${nf(U)} · ${nf(I)} = ${fW(P)}.`);
+    return mcq('Effekt',`En lampa på ${fW(P)} kopplas till ${fV(U)}. Hur stor ström går genom den?`,null,fA(I),
+      fill3(fA(I),[fA(rnd(U/P)),fA(P*U),fA(rnd(I*2)),fA(rnd(I/2))],()=>fA(rint(1,20)/2)),fA(I),`I = P / U = ${nf(P)} / ${nf(U)} = ${fA(I)}.`);
+  }
+  const ask=pick(['I','U','R']);
+  if(ask==='I') return mcq('Ohms lag','Hur stor ström går i kretsen?',ohmSVG(fV(U),'?',fO(R)),fA(I),
+    fill3(fA(I),[fA(rnd(R/U)),fA(U*R),fA(rnd(I*2)),fA(U-R>0?U-R:U+R)],()=>fA(rint(1,20)/2)),fA(I),`I = U / R = ${nf(U)} / ${nf(R)} = ${fA(I)}.`);
+  if(ask==='U') return mcq('Ohms lag','Vilken spänning har batteriet?',ohmSVG('?',fA(I),fO(R)),fV(U),
+    fill3(fV(U),[fV(rnd(R/I)),fV(R+I),fV(rnd(I/R)),fV(U*2)],()=>fV(rint(1,60))),fV(U),`U = R · I = ${nf(R)} · ${nf(I)} = ${fV(U)}.`);
+  return mcq('Ohms lag','Hur stor är resistansen?',ohmSVG(fV(U),fA(I),'?'),fO(R),
+    fill3(fO(R),[fO(U*I),fO(rnd(I/U)),fO(U+I),fO(R*2)],()=>fO(rint(1,60))),fO(R),`R = U / I = ${nf(U)} / ${nf(I)} = ${fO(R)}.`);
+}
+function qCalc(kind){
+  const pOhm = {1:.5,2:.3,3:.2}[SET.lv];
+  if(!kind && SET.lv>=2 && Math.random()<.25) return qOpAmp();
+  return (!kind && Math.random()<pOhm) ? qOhm() : qNet(kind);
+}
+
+/* sanningstabeller per nivå */
+function qGateEval(){
+  const g=pick(DIG.filter(c=>c.tt&&lvOK(c))), s=qStyle(), A=rint(0,1), B=rint(0,1), y=g.tt[A*2+B];
+  return {lv:g.lv,type:'Logikgrind',prompt:`${g.name} får A = ${A} och B = ${B}. Vad blir utgången Y?`+styleNote(g,s),fig:gate(g.id,s),
+    opts:['0','1'].map(x=>({label:x,ok:x===y})),answer:y,expl:g.func+' '+g.info};
+}
+function qTruthLv(){
+  if(SET.lv===1){
+    if(Math.random()<.5) return qGateEval();
+    const s=qStyle(), g=pick(DIG.filter(c=>c.tt&&lvOK(c))), right=ttStr(g.tt);
+    return {lv:g.lv,type:'Sanningstabell',prompt:'Vilken utgång Y ger grinden för AB = 00, 01, 10, 11?'+styleNote(g,s),fig:gate(g.id,s),
+      opts:shuffle([right,...fill3(right,GATES2.map(x=>ttStr(x.tt)),()=>ttStr(binN(rint(0,15),4)))]).map(o=>({label:`<span class="mono">${o}</span>`,ok:o===right})),
+      answer:`${g.name}: Y = ${right}`,expl:g.func+' '+g.info};
+  }
+  return Math.random()<.2 ? qGateEval() : (Math.random()<.5 ? qTableToGate() : qGateToTable());
+}
+
+/* talsystem per nivå */
+NUMQ.b2d4=function(){ const v=rint(1,15);
+  return mcq('Binärt → decimalt','Vilket decimalt tal är detta?',big(binN(v,4),'2'),v,
+    fill3(v,[v^1,v^2,v^4,v^8,parseInt(binN(v,4).split('').reverse().join(''),2)],()=>rint(0,15)),String(v),
+    `Vikterna är 8, 4, 2 och 1. Lägg ihop vikterna där det står 1: ${[8,4,2,1].filter(w=>v&w).join(' + ')} = ${v}.`); };
+NUMQ.d2b4=function(){ const v=rint(1,15);
+  return mcq('Decimalt → binärt',`Hur skrivs ${v} som ett binärt tal med 4 bitar?`,big(v,'10'),v,
+    fill3(v,[v^1,v^2,v^4,v^8],()=>rint(0,15)),binN(v,4),
+    `${v} = ${[8,4,2,1].filter(w=>v&w).join(' + ')} → ${binN(v,4)}.`,x=>monoN(x,4)); };
+NUMFACTS.forEach(f=>f.lv = f.q.includes('hexadecimal')?2:3);
+function qNumLv(){
+  const nf_=NUMFACTS.filter(lvOK);
+  if(nf_.length && Math.random()<.1) return {...qFact(pick(nf_)),type:'Talsystem'};
+  const k = SET.lv===1 ? pick(['b2d4','d2b4'])
+    : SET.lv===2 ? pick(['b2d4','b2d','d2b','d2b','h2d','b2h','b2d'])
+    : pick(['b2d','d2b','h2d','b2h','tc2d','tc2d','d2tc','d2tc','shift','shift','shift','sar']);
+  return NUMQ[k]();
+}
+/* ---------- Grindkretsar ---------- */
+const GF={and:(a,b)=>a&b,or:(a,b)=>a|b,not:a=>1-a,nand:(a,b)=>1-(a&b),nor:(a,b)=>1-(a|b),xor:(a,b)=>a^b,xnor:(a,b)=>1-(a^b)};
+const GN={and:'AND',or:'OR',not:'NOT',nand:'NAND',nor:'NOR',xor:'XOR',xnor:'XNOR'};
+const isLeaf=n=>typeof n==='string';
+function cEval(n,env){ return isLeaf(n)?env[n]:GF[n.op](...n.in.map(c=>cEval(c,env))); }
+function cVars(n,s=new Set()){ if(isLeaf(n)) s.add(n); else n.in.forEach(c=>cVars(c,s)); return [...s].sort(); }
+function cLeaves(n){ return isLeaf(n)?1:n.in.reduce((a,c)=>a+cLeaves(c),0); }
+function cDepth(n){ return isLeaf(n)?0:1+Math.max(...n.in.map(cDepth)); }
+function cEnv(vars,i){ const e={}; vars.forEach((v,k)=>e[v]=(i>>(vars.length-1-k))&1); return e; }
+function cTable(n,vars){ let t=''; for(let i=0;i<(1<<vars.length);i++) t+=cEval(n,cEnv(vars,i)); return t; }
+function cRand(nG,ops,vars){
+  if(nG===0) return pick(vars);
+  const op=pick(ops);
+  if(op==='not') return {op,in:[cRand(nG-1,ops.filter(o=>o!=='not'),vars)]};
+  const k=rint(0,nG-1); return {op,in:[cRand(k,ops,vars),cRand(nG-1-k,ops,vars)]};
+}
+function cOK(n){ if(isLeaf(n)) return true; if(n.in.length===2 && isLeaf(n.in[0]) && n.in[0]===n.in[1]) return false; return n.in.every(cOK); }
+const C_OPS={1:['and','or','not'],2:['and','or','not','nand','nor','xor'],3:['and','or','not','nand','nor','xor','xnor']};
+function cMake(lv){
+  for(let t=0;t<800;t++){
+    const vars = lv===1 ? pick([['A','B'],['A','B'],['A','B','C']]) : lv===2 ? pick([['A','B'],['A','B','C']]) : ['A','B','C'];
+    const nG = lv===1 ? 2 : lv===2 ? rint(2,3) : rint(3,4);
+    const tree=cRand(nG,C_OPS[lv],vars);
+    if(!cOK(tree) || cVars(tree).length!==vars.length) continue;
+    const nL=cLeaves(tree); if(nL > vars.length + (lv===3?1:0)) continue;
+    if(lv===1 && tree.op==='not' && !isLeaf(tree.in[0]) ) { /* NOT sist är ok */ }
+    const tt=cTable(tree,vars); if(!/0/.test(tt)||!/1/.test(tt)) continue;
+    if(lv===3 && cDepth(tree)<3) continue;
+    return {tree,vars,tt};
+  }
+  const tree={op:'and',in:['A',{op:'not',in:['B']}]}; return {tree,vars:['A','B'],tt:cTable(tree,['A','B'])};
+}
+function cDraw(tree,style){
+  const SC=.6, colOf=n=>isLeaf(n)?0:1+Math.max(...n.in.map(colOf)), colX=c=>58+(c-1)*88;
+  let cur=18; const parts=[], wires=[];
+  function place(n){
+    if(isLeaf(n)){ const y=cur; cur+=28; parts.push(TXT(9,y+5,n,15)); return {x:18,y}; }
+    const outs=n.in.map(place), x=colX(colOf(n));
+    const y= outs.length===1 ? outs[0].y : (outs[0].y+outs[1].y)/2;
+    parts.push(`<g transform="translate(${x} ${y-24}) scale(${SC})">${gateBody(n.op,style)}</g>`);
+    const pins= outs.length===1 ? [y] : [y-7.2,y+7.2];
+    outs.forEach((o,i)=>{ const xm = x-(outs.length===1?10:(i===0?18:9)); wires.push(`M${o.x} ${o.y}H${xm}V${pins[i]}H${x}`); });
+    return {x:x+72,y};
+  }
+  const o=place(tree);
+  wires.push(`M${o.x} ${o.y}H${o.x+20}`);
+  parts.push(TXT(o.x+30,o.y+5,'Y',15));
+  const W=o.x+42, H=cur-4;
+  return `<svg viewBox="0 0 ${W} ${H}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="max-width:${Math.min(560,W*1.8)}px">
+    <path d="${wires.join('')}" stroke-width="2"/>${parts.join('')}</svg>`;
+}
+const OV=s=>`<span class="ov">${s}</span>`;
+function cExpr(n){
+  if(isLeaf(n)) return n;
+  const w=c=> (isLeaf(c)||['not','nand','nor','xnor'].includes(c.op)) ? cExpr(c) : `(${cExpr(c)})`;
+  const [a,b]=n.in;
+  switch(n.op){
+    case 'not': return OV(cExpr(a));
+    case 'and': return `${w(a)} · ${w(b)}`; case 'or': return `${w(a)} + ${w(b)}`; case 'xor': return `${w(a)} ⊕ ${w(b)}`;
+    case 'nand': return OV(`${w(a)} · ${w(b)}`); case 'nor': return OV(`${w(a)} + ${w(b)}`); case 'xnor': return OV(`${w(a)} ⊕ ${w(b)}`);
+  }
+}
+const cClone=n=>JSON.parse(JSON.stringify(n));
+function cMutate(tree,ops){
+  const t=cClone(tree), nodes=[];
+  (function walk(n,parent,idx){ if(!isLeaf(n)) { nodes.push({n,parent,idx}); n.in.forEach((c,i)=>walk(c,n,i)); } else nodes.push({leaf:true,parent,idx}); })(t,null,0);
+  const r=Math.random();
+  const gates=nodes.filter(x=>!x.leaf && x.n.op!=='not');
+  if(r<.6 && gates.length){ const g=pick(gates).n; g.op=pick(ops.filter(o=>o!=='not'&&o!==g.op)); return t; }
+  const leaves=nodes.filter(x=>x.leaf && x.parent);
+  if(leaves.length){ const l=pick(leaves); const v=l.parent.in[l.idx]; l.parent.in[l.idx]= (l.parent.op==='not') ? v : {op:'not',in:[v]}; if(l.parent.op!=='not') return t; }
+  const nots=nodes.filter(x=>!x.leaf && x.n.op==='not' && x.parent);
+  if(nots.length){ const x=pick(nots); x.parent.in[x.idx]=x.n.in[0]; return t; }
+  if(t.op==='not') return t.in[0];
+  return {op:'not',in:[t]};
+}
+function cSteps(n,env){
+  const steps=[];
+  (function ev(n){ if(isLeaf(n)) return {v:env[n],s:`${n}=${env[n]}`};
+    const ins=n.in.map(ev), v=GF[n.op](...ins.map(i=>i.v));
+    steps.push(`${GN[n.op]}(${ins.map(i=>i.s).join(', ')}) = ${v}`);
+    return {v,s:String(v)}; })(n);
+  return steps;
+}
+function ttHTMLn(vars,tt){
+  return `<table class="tt" style="font-size:14px;margin-top:8px"><tr>${vars.map(v=>`<th>${v}</th>`).join('')}<th>Y</th></tr>`+
+    tt.split('').map((y,i)=>`<tr>${vars.map((v,k)=>`<td>${(i>>(vars.length-1-k))&1}</td>`).join('')}<td>${y}</td></tr>`).join('')+`</table>`;
+}
+function qCircuit(){
+  const lvC = Math.random()<.7 ? SET.lv : rint(1,SET.lv);
+  const s=qStyle(), {tree,vars,tt}=cMake(lvC), fig=cDraw(tree,s), ops=C_OPS[lvC];
+  const note = ` <span style="color:var(--muted)">(${styleName(s)}-symboler)</span>`;
+  const combos=[...Array(1<<vars.length).keys()];
+  const kinds = lvC===1 ? ['eval','eval','combo'] : lvC===2 ? ['eval','combo','table','table'] : ['eval','expr','expr','table','table'];
+  let kind=pick(kinds);
+  const ones=[...tt].filter(c=>c==='1').length, zeros=tt.length-ones;
+  if(kind==='combo' && !(vars.length===2 && (ones===1||zeros===1))) kind = lvC===1?'eval':'table';
+  const base={type:'Grindkrets',fig,wide:true,lv:lvC};
+  if(kind==='eval'){
+    const i=pick(combos), env=cEnv(vars,i), y=String(cEval(tree,env));
+    return {...base,two:true,prompt:`Vad blir Y när ${vars.map(v=>`${v} = ${env[v]}`).join(', ')}?`+note,
+      opts:['0','1'].map(x=>({label:x,ok:x===y})),answer:y,expl:'Räkna grind för grind från vänster:<br>'+cSteps(tree,env).map(x=>'• '+x).join('<br>')};
+  }
+  if(kind==='combo'){
+    const target = ones===1 ? '1' : '0', idx=tt.indexOf(target);
+    const lab=i=>{ const e=cEnv(vars,i); return vars.map(v=>`${v} = ${e[v]}`).join(', '); };
+    return {...base,prompt:`För vilken kombination blir Y = ${target}?`+note,
+      opts:combos.map(i=>({label:lab(i),ok:i===idx})),answer:lab(idx),expl:`Bara en kombination ger Y = ${target}. Hela sanningstabellen:`+ttHTMLn(vars,tt)};
+  }
+  const muts=[]; for(let k=0;k<200 && muts.length<3;k++){ const m=cMutate(tree,ops); if(cVars(m).length!==vars.length) continue; const mt=cTable(m,vars);
+    if(mt===tt||!/0/.test(mt)||!/1/.test(mt)) continue; const key= kind==='expr'?cExpr(m):mt; if(muts.some(x=>x.key===key)||key===(kind==='expr'?cExpr(tree):tt)) continue; muts.push({m,mt,key}); }
+  while(muts.length<3){ let mt; do{ mt=Array.from({length:tt.length},()=>rint(0,1)).join(''); }while(mt===tt||muts.some(x=>x.mt===mt)); muts.push({m:null,mt,key:mt}); }
+  if(kind==='expr' && muts.every(x=>x.m)){
+    const right=cExpr(tree);
+    return {...base,prompt:'Vilket booleskt uttryck beskriver kretsen?'+note,
+      opts:shuffle([right,...muts.map(x=>x.key)]).map(e=>({label:'Y = '+e,ok:e===right})),answer:'Y = '+right,
+      expl:'Följ signalen grind för grind och skriv uttrycket inifrån och ut. Streck över betyder NOT.'+ttHTMLn(vars,tt)};
+  }
+  const order = vars.length===2 ? 'AB = 00, 01, 10, 11' : 'ABC = 000, 001 … 111';
+  return {...base,prompt:`Vilken utgång Y ger kretsen för ${order}?`+note,
+    opts:shuffle([tt,...muts.map(x=>x.mt)]).map(t=>({label:`<span class="mono" style="letter-spacing:2px">${ttStr(t)}</span>`,ok:t===tt})),answer:'Y = '+ttStr(tt),
+    expl:'Räkna ut Y för varje kombination av ingångarna:'+ttHTMLn(vars,tt)};
+}
+
+/* ---------- Op-amp ---------- */
+const OA_TRI=(minusTop=true)=>`<polygon points="110,40 110,110 170,75" stroke-width="2.4"/>`+TXT(120,62,minusTop?'−':'+',16)+TXT(120,99,minusTop?'+':'−',16)+`<path d="M170 75H231"/><circle cx="235" cy="75" r="4" style="fill:#0b1411"/>`;
+const rH=(x,y,len=38)=>`<rect x="${x}" y="${y-6}" width="${len}" height="12" style="fill:#0b1411" stroke-width="2.2"/>`;
+const gndS=(x,y)=>`<path d="M${x} ${y}V${y+4}M${x-9} ${y+4}H${x+9}M${x-5.5} ${y+9}H${x+5.5}M${x-2} ${y+14}H${x+2}"/>`;
+const termS=(x,y)=>`<circle cx="${x}" cy="${y}" r="4" style="fill:#0b1411"/>`;
+const dotS=(x,y)=>`<circle cx="${x}" cy="${y}" r="3" fill="currentColor" stroke="none"/>`;
+const labS=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="12" font-family="Space Grotesk,sans-serif" font-weight="500" style="fill:var(--copper)" stroke="none">${t}</text>`;
+const svgOA=inner=>`<svg viewBox="0 -4 260 152" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="max-width:440px">${inner}</svg>`;
+const OA = {
+  inv:(R1,Rf,Uin,Uut)=>svgOA(OA_TRI(true)+termS(12,57)+`<path d="M16 57H36M74 57H110M90 57V18H130M170 18H200V75M110 93H96V104"/>`+rH(36,57)+rH(130,18,40)+dotS(90,57)+dotS(200,75)+gndS(96,104)
+    +labS(55,44,R1)+labS(150,6,Rf)+labS(4,80,Uin,'start')+labS(252,98,Uut,'end')),
+  non:(R1,Rf,Uin,Uut)=>svgOA(OA_TRI(true)+`<path d="M110 57H74M36 57H24V66M90 57V18H130M170 18H200V75M16 120H100V93H110"/>`+rH(36,57)+rH(130,18,40)+dotS(90,57)+dotS(200,75)+gndS(24,66)+termS(12,120)
+    +labS(55,44,R1)+labS(150,6,Rf)+labS(4,142,Uin,'start')+labS(252,98,Uut,'end')),
+  fol:(Uin,Uut)=>svgOA(OA_TRI(true)+`<path d="M110 57H90V18H200V75M16 93H110"/>`+dotS(200,75)+termS(12,93)+labS(4,116,Uin,'start')+labS(252,98,Uut,'end')),
+  cmp:(Up,Um,Uut)=>svgOA(OA_TRI(false)+`<path d="M16 57H110M16 93H110"/>`+termS(12,57)+termS(12,93)+labS(4,44,Up,'start')+labS(4,116,Um,'start')+labS(252,98,Uut,'end')),
+};
+C.push({id:'opamp',g:'T',cat:'a',lv:2,name:'Operationsförstärkare (op-amp)',
+  func:'Förstärker skillnaden mellan sina två ingångar mycket kraftigt. Med återkoppling får man en bestämd förstärkning.',
+  info:'Ingångarna heter inverterande (−) och icke-inverterande (+). Triangeln pekar mot utgången.',
+  svg:S(`<polygon points="30,8 30,72 96,40"/><path d="M0 26H30M0 54H30M96 40H120"/>`+TXT(40,32,'−',18)+TXT(40,60,'+',18))});
+const kO=x=>fmtOhm(x*1000), fV2=x=>nf(x)+' V';
+function qOpAmp(){
+  const kinds = SET.lv>=3 ? ['invOut','invGain','nonOut','nonGain','fol','cmp','id','sat','sat'] : ['invOut','invGain','nonOut','nonGain','fol','cmp','id'];
+  const k=pick(kinds), R1=pick([1,2,5,10]);
+  const mk=(prompt,fig,right,cands,gen,expl,lv=2)=>({...mcq('Op-amp',prompt,fig,right,fill3(right,cands,gen),right,expl),wide:true,lv});
+  if(k==='invGain'||k==='invOut'||k==='sat'){
+    let g=pick([2,3,4,5,10]), Uin;
+    if(k==='sat'){ g=pick([10,20]); Uin=pick([1,1.5,2]); }
+    else do{ Uin=pick([0.1,0.2,0.25,0.3,0.5,1]); }while(g*Uin>10);
+    const Rf=g*R1, sch=OA.inv('R1 = '+kO(R1),'Rf = '+kO(Rf),'Uin = '+fV2(Uin),'Uut = ?');
+    if(k==='invGain') return mk('Vilken spänningsförstärkning har den inverterande förstärkaren?',OA.inv('R1 = '+kO(R1),'Rf = '+kO(Rf),'Uin','Uut'),
+      nf(-g),[nf(g),nf(-(g+1)),nf(g+1),nf(-1/g)],()=>nf(-rint(1,30)),`Inverterande förstärkare: A = −Rf / R1 = −${nf(Rf)} / ${nf(R1)} = ${nf(-g)}. Minustecknet betyder att signalen vänds.`);
+    if(k==='invOut') return mk('Vilken spänning får utgången?',sch,fV2(-g*Uin),[fV2(g*Uin),fV2(-(g+1)*Uin),fV2(-Uin/g),fV2(-g*Uin*10)],()=>fV2(-rint(1,10)),
+      `A = −Rf / R1 = ${nf(-g)}. Uut = A · Uin = ${nf(-g)} · ${nf(Uin)} = ${fV2(-g*Uin)}.`);
+    return mk('Op-ampen matas med ±12 V. Vilken spänning får utgången?',sch,'≈ −12 V',[fV2(-g*Uin),'≈ +12 V',fV2(-Uin),'0 V'],()=>fV2(-rint(1,12)),
+      `Enligt formeln skulle Uut bli −${nf(g)} · ${nf(Uin)} = ${fV2(-g*Uin)}, men utgången kan inte gå längre än matningen. Den mättas (bottnar) nära −12 V.`,3);
+  }
+  if(k==='nonGain'||k==='nonOut'){
+    let g=pick([2,3,5,6,11]), Uin; do{ Uin=pick([0.1,0.2,0.25,0.5,1]); }while(g*Uin>10);
+    const Rf=(g-1)*R1;
+    if(k==='nonGain') return mk('Vilken spänningsförstärkning har den icke-inverterande förstärkaren?',OA.non('R1 = '+kO(R1),'Rf = '+kO(Rf),'Uin','Uut'),
+      nf(g),[nf(g-1),nf(-(g-1)),nf(g+1),nf(-g)],()=>nf(rint(2,30)),`Icke-inverterande förstärkare: A = 1 + Rf / R1 = 1 + ${nf(Rf)} / ${nf(R1)} = ${nf(g)}. Signalen behåller sitt tecken.`);
+    return mk('Vilken spänning får utgången?',OA.non('R1 = '+kO(R1),'Rf = '+kO(Rf),'Uin = '+fV2(Uin),'Uut = ?'),fV2(g*Uin),[fV2((g-1)*Uin),fV2(-g*Uin),fV2((g+1)*Uin),fV2(Uin)],()=>fV2(rint(1,10)),
+      `A = 1 + Rf / R1 = ${nf(g)}. Uut = ${nf(g)} · ${nf(Uin)} = ${fV2(g*Uin)}.`);
+  }
+  if(k==='fol'){ const Uin=pick([1.5,2.5,3.3,4,5]);
+    return mk('Vilken spänning får utgången?',OA.fol('Uin = '+fV2(Uin),'Uut = ?'),fV2(Uin),[fV2(-Uin),'0 V',fV2(2*Uin),'≈ +12 V'],()=>fV2(rint(1,9)),
+      'Utgången är kopplad direkt till minusingången – en spänningsföljare. Förstärkningen är 1, så Uut = Uin. Den används som buffert: den belastar inte signalkällan.'); }
+  if(k==='cmp'){ const base=pick([1,2,2.5,3]), d=pick([0.1,0.2,0.5]), up=Math.random()<.5; const Up=up?base+d:base, Um=up?base:base+d;
+    const right= up?'≈ +12 V':'≈ −12 V';
+    return mk('Op-ampen saknar återkoppling och matas med ±12 V. Vad blir utgången?',OA.cmp('U+ = '+fV2(Up),'U− = '+fV2(Um),'Uut = ?'),right,
+      [up?'≈ −12 V':'≈ +12 V','0 V',fV2(Math.round((Up-Um)*100)/100),fV2(Up+Um)],()=>fV2(rint(1,6)),
+      `Utan återkoppling är förstärkningen enorm, så op-ampen fungerar som en komparator. ${up?'U+ är större än U−, så utgången går mot plusmatningen':'U− är större än U+, så utgången går mot minusmatningen'}: ${right}.`); }
+  const types=[['Inverterande förstärkare',()=>OA.inv('R1','Rf','Uin','Uut')],['Icke-inverterande förstärkare',()=>OA.non('R1','Rf','Uin','Uut')],['Spänningsföljare',()=>OA.fol('Uin','Uut')],['Komparator',()=>OA.cmp('U+','U−','Uut')]];
+  const t=pick(types);
+  const ex={'Inverterande förstärkare':'Signalen går via R1 in på minusingången, och Rf återkopplar från utgången. A = −Rf/R1.',
+    'Icke-inverterande förstärkare':'Signalen går in på plusingången och R1/Rf bildar en spänningsdelare i återkopplingen. A = 1 + Rf/R1.',
+    'Spänningsföljare':'Utgången är kopplad direkt till minusingången. A = 1.',
+    'Komparator':'Ingen återkoppling – utgången slår om till plus- eller minusmatningen beroende på vilken ingång som är störst.'}[t[0]];
+  return {type:'Op-amp',prompt:'Vilken typ av koppling är detta?',fig:t[1](),wide:true,lv:2,
+    opts:shuffle(types.map(x=>x[0])).map(n=>({label:n,ok:n===t[0]})),answer:t[0],expl:ex};
+}
+[
+ {q:'Hur stor ström går in i ingångarna på en ideal op-amp?',a:'Ingen (0 A)',w:['Lika mycket som på utgången','1 mA','Det beror på förstärkningen'],e:'En ideal op-amp har oändlig inresistans, så ingen ström går in i ingångarna.'},
+ {q:'En op-amp med negativ återkoppling försöker hålla spänningen mellan + och − ingången på…',a:'0 V',w:['Matningsspänningen','Halva matningen','Samma som utgången'],e:'Det är den viktigaste räkneregeln: med negativ återkoppling är U+ = U−.'},
+ {q:'Vad händer om en op-amp ska förstärka mer än matningen räcker till?',a:'Utgången mättas nära matningsspänningen',w:['Den går sönder','Utgången blir 0 V','Förstärkningen ökar'],e:'Utgången kan aldrig gå utanför matningsspänningen – den klipper (mättas).'},
+ {q:'Vilken op-amp-ingång ger en utsignal med motsatt tecken?',a:'Den inverterande (−)',w:['Den icke-inverterande (+)','Båda','Ingen av dem'],e:'Signal in på minusingången vänds, därav namnet inverterande förstärkare.'},
+].forEach(f=>{ f.cat='a'; f.lv=2; FACTS.push(f); });
+
+/* ---------- Nivåmärkning per fråga ---------- */
+(function(){
+  const set=(fn,f)=>function(...a){ const q=fn.apply(this,a); if(q && q.lv==null) q.lv=f(q,...a); return q; };
+  qSymbolToName=set(qSymbolToName,(q,c)=>c.lv); qNameToSymbol=set(qNameToSymbol,(q,c)=>c.lv); qFuncToName=set(qFuncToName,(q,c)=>c.lv);
+  qFact=set(qFact,(q,f)=>f.lv||1); qColor=set(qColor,()=>2); qArith=set(qArith,()=>3);
+  qOhm=set(qOhm,q=>q.type==='Effekt'?2:1); qTableToGate=set(qTableToGate,()=>2);
+  qGateToTable=set(qGateToTable,q=>{ const g=GATES2.find(x=>q.answer.startsWith(x.name)); return g?g.lv:2; });
+  const NL={b2d4:1,d2b4:1,b2d:2,d2b:2,h2d:2,b2h:2};
+  Object.keys(NUMQ).forEach(k=>{ NUMQ[k]=set(NUMQ[k],()=>NL[k]||3); });
+})();
+function netLv(tree,kind){
+  const depth=n=>n.t==='l'?0:1+Math.max(...n.c.map(depth));
+  const d=depth(tree), comp=tree.t==='l'?0:tree.c.filter(c=>c.t!=='l').length;
+  let l;
+  if(d<=1){ const vs=leaves(tree).map(x=>x.v); l = (tree.t==='s' || (vs.length===2 && vs[0]===vs[1])) ? 1 : 2; }
+  else l = (d>=3 || comp>=2) ? 3 : 2;
+  return Math.max(l, kind==='C'?2:1);
+}
+/* ---------- Lägen ---------- */
+const MODES = {
+  mix:{title:'Blandat',desc:'Lite av allt – 12 frågor',icon:()=>C[0].svg,build(){
+    const gens=[qSymbolToName,qNameToSymbol,qFuncToName];
+    const ex=[];
+    if(SET.cat!=='d'){ if(SET.lv>=2) ex.push(qColor()); ex.push(qCalc()); }
+    if(SET.cat!=='a'){ ex.push(qTruth(),qNum(),qCircuit()); if(SET.lv>=3) ex.push(qArith()); }
+    if(picPool().length) ex.push(qPic());
+    const qs=shuffle(pool()).slice(0,Math.max(3,10-ex.length)).map((c,i)=>gens[i%3](c));
+    shuffle(factPool()).slice(0,2).forEach(f=>qs.push(qFact(f)));
+    return shuffle([...qs,...ex]);
+  }},
+  sym:{title:'Symboler',desc:'Känn igen kretsschemasymboler',icon:()=>C[12].svg,build(){
+    const p=shuffle(pool()), qs=p.slice(0,10).map((c,i)=> i%2 ? qNameToSymbol(c) : qSymbolToName(c));
+    p.slice(0,10-qs.length).forEach((c,i)=>qs.push(i%2 ? qSymbolToName(c) : qNameToSymbol(c)));
+    return qs;
+  }},
+  func:{title:'Funktion',desc:'Vad gör komponenten?',icon:()=>C[10].svg,build(){
+    const qs=shuffle(pool()).slice(0,10).map(qFuncToName);
+    while(qs.length<8 && SET.cat==='d') qs.push(qGateEval());
+    return qs;
+  }},
+  truth:{title:'Sanningstabeller',desc:'Koppla grindar till sina tabeller – 8 frågor',descLv:{1:'AND, OR och sanningstabeller – 8 frågor'},need:'d',icon:()=>gate('and',SET.style==='iec'?'iec':'ansi'),build(){
+    return Array.from({length:8},qTruth);
+  }},
+  num:{title:'Talsystem',desc:'Binärt, hex, tvåkomplement och skift – 10 frågor',descLv:{1:'Binära tal med 4 bitar – 10 frågor',2:'Binärt och hexadecimalt – 10 frågor'},need:'d',icon:()=>`<svg viewBox="0 0 92 60"><text x="46" y="40" text-anchor="middle" font-size="26" font-family="JetBrains Mono,monospace" fill="currentColor">0101</text></svg>`,build(){
+    return Array.from({length:10},qNum);
+  }},
+  net:{title:'Kretsberäkning',desc:'Ohms lag, effekt och ersättningsvärden – 8 frågor',descLv:{1:'Ohms lag och enkla kopplingar – 8 frågor'},need:'a',icon:()=>S(`<path d="M0 40H20M100 40H120M20 22V58M100 22V58M20 22H40M80 22H100M20 58H40M80 58H100"/><rect x="40" y="15" width="40" height="14"/><rect x="40" y="51" width="40" height="14"/>`),build(){
+    return Array.from({length:8},(_,i)=>qCalc(i%4===3?'C':null));
+  }},
+  arith:{title:'Räknekretsar',desc:'Adderare, räknare och ALU – 10 frågor',need:'d',lv:3,icon:()=>ALUSVG,build(){
+    return Array.from({length:10},qArith);
+  }},
+  pic:{title:'Verkliga komponenter',desc:'Från riktig komponent till symbol',avail:()=>picPool().length>0,offText:'Bilderna visar analoga komponenter – välj Analoga eller Alla',icon:()=>PICS[3].svg,build(){
+    const out=[], seen=new Set(); let g=0;
+    while(out.length<10 && g++<300){ const q=qPic(), key=q.answer+(q.sym?'s':'n'); if(!seen.has(key) && (g>100 || !seen.has(q.answer))){ seen.add(key); seen.add(q.answer); out.push(q);} }
+    return out;
+  }},
+  color:{title:'Färgkod',desc:'Läs av resistorernas färgringar – 8 frågor',need:'a',lv:2,icon:null,build(){
+    return Array.from({length:8},qColor);
+  }},
+  fact:{title:'Fakta',desc:'Enheter, ben, binärt och grundbegrepp – 10 frågor',icon:()=>C[4].svg,build(){
+    return shuffle(factPool()).slice(0,10).map(qFact);
+  }},
+};
+
+/* ---------- Nya lägen: grindkretsar, op-amp, missade, tävling ---------- */
+MODES.circ={title:'Grindkretsar',desc:'Räkna på kretsar med flera grindar – 8 frågor',need:'d',icon:()=>gate('or',SET.style==='iec'?'iec':'ansi'),build(){ return Array.from({length:8},qCircuit); }};
+MODES.opamp={title:'Op-amp',desc:'Förstärkare, spänningsföljare och komparator – 8 frågor',need:'a',lv:2,icon:()=>byId('opamp').svg,build(){
+  const qs=Array.from({length:7},qOpAmp); const f=FACTS.filter(f=>f.q.includes('op-amp')); qs.push(qFact(pick(f))); return shuffle(qs); }};
+MODES.missed={title:'Missade',desc:'Öva på frågor du svarat fel på',always:true,
+  icon:()=>S(`<path d="M86 46A27 27 0 1 1 78 22"/><path d="M80 8V24H64"/><path d="M52 32L68 48M68 32L52 48" stroke-width="3.4"/>`),
+  build(){ return shuffle(loadMissed()).slice(0,12).map(x=>{ const q=JSON.parse(JSON.stringify(x.q)); q._mk=x.k; q.opts=shuffle(q.opts);
+    if(q.fig) q.fig=q.fig.replace(/ph\d+/g,'ph'+(++_pu)); return q; }); }};
+MODES.comp={title:'Tävling',desc:'6 steg à 5 frågor från Åk 7–9 till Gy 2–3 – max 10 missar',always:true,
+  icon:()=>S(`<path d="M42 8H78V26A18 18 0 0 1 42 26Z"/><path d="M42 13H30A10 10 0 0 0 42 32M78 13H90A10 10 0 0 1 78 32M60 44V58M46 70H74M50 58H70V70H50Z"/>`),build(){ return compStage(0); }};
+const ORDER=['comp','mix','missed','sym','func','pic','truth','circ','num','arith','net','opamp','color','fact'];
+
+/* Missade-lagring */
+const MKEY='kk-missed'; let MEM_MISSED=[];
+function hashStr(s){ let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return (h>>>0).toString(36); }
+const qKey=q=>hashStr([q.type,q.prompt,q.answer,(q.fig||'').replace(/ph\d+/g,'')].join('|'));
+function loadMissed(){ try{ const v=localStorage.getItem(MKEY); return v?JSON.parse(v):MEM_MISSED.slice(); }catch(e){ return MEM_MISSED.slice(); } }
+function saveMissed(a){ MEM_MISSED=a.slice(); try{ localStorage.setItem(MKEY,JSON.stringify(a)); }catch(e){} }
+function addMissed(q){ const k=q._mk||qKey(q); const c=JSON.parse(JSON.stringify(q)); delete c._mk;
+  const a=loadMissed().filter(x=>x.k!==k); a.push({k,q:c}); while(a.length>60) a.shift(); saveMissed(a); }
+function removeMissed(q){ const k=q._mk||qKey(q); saveMissed(loadMissed().filter(x=>x.k!==k)); }
+
+/* Tävling */
+const STAGES=[[1,'d'],[1,'a'],[2,'d'],[2,'a'],[3,'d'],[3,'a']], STAGE_LEN=5, MAX_MISS=10, GOAL_BONUS=50;
+const stageOf=k=> k<STAGES.length ? STAGES[k] : STAGES[4+(k%2)];
+const stageName=k=>{ const [l,c]=stageOf(k); return `${k>=STAGES.length?'Extrarunda · ':''}${LEVELS[l].short} · ${c==='d'?'Digitalt':'Analogt'}`; };
+const stageTitle=k=> k>=STAGES.length ? `Extrarunda ${k-STAGES.length+1}: ${stageName(k).replace('Extrarunda · ','')}` : `Steg ${k+1} av ${STAGES.length}: ${stageName(k)}`;
+function compStage(k){
+  const [lv,cat]=stageOf(k), save={cat:SET.cat,lv:SET.lv}; SET.lv=lv; SET.cat=cat;
+  let c=[]; try{ for(let i=0;i<3;i++) c.push(...MODES.mix.build()); } finally { SET.cat=save.cat; SET.lv=save.lv; }
+  const seen=new Set(); c=c.filter(q=>{ const key=qKey(q); if(seen.has(key)) return false; seen.add(key); return true; });
+  const exact=shuffle(c.filter(q=>q.lv===lv)), rest=shuffle(c.filter(q=>q.lv!==lv));
+  const out=exact.slice(0,Math.round(STAGE_LEN*.7)); for(const q of [...rest,...exact.slice(6)]){ if(out.length>=STAGE_LEN) break; out.push(q); }
+  return shuffle(out);
+}
+function getCompBest(){ try{ return JSON.parse(localStorage.getItem('kk-comp')||'null'); }catch(e){ return null; } }
+function setCompBest(b){ try{ localStorage.setItem('kk-comp',JSON.stringify(b)); }catch(e){} }
+
+/* ---------- Bästa resultat ---------- */
+function getBest(k){ try{ return JSON.parse(localStorage.getItem('kk-best')||'{}')[k]; }catch(e){ return undefined; } }
+function setBest(k,v){ try{ const o=JSON.parse(localStorage.getItem('kk-best')||'{}'); if(!(o[k]>=v)){o[k]=v; localStorage.setItem('kk-best',JSON.stringify(o));} }catch(e){} }
+const bestKey = k => k+'-'+SET.cat+'-'+SET.lv;
+
+/* ---------- Spellogik ---------- */
+let st=null;
+function renderSettings(){
+  document.querySelectorAll('#segCat button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===SET.cat); b.onclick=()=>{SET.cat=b.dataset.v; saveSet(); renderModes();}; });
+  document.querySelectorAll('#segStyle button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===SET.style); b.onclick=()=>{SET.style=b.dataset.v; saveSet(); renderModes();}; });
+  $('styleRow').classList.toggle('hidden',SET.cat==='a');
+  document.querySelectorAll('#segLv button').forEach(b=>{ b.classList.toggle('on',+b.dataset.v===SET.lv); b.onclick=()=>{SET.lv=+b.dataset.v; saveSet(); renderModes();}; });
+  $('lvInfo').textContent=LEVELS[SET.lv].info;
+}
+function renderModes(){
+  renderSettings();
+  const miniRes=`<svg viewBox="0 0 240 100"><path d="M0 50H50M190 50H240" stroke="currentColor" stroke-width="7"/><rect x="48" y="20" width="144" height="60" rx="24" fill="#d9c09a"/><rect x="66" y="20" width="12" height="60" fill="#d33a2c"/><rect x="88" y="20" width="12" height="60" fill="#8239b5"/><rect x="110" y="20" width="12" height="60" fill="#f07d12"/><rect x="148" y="20" width="12" height="60" fill="#c9a227"/></svg>`;
+  $('modes').innerHTML = ORDER.map(k=>[k,MODES[k]]).map(([k,m])=>{
+    const offCat = !m.always && m.need && SET.cat!=='all' && SET.cat!==m.need, offLv = m.lv && SET.lv<m.lv, offAv = !offCat && !offLv && m.avail && !m.avail(), off = offCat||offLv||offAv;
+    let b=getBest(bestKey(k)), extra='';
+    if(k==='comp'){ const cb=getCompBest(); b=undefined; extra=cb?`rekord ${cb.score} p${cb.goal?' 🏁':''}`:''; }
+    if(k==='missed'){ const n=loadMissed().length; extra=n?`${n} sparade`:'tomt 🎉'; }
+    const desc = offCat ? (m.need==='a'?'Kräver analoga komponenter':'Kräver digitala komponenter') : offLv ? `Från nivå ${LEVELS[m.lv].short}` : offAv ? m.offText : ((m.descLv&&m.descLv[SET.lv])||m.desc);
+    return `<button class="mode${k==='comp'?' hl':''}" data-k="${k}" ${off?'disabled':''}><span class="ic">${m.icon?m.icon():miniRes}</span>
+      <span><b>${m.title}</b><small>${desc}</small></span>
+      ${b!==undefined&&!off?`<span class="best">bäst ${b} %</span>`:''}${extra?`<span class="best">${extra}</span>`:''}</button>`;
+  }).join('');
+  document.querySelectorAll('.mode').forEach(el=>el.onclick=()=>start(el.dataset.k));
+  renderLinks();
+}
+function show(id){ ['start','quiz','result','praise','goal'].forEach(s=>$(s).classList.toggle('hidden',s!==id)); window.scrollTo(0,0); }
+
+const PRAISE=['Inga missade frågor! Du har koll på läget. ⚡','Helt tomt bland missarna – snyggt jobbat! 🔧','Noll missar sparade. Dags att utmana dig i Tävling? 🏆','Inget att repetera – du är en riktig komponentkännare! 🔋'];
+function modeLabel(){
+  if(st.comp) return `Tävling · ${stageTitle(st.comp.stage)}`;
+  if(st.k==='missed') return 'Missade';
+  return MODES[st.k].title+' · '+LEVELS[SET.lv].short;
+}
+function start(k, fromRoute){
+  if(k==='missed' && !loadMissed().length){ $('praiseText').textContent=pick(PRAISE); show('praise'); return; }
+  st={k, qs:MODES[k].build(), i:0, score:0, streak:0, bestStreak:0, missed:[], comp: k==='comp'?{stage:0,misses:0,n:0}:null};
+  $('confirm').classList.add('hidden');
+  setHash(k);
+  show('quiz'); renderQ();
+}
+function renderQ(){
+  const q=st.qs[st.i], n=st.qs.length;
+  $('modename').textContent=modeLabel();
+  $('count').textContent = st.comp ? `Fråga ${st.comp.n+1} · ❌ ${st.comp.misses}/${MAX_MISS}` : `${st.i+1} / ${n}`;
+  $('score').textContent=`${st.score} p`;
+  $('streak').textContent=st.streak>=2?`🔥 ${st.streak} i rad`:'';
+  $('bar').style.width=(st.i/n*100)+'%';
+  const sb=$('stage'); if(st.comp && st.i===0){ sb.textContent=stageTitle(st.comp.stage); sb.classList.remove('hidden'); } else sb.classList.add('hidden');
+  $('qtype').textContent=q.type;
+  const ql=q.lv||SET.lv; $('lvbadge').className='lvbadge l'+ql; $('lvbadge').textContent=LEVELS[ql].short;
+  $('prompt').innerHTML = q.preface ? `<span style="color:var(--muted);font-size:15px;display:block;margin-bottom:6px">${q.preface}</span>”${q.prompt}”` : q.prompt;
+  $('figure').classList.toggle('hidden',!q.fig);
+  $('figure').innerHTML=q.fig||'';
+  $('figure').classList.toggle('wide',!!q.wide);
+  $('cctable').classList.toggle('hidden',!q.cc);
+  $('cctable').open=false;
+  const opts=$('opts');
+  opts.className='opts'+(q.sym?' grid':'');
+  opts.innerHTML=q.opts.map((o,j)=>`<button class="opt${q.sym?' sym':''}" data-j="${j}"><span class="k">${'ABCD'[j]}</span>${q.sym?o.label:`<span>${o.label}</span>`}</button>`).join('');
+  opts.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.j));
+  $('feedback').className='feedback'; $('feedback').innerHTML='';
+  $('next').classList.add('hidden');
+}
+function answer(j){
+  const q=st.qs[st.i], chosen=q.opts[j], ok=chosen.ok;
+  document.querySelectorAll('.opt').forEach((b,idx)=>{
+    b.disabled=true;
+    if(q.opts[idx].ok) b.classList.add('right');
+    else if(idx===j) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+  if(ok){ st.streak++; st.bestStreak=Math.max(st.bestStreak,st.streak); st.score+=10+Math.min(st.streak-1,5)*2+(st.comp?(stageOf(st.comp.stage)[0]-1)*5:0);
+    if(st.k==='missed') removeMissed(q); }
+  else { st.streak=0; st.missed.push({q, your: q.sym?chosen.name:chosen.label}); addMissed(q); if(st.comp) st.comp.misses++; }
+  if(st.comp) st.comp.n++;
+  const fb=$('feedback');
+  fb.className='feedback show '+(ok?'ok':'bad');
+  fb.innerHTML=`<b>${ok?pick(['Rätt!','Snyggt!','Helt rätt!','Precis!']):'Inte riktigt – rätt svar: '+q.answer}</b>${q.expl}${!ok&&st.k!=='missed'?'<div style="margin-top:6px;font-size:13px;color:var(--muted)">Frågan är sparad under Missade.</div>':''}`;
+  $('score').textContent=`${st.score} p`;
+  $('streak').textContent=st.streak>=2?`🔥 ${st.streak} i rad`:'';
+  if(st.comp) $('count').textContent=`Fråga ${st.comp.n} · ❌ ${st.comp.misses}/${MAX_MISS}`;
+  const nx=$('next');
+  nx.textContent = st.comp ? (st.comp.misses>=MAX_MISS ? 'Se resultat' : st.i===st.qs.length-1 ? 'Nästa steg →' : 'Nästa →')
+                           : (st.i===st.qs.length-1 ? 'Se resultat' : 'Nästa →');
+  if(st.comp && ok && st.comp.misses<MAX_MISS){ fb.className='feedback'; fb.innerHTML=''; $('next').onclick(); return; }
+  nx.classList.remove('hidden');
+}
+$('next').onclick=()=>{
+  if(st.comp){
+    if(st.comp.misses>=MAX_MISS) return finish();
+    st.i++;
+    if(st.i>=st.qs.length){
+      if(st.comp.stage===STAGES.length-1 && !st.comp.goal) return reachGoal();
+      st.comp.stage++; st.qs=compStage(st.comp.stage); st.i=0;
+    }
+    return renderQ();
+  }
+  st.i++; if(st.i<st.qs.length) renderQ(); else finish();
+};
+
+function finish(){
+  const review = st.missed.length ? `<h3>Att repetera</h3>`+st.missed.map(m=>{
+    const qtext = m.q.sym ? `Vilken symbol är ${m.q.answer}?` : (m.q.preface?`”${m.q.prompt}”`:m.q.prompt);
+    return `<div class="rv"><span class="lvbadge l${m.q.lv||SET.lv}">${LEVELS[m.q.lv||SET.lv].short}</span><div class="q">${qtext}</div>
+      <div class="y">Ditt svar: ${m.your}</div><div class="a">Rätt: ${m.q.answer}</div><div>${m.q.expl}</div></div>`;
+  }).join('') : '';
+  if(st.comp){
+    const n=st.comp.n, r=saveCompRecord(), best=r.best, rec=r.rec||st.comp.recAtGoal;
+    $('rPct').textContent=st.score+' p';
+    $('rSub').textContent=`${n} frågor · ${n-st.comp.misses} rätt · ${st.comp.goal?'🏁 i mål'+(st.comp.stage>=STAGES.length?' + '+(st.comp.stage-STAGES.length+1)+' extrarund'+(st.comp.stage-STAGES.length?'or':'a'):''):'nådde '+stageTitle(st.comp.stage)}`;
+    $('rRate').textContent = (rec ? '🏆 Nytt rekord!' : `Rekord: ${best.score} p${best.goal?' 🏁':''}`) + (st.missed.length?' Dina missar finns under Missade.':'');
+  } else {
+    const n=st.qs.length, right=n-st.missed.length, pct=Math.round(right/n*100);
+    if(st.k!=='missed') setBest(bestKey(st.k),pct);
+    $('rPct').textContent=pct+' %';
+    $('rSub').textContent=`${right} av ${n} rätt · ${st.score} poäng · längsta svit ${st.bestStreak}`;
+    $('rRate').textContent = (pct===100?'⚡ Fulländat! Du är en riktig komponentkännare.'
+      : pct>=80?'🔧 Mycket bra – nästan som en elektronikingenjör.'
+      : pct>=50?'🔋 Bra jobbat! Några komponenter att repetera.'
+      : '🔌 Bra start – kör igen så sitter det snart.') + (st.k==='missed' ? ` ${loadMissed().length} frågor kvar under Missade.` : '');
+  }
+  $('review').innerHTML=review;
+  show('result');
+}
+$('again').onclick=()=>start(st.k);
+function toMenu(){ $('confirm').classList.add('hidden'); setHash(''); renderModes(); show('start'); }
+$('quit').onclick=()=>{ const answered = st && (st.i>0 || (st.comp&&st.comp.n>0) || document.querySelector('.opt:disabled'));
+  if(!answered) return toMenu();
+  const c=st.comp; $('confirmText').textContent = c ? `Avsluta tävlingen? Dina ${st.score} poäng och ditt rekord sparas.` : 'Avbryta omgången? Resultatet sparas inte.';
+  $('quitYes').textContent = c ? 'Ja, avsluta' : 'Ja, byt läge';
+  $('confirm').classList.remove('hidden'); };
+function saveCompRecord(){
+  const best=getCompBest(), rec=!best || st.score>best.score;
+  if(rec) setCompBest({score:st.score,stage:st.comp.stage,goal:!!st.comp.goal});
+  else if(st.comp.goal && !best.goal) setCompBest({...best,goal:true});
+  return {best,rec};
+}
+function reachGoal(){
+  st.comp.goal=true;
+  const left=MAX_MISS-st.comp.misses, bonus=left*GOAL_BONUS; st.score+=bonus;
+  const {rec}=saveCompRecord(); st.comp.recAtGoal=rec;
+  $('goalSub').innerHTML=`${st.comp.n} frågor · ${st.comp.misses} missar<br>Bonus för ${left} missar kvar: <b>+${bonus} p</b>`;
+  $('goalScore').textContent=st.score+' p';
+  $('goalRec').textContent= rec ? '🏆 Nytt rekord!' : '';
+  show('goal');
+}
+$('goalGo').onclick=()=>{ st.comp.stage++; st.qs=compStage(st.comp.stage); st.i=0; show('quiz'); renderQ(); };
+$('goalEnd').onclick=()=>finish();
+$('quitYes').onclick=()=>{ if(st && st.comp && st.comp.n>0){ $('confirm').classList.add('hidden'); finish(); } else toMenu(); };
+$('quitNo').onclick=()=>$('confirm').classList.add('hidden');
+$('menu').onclick=toMenu;
+$('praiseBack').onclick=toMenu;
+
+
+/* ---------- Direktlänkar (#tavling, #symboler-gy1-digitala, ?lage=tavling&niva=gy1) ---------- */
+const SLUG={tavling:'comp',blandat:'mix',missade:'missed',symboler:'sym',funktion:'func',bilder:'pic',sanningstabeller:'truth',grindkretsar:'circ',
+  talsystem:'num',raknekretsar:'arith',kretsberakning:'net',opamp:'opamp',fargkod:'color',fakta:'fact'};
+const RSLUG=Object.fromEntries(Object.entries(SLUG).map(([a,b])=>[b,a]));
+const LVSLUG={ak79:1,hogstadiet:1,gy1:2,gy23:3}, RLV={1:'ak79',2:'gy1',3:'gy23'};
+const CATSLUG={analoga:'a',analogt:'a',digitala:'d',digitalt:'d',alla:'all'}, RCAT={a:'analoga',d:'digitala',all:'alla'};
+const STYSLUG={ansi:'ansi',iec:'iec',bada:'mix'}, RSTY={ansi:'ansi',iec:'iec',mix:'bada'};
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+function parseRoute(){
+  const r={}, toks=[];
+  try{ (location.hash||'').replace(/^#/,'').split('-').forEach(t=>toks.push(norm(t))); }catch(e){}
+  try{ const q=new URLSearchParams(location.search);
+    for(const [k,v] of q){ const nk=norm(k), nv=norm(v);
+      if(['lage','mode','avsnitt'].includes(nk)) toks.push(nv); else if(['niva','level','arskurs'].includes(nk)) toks.push(nv);
+      else if(['komp','komponenter','kategori'].includes(nk)) toks.push(nv); else if(['symboler','stil','grindsymboler'].includes(nk)) toks.push(nv);
+      else if(!v) toks.push(nk); } }catch(e){}
+  for(const t of toks){ if(!t) continue;
+    if(SLUG[t]) r.mode=SLUG[t]; else if(LVSLUG[t]) r.lv=LVSLUG[t]; else if(CATSLUG[t]) r.cat=CATSLUG[t]; else if(STYSLUG[t]) r.style=STYSLUG[t]; }
+  return r;
+}
+function modeOff(k){ const m=MODES[k]; if(!m) return true; if(m.always) return false;
+  return (m.need && SET.cat!=='all' && SET.cat!==m.need) || (m.lv && SET.lv<m.lv) || (m.avail && !m.avail()); }
+let ownHash=null;
+function routeFor(k){ if(!k) return ''; if(k==='comp'||k==='missed') return RSLUG[k];
+  const p=[RSLUG[k],RLV[SET.lv],RCAT[SET.cat]]; if(SET.cat!=='a') p.push(RSTY[SET.style]); return p.join('-'); }
+function setHash(k){ const h=routeFor(k); try{ if(('#'+h)===location.hash || (!h && !location.hash)) return; ownHash=h; location.hash=h; }catch(e){} }
+function applyRoute(){
+  const r=parseRoute();
+  if(r.lv) SET.lv=r.lv; if(r.cat) SET.cat=r.cat; if(r.style) SET.style=r.style;
+  if(r.lv||r.cat||r.style) saveSet();
+  renderModes();
+  if(r.mode && !modeOff(r.mode)) start(r.mode, true); else show('start');
+}
+window.addEventListener('hashchange',()=>{ const h=(location.hash||'').replace(/^#/,''); if(ownHash!==null && h===ownHash){ ownHash=null; return; } ownHash=null; applyRoute(); });
+function renderLinks(){
+  const base=(()=>{ try{ return location.href.split('#')[0].split('?')[0]; }catch(e){ return ''; } })();
+  $('links').innerHTML=`<p>Lägg till ett namn efter <b>#</b> sist i adressen för att öppna ett läge direkt. Nivå, komponenter och grindsymboler kan läggas till med bindestreck.</p>
+  <div class="linkrows">${ORDER.map(k=>`<div><code>#${routeFor(k)}</code><span>${MODES[k].title}</span></div>`).join('')}</div>
+  <p>Ord att kombinera: <code>ak79</code> <code>gy1</code> <code>gy23</code> · <code>analoga</code> <code>digitala</code> <code>alla</code> · <code>ansi</code> <code>iec</code> <code>bada</code><br>
+  Exempel: <code>#grindkretsar-ak79-iec</code>. På en egen webbplats fungerar även <code>?lage=tavling</code> eller <code>?lage=symboler&amp;niva=gy1&amp;komp=digitala</code>.</p>
+  <button class="linkbtn" id="copyLink">Kopiera länk till Tävling</button> <span id="copyMsg" style="font-size:13px;color:var(--muted)"></span>`;
+  $('copyLink').onclick=async()=>{ const url=base+'#tavling'; try{ await navigator.clipboard.writeText(url); $('copyMsg').textContent='Kopierad!'; }catch(e){ $('copyMsg').textContent=url; } };
+}
+
+/* färgkodstabell */
+$('ccgrid').innerHTML = COL.map((c,i)=>`<div><span class="sw" style="background:${c[1]}"></span>${c[0]} = ${i}</div>`).join('')
+  + `<div><span class="sw" style="background:${GOLD[1]}"></span>guld = ±5 %</div>`;
+
+applyRoute();
+</script>
+</body>
+</html>
