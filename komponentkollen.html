@@ -112,7 +112,8 @@
   .quizbar{display:flex;justify-content:space-between;align-items:center;margin:-6px 0 10px}
   .linkbtn{background:none;border:1px solid var(--line);color:var(--text);font:inherit;font-size:14px;padding:6px 12px;border-radius:99px;cursor:pointer}
   .linkbtn:hover{border-color:var(--copper);color:var(--copper)}
-  .modename{font-size:13px;color:var(--muted)}
+  .modename{font-size:13px;color:var(--muted);text-align:right;margin-left:10px}
+  .linkbtn{white-space:nowrap}
   .confirm{background:var(--panel2);border:1px solid var(--copper);border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px}
   .confirm .row{margin-top:4px}
   .btn.small{font-size:14px;padding:10px 12px;margin-top:8px}
@@ -123,6 +124,11 @@
   details.links code{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
   .linkrows{display:grid;gap:4px;margin:8px 0}
   .linkrows div{display:flex;justify-content:space-between;gap:10px}
+  header{flex-wrap:wrap}
+  .seg.lang{margin-left:auto}
+  .seg.lang button{font-size:13px;padding:6px 10px}
+  .seg.lang .short{display:none}
+  @media (max-width:520px){ .seg.lang .full{display:none} .seg.lang .short{display:inline} }
   footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </style>
 </head>
@@ -134,33 +140,34 @@
       <path d="M15 14v12M19 14v12M24 14v12" stroke-width="2"/>
     </svg>
     <h1>Komponent<span>kollen</span></h1>
+    <div class="seg lang" id="segLang" aria-label="Språk / Language / Sprache"><button data-v="sv" title="Svenska"><span class="full">Svenska</span><span class="short">SV</span></button><button data-v="en" title="English"><span class="full">English</span><span class="short">EN</span></button><button data-v="de" title="Deutsch"><span class="full">Deutsch</span><span class="short">DE</span></button></div>
   </header>
 
   <!-- START -->
   <section id="start" class="card">
-    <p class="lead">Hur väl känner du dina elektronikkomponenter? Välj ett läge och testa dig själv. Efter varje svar får du en kort förklaring.</p>
+    <p class="lead" data-i="lead">Hur väl känner du dina elektronikkomponenter? Välj ett läge och testa dig själv. Efter varje svar får du en kort förklaring.</p>
     <div class="settings">
-      <div class="set"><span>Komponenter</span>
-        <div class="seg" id="segCat"><button data-v="a">Analoga</button><button data-v="d">Digitala</button><button data-v="all">Alla</button></div></div>
-      <div class="set"><span>Nivå</span>
+      <div class="set"><span data-i="lblComp">Komponenter</span>
+        <div class="seg" id="segCat"><button data-v="a" data-i="catA">Analoga</button><button data-v="d" data-i="catD">Digitala</button><button data-v="all" data-i="catAll">Alla</button></div></div>
+      <div class="set"><span data-i="lblLv">Nivå</span>
         <div class="seg" id="segLv"><button data-v="1">Åk 7–9</button><button data-v="2">Gy 1</button><button data-v="3">Gy 2–3</button></div></div>
       <div class="lvinfo" id="lvInfo"></div>
-      <div class="set" id="styleRow"><span>Grindsymboler</span>
-        <div class="seg" id="segStyle"><button data-v="ansi">ANSI</button><button data-v="iec">IEC</button><button data-v="mix">Båda</button></div></div>
+      <div class="set" id="styleRow"><span data-i="lblStyle">Grindsymboler</span>
+        <div class="seg" id="segStyle"><button data-v="ansi">ANSI</button><button data-v="iec">IEC</button><button data-v="mix" data-i="both">Båda</button></div></div>
     </div>
     <div class="modes" id="modes"></div>
-    <details class="links"><summary>🔗 Direktlänkar till lägena</summary><div id="links"></div></details>
+    <details class="links"><summary data-i="links">🔗 Direktlänkar till lägena</summary><div id="links"></div></details>
   </section>
 
   <!-- QUIZ -->
   <section id="quiz" class="card hidden">
     <div class="quizbar">
-      <button class="linkbtn" id="quit">← Byt läge</button>
+      <button class="linkbtn" id="quit" data-i="quit">← Byt läge</button>
       <span class="modename" id="modename"></span>
     </div>
     <div class="confirm hidden" id="confirm">
       <span id="confirmText">Avbryta omgången? Resultatet sparas inte.</span>
-      <div class="row"><button class="btn small" id="quitYes">Ja, byt läge</button><button class="btn small ghost" id="quitNo">Fortsätt spela</button></div>
+      <div class="row"><button class="btn small" id="quitYes">Ja, byt läge</button><button class="btn small ghost" id="quitNo" data-i="quitNo">Fortsätt spela</button></div>
     </div>
     <div class="topbar">
       <span class="stat" id="count">1 / 10</span>
@@ -173,7 +180,7 @@
     <p class="prompt" id="prompt"></p>
     <div class="figure hidden" id="figure"></div>
     <details class="table hidden" id="cctable">
-      <summary>Visa färgkodstabell</summary>
+      <summary data-i="cctable">Visa färgkodstabell</summary>
       <div class="cc" id="ccgrid"></div>
     </details>
     <div class="opts" id="opts"></div>
@@ -184,20 +191,20 @@
   <!-- RESULT -->
   <section id="goal" class="card hidden" style="text-align:center">
     <div class="result-big">🏁🏆</div>
-    <div class="rating" style="font-size:24px;font-weight:700;margin-bottom:6px">I mål!</div>
-    <p class="lead" style="margin:0 0 8px">Du har klarat alla nivåer från Åk 7–9 till Gy 2–3.</p>
+    <div class="rating" style="font-size:24px;font-weight:700;margin-bottom:6px" data-i="goalTitle">I mål!</div>
+    <p class="lead" style="margin:0 0 8px" data-i="goalLead">Du har klarat alla nivåer från Åk 7–9 till Gy 2–3.</p>
     <div class="result-sub" id="goalSub"></div>
     <div class="result-big" id="goalScore" style="font-size:40px"></div>
     <div class="rating" id="goalRec"></div>
-    <p class="lead" style="font-size:14px">Fortsätt i extrarundor på Gy 2–3 och samla mer poäng tills missarna tar slut – eller avsluta här.</p>
-    <div class="row"><button class="btn" id="goalGo">Extrarunda →</button><button class="btn ghost" id="goalEnd">Avsluta</button></div>
+    <p class="lead" style="font-size:14px" data-i="goalMore">Fortsätt i extrarundor på Gy 2–3 och samla mer poäng tills missarna tar slut – eller avsluta här.</p>
+    <div class="row"><button class="btn" id="goalGo" data-i="goalGo">Extrarunda →</button><button class="btn ghost" id="goalEnd" data-i="goalEnd">Avsluta</button></div>
   </section>
 
   <section id="praise" class="card hidden" style="text-align:center">
     <div class="result-big">🎉</div>
     <div class="rating" id="praiseText"></div>
-    <p class="lead" style="margin-bottom:0">När du svarar fel på en fråga sparas den här, så att du kan öva på den igen.</p>
-    <button class="btn" id="praiseBack">Tillbaka</button>
+    <p class="lead" style="margin-bottom:0" data-i="praiseLead">När du svarar fel på en fråga sparas den här, så att du kan öva på den igen.</p>
+    <button class="btn" id="praiseBack" data-i="back">Tillbaka</button>
   </section>
 
   <section id="result" class="card hidden">
@@ -205,16 +212,23 @@
     <div class="result-sub" id="rSub"></div>
     <div class="rating" id="rRate"></div>
     <div class="row">
-      <button class="btn" id="again">Spela igen</button>
-      <button class="btn ghost" id="menu">Byt läge</button>
+      <button class="btn" id="again" data-i="again">Spela igen</button>
+      <button class="btn ghost" id="menu" data-i="menu">Byt läge</button>
     </div>
     <div class="review" id="review"></div>
   </section>
 
-  <footer>Analoga symboler följer europeisk standard (IEC). Grindar visas som ANSI (amerikansk, vanligast i läromedel) eller IEC (rektangulär).</footer>
+  <footer data-i="footer">Analoga symboler följer europeisk standard (IEC). Grindar visas som ANSI (amerikansk, vanligast i läromedel) eller IEC (rektangulär).</footer>
 </div>
 
 <script>
+/* ---------- Språk ---------- */
+let LANG='sv';
+try{ const l=localStorage.getItem('kk-lang'); if(['sv','en','de'].includes(l)) LANG=l; }catch(e){}
+const t3=(sv,en,de)=> LANG==='en'?en:LANG==='de'?de:sv;
+const DEC=()=> LANG==='en'?'.':',';
+const LOC=()=> LANG==='en'?'en-GB':LANG==='de'?'de-DE':'sv-SE';
+const PTS=()=> t3('p','pts','P.');
 /* ---------- SVG-hjälpare ---------- */
 const S = (inner, vb='0 0 120 80') =>
   `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
@@ -434,7 +448,7 @@ function fmtOhm(v){
   let u='Ω', x=v;
   if(v>=1e6){x=v/1e6;u='MΩ'} else if(v>=1e3){x=v/1e3;u='kΩ'}
   x=Math.round(x*100)/100;
-  return String(x).replace('.',',')+' '+u;
+  return String(x).replace('.',DEC())+' '+u;
 }
 function resistorSVG(bands){
   const xs=[66,88,110,148];
@@ -498,33 +512,33 @@ function distractors(comp, n=3){
 }
 
 /* ---------- Frågegeneratorer ---------- */
-const dispName = c => c.cat==='a' ? c.name.toLowerCase() : c.name;
-const styleNote = (c,s) => c.cat==='d' && !c.svg ? ` <span style="color:var(--muted)">(${styleName(s)}-symbol)</span>` : '';
+const dispName = c => (c.cat==='a' && LANG!=='de') ? c.name.toLowerCase() : c.name;
+const styleNote = (c,s) => c.cat==='d' && !c.svg ? ` <span style="color:var(--muted)">(${styleName(s)}${t3('-symbol',' symbol','-Symbol')})</span>` : '';
 function qSymbolToName(comp){
   const s=qStyle(), opts = shuffle([comp, ...distractors(comp)]);
-  return {type:'Symbol → namn', prompt:'Vilken komponent har den här symbolen?'+styleNote(comp,s), fig:symOf(comp,s),
+  return {type:t3('Symbol → namn','Symbol → name','Symbol → Name'), prompt:t3('Vilken komponent har den här symbolen?','Which component has this symbol?','Welches Bauteil hat dieses Symbol?')+styleNote(comp,s), fig:symOf(comp,s),
     opts:opts.map(o=>({label:o.name, ok:o===comp})), answer:comp.name, expl:comp.info, sym:false};
 }
 function qNameToSymbol(comp){
   const s=qStyle(), opts = shuffle([comp, ...distractors(comp)]);
-  return {type:'Namn → symbol', prompt:`Vilken symbol är <b>${dispName(comp)}</b>?`+styleNote(comp,s), fig:null,
+  return {type:t3('Namn → symbol','Name → symbol','Name → Symbol'), prompt:t3(`Vilken symbol är <b>${dispName(comp)}</b>?`,`Which symbol is the <b>${dispName(comp)}</b>?`,`Welches Symbol ist <b>${dispName(comp)}</b>?`)+styleNote(comp,s), fig:null,
     opts:opts.map(o=>({label:symOf(o,s), name:o.name, ok:o===comp})), answer:comp.name, expl:comp.info, sym:true};
 }
 function qFuncToName(comp){
   const opts = shuffle([comp, ...distractors(comp)]);
-  return {type:'Funktion', prompt:comp.func, fig:null, preface:'Vilken komponent beskrivs?',
+  return {type:t3('Funktion','Function','Funktion'), prompt:comp.func, fig:null, preface:t3('Vilken komponent beskrivs?','Which component is described?','Welches Bauteil wird beschrieben?'),
     opts:opts.map(o=>({label:o.name, ok:o===comp})), answer:comp.name, expl:comp.info, sym:false};
 }
 const ttHTML = tt => `<table class="tt"><tr><th>A</th><th>B</th><th>Y</th></tr>${['00','01','10','11'].map((ab,i)=>`<tr><td>${ab[0]}</td><td>${ab[1]}</td><td>${tt[i]}</td></tr>`).join('')}</table>`;
 const ttStr = tt => tt.split('').join(' ');
 function qTableToGate(){
   const G=gates2Lv(), g=pick(G), opts=shuffle([g,...shuffle(G.filter(x=>x!==g)).slice(0,3)]);
-  return {type:'Sanningstabell', prompt:'Vilken grind har den här sanningstabellen?', fig:ttHTML(g.tt),
+  return {type:t3('Sanningstabell','Truth table','Wahrheitstabelle'), prompt:t3('Vilken grind har den här sanningstabellen?','Which gate has this truth table?','Welches Gatter hat diese Wahrheitstabelle?'), fig:ttHTML(g.tt),
     opts:opts.map(o=>({label:o.name, ok:o===g})), answer:g.name, expl:g.func+' '+g.info};
 }
 function qGateToTable(){
   const s=qStyle(), G=gates2Lv(), g=pick(G), opts=shuffle([g,...shuffle(GATES2.filter(x=>x!==g)).slice(0,3)]);
-  return {type:'Sanningstabell', prompt:`Vilken utgång Y ger grinden för AB = 00, 01, 10, 11?`+styleNote(g,s), fig:gate(g.id,s),
+  return {type:t3('Sanningstabell','Truth table','Wahrheitstabelle'), prompt:t3('Vilken utgång Y ger grinden för AB = 00, 01, 10, 11?','Which output Y does the gate give for AB = 00, 01, 10, 11?','Welchen Ausgang Y liefert das Gatter für AB = 00, 01, 10, 11?')+styleNote(g,s), fig:gate(g.id,s),
     opts:opts.map(o=>({label:`<span class="mono">${ttStr(o.tt)}</span>`, ok:o===g})), answer:`${g.name}: Y = ${ttStr(g.tt)}`, expl:g.func+' '+g.info};
 }
 const qTruth = () => qTruthLv();
@@ -537,17 +551,17 @@ function qColor(){
   while(wrong.length<3){const r=fmtOhm((10+Math.floor(Math.random()*90))*Math.pow(10,Math.floor(Math.random()*5))); if(r!==fmtOhm(v)&&!wrong.includes(r)) wrong.push(r);}
   const right=fmtOhm(v);
   const bands=[COL[d1],COL[d2],COL[m],GOLD];
-  return {type:'Färgkod', prompt:'Vilket värde har den här resistorn?', fig:resistorSVG(bands), cc:true,
+  return {type:t3('Färgkod','Colour code','Farbcode'), prompt:t3('Vilket värde har den här resistorn?','What is the value of this resistor?','Welchen Wert hat dieser Widerstand?'), fig:resistorSVG(bands), cc:true,
     opts:shuffle([right,...wrong]).map(s=>({label:s, ok:s===right})), answer:right,
-    expl:`${bands[0][0]} = ${d1}, ${bands[1][0]} = ${d2}, ${bands[2][0]} = ×${Math.pow(10,m).toLocaleString('sv-SE')} → ${d1}${d2} × ${Math.pow(10,m).toLocaleString('sv-SE')} = ${right}. Guldringen betyder ±5 % tolerans.`};
+    expl:`${colName(bands[0])} = ${d1}, ${colName(bands[1])} = ${d2}, ${colName(bands[2])} = ×${Math.pow(10,m).toLocaleString(LOC())} → ${d1}${d2} × ${Math.pow(10,m).toLocaleString(LOC())} = ${right}. `+t3('Guldringen betyder ±5 % tolerans.','The gold band means ±5 % tolerance.','Der goldene Ring bedeutet ±5 % Toleranz.')};
 }
 function qFact(f){
-  return {type:'Fakta', prompt:f.q, fig:f.fig?f.fig():null, opts:shuffle([f.a,...f.w]).map(s=>({label:s, ok:s===f.a})), answer:f.a, expl:f.e};
+  return {type:t3('Fakta','Facts','Fakten'), prompt:f.q, fig:f.fig?f.fig():null, opts:shuffle([f.a,...f.w]).map(s=>({label:s, ok:s===f.a})), answer:f.a, expl:f.e};
 }
 
 /* ---------- Talsystem ---------- */
 const rint = (a,b) => a+Math.floor(Math.random()*(b-a+1));
-const nf = x => String(Math.round(x*100)/100).replace('.',',').replace('-','−');
+const nf = x => String(Math.round(x*100)/100).replace('.',DEC()).replace('-','−');
 const bin8 = v => { const s=(v&255).toString(2).padStart(8,'0'); return s.slice(0,4)+' '+s.slice(4); };
 const hex2 = v => (v&255).toString(16).toUpperCase().padStart(2,'0');
 const rev8 = v => parseInt((v&255).toString(2).padStart(8,'0').split('').reverse().join(''),2);
@@ -566,33 +580,33 @@ function mcq(type,prompt,fig,right,wrong,answer,expl,lab=x=>x){
 }
 const NUMQ = {
   b2d(){ const v=rint(5,255);
-    return mcq('Binärt → decimalt','Vilket decimalt tal är detta?',big(bin8(v),'2'),v,
+    return mcq(t3('Binärt → decimalt','Binary → decimal','Binär → dezimal'),t3('Vilket decimalt tal är detta?','Which decimal number is this?','Welche Dezimalzahl ist das?'),big(bin8(v),'2'),v,
       fill3(v,[v^(1<<rint(0,3)),v^(1<<rint(4,7)),rev8(v),v+1,v-1].filter(x=>x>=0&&x<=255),()=>rint(1,255)),
-      String(v),`Lägg ihop vikterna för ettorna: ${weights(v)} = ${v}.`); },
+      String(v),t3('Lägg ihop vikterna för ettorna: ','Add the weights of the ones: ','Addiere die Stellenwerte der Einsen: ')+`${weights(v)} = ${v}.`); },
   d2b(){ const v=rint(5,255);
-    return mcq('Decimalt → binärt',`Hur skrivs ${v} som ett 8-bitars binärt tal?`,big(v,'10'),v,
+    return mcq(t3('Decimalt → binärt','Decimal → binary','Dezimal → binär'),t3(`Hur skrivs ${v} som ett 8-bitars binärt tal?`,`How is ${v} written as an 8-bit binary number?`,`Wie schreibt man ${v} als 8-Bit-Binärzahl?`),big(v,'10'),v,
       fill3(v,[v^(1<<rint(0,3)),v^(1<<rint(4,7)),rev8(v),v+1].filter(x=>x>=0&&x<=255),()=>rint(1,255)),
       bin8(v),`${v} = ${weights(v)} → ${bin8(v)}.`,monoB); },
   h2d(){ const hi=rint(1,15), lo=rint(0,15), v=hi*16+lo;
     const c=[v+16,v-16,lo*16+hi, v+1]; if(lo<10) c.push(hi*10+lo);
-    return mcq('Hexadecimalt','Vilket decimalt tal är detta?',big('0x'+hex2(v)),v,
+    return mcq(t3('Hexadecimalt','Hexadecimal','Hexadezimal'),t3('Vilket decimalt tal är detta?','Which decimal number is this?','Welche Dezimalzahl ist das?'),big('0x'+hex2(v)),v,
       fill3(v,c.filter(x=>x>0&&x<=255),()=>rint(16,255)),String(v),
-      `${hex2(v)[0]} = ${hi} och ${hex2(v)[1]} = ${lo}. ${hi} · 16 + ${lo} = ${v}.`); },
+      `${hex2(v)[0]} = ${hi} ${t3('och','and','und')} ${hex2(v)[1]} = ${lo}. ${hi} · 16 + ${lo} = ${v}.`); },
   b2h(){ const v=rint(17,255);
-    return mcq('Binärt → hex','Vilket hexadecimalt tal är detta?',big(bin8(v),'2'),'0x'+hex2(v),
+    return mcq(t3('Binärt → hex','Binary → hex','Binär → Hex'),t3('Vilket hexadecimalt tal är detta?','Which hexadecimal number is this?','Welche Hexadezimalzahl ist das?'),big(bin8(v),'2'),'0x'+hex2(v),
       fill3('0x'+hex2(v),['0x'+hex2(((v&15)<<4)|(v>>4)),'0x'+hex2(v^1),'0x'+hex2(v^16),'0x'+hex2(v^64)],()=>'0x'+hex2(rint(17,255))),
-      '0x'+hex2(v),`Dela upp i grupper om 4 bitar: ${bin8(v).split(' ')[0]} = ${hex2(v)[0]}, ${bin8(v).split(' ')[1]} = ${hex2(v)[1]}.`,x=>`<span class="mono">${x}</span>`); },
+      '0x'+hex2(v),t3('Dela upp i grupper om 4 bitar: ','Split into groups of 4 bits: ','In Gruppen zu 4 Bit aufteilen: ')+`${bin8(v).split(' ')[0]} = ${hex2(v)[0]}, ${bin8(v).split(' ')[1]} = ${hex2(v)[1]}.`,x=>`<span class="mono">${x}</span>`); },
   tc2d(){ const v = Math.random()<.8 ? rint(-128,-1) : rint(1,127), b=v&255;
     const c=[b, -(b&127), v+1, -v].filter(x=>x!==v);
     const e = v<0
-      ? `MSB = 1, alltså negativt. Invertera alla bitar och lägg till 1: ${bin8(~b)} + 1 = ${bin8(-v)} = ${-v}. Talet är alltså ${nf(v)}. (Alternativt: −128 + ${b-128} = ${nf(v)}.)`
-      : `MSB = 0, alltså positivt – läses som ett vanligt binärt tal: ${weights(v)} = ${v}.`;
-    return mcq('Tvåkomplement','Vilket värde har 8-bitars talet i tvåkomplement?',big(bin8(b),'2'),v,
+      ? t3(`MSB = 1, alltså negativt. Invertera alla bitar och lägg till 1: ${bin8(~b)} + 1 = ${bin8(-v)} = ${-v}. Talet är alltså ${nf(v)}. (Alternativt: −128 + ${b-128} = ${nf(v)}.)`,`MSB = 1, so it is negative. Invert all bits and add 1: ${bin8(~b)} + 1 = ${bin8(-v)} = ${-v}. So the number is ${nf(v)}. (Alternatively: −128 + ${b-128} = ${nf(v)}.)`,`MSB = 1, also negativ. Alle Bits invertieren und 1 addieren: ${bin8(~b)} + 1 = ${bin8(-v)} = ${-v}. Die Zahl ist also ${nf(v)}. (Alternativ: −128 + ${b-128} = ${nf(v)}.)`)
+      : t3('MSB = 0, alltså positivt – läses som ett vanligt binärt tal: ','MSB = 0, so it is positive – read it as an ordinary binary number: ','MSB = 0, also positiv – wird wie eine normale Binärzahl gelesen: ')+`${weights(v)} = ${v}.`;
+    return mcq(t3('Tvåkomplement',"Two's complement",'Zweierkomplement'),t3('Vilket värde har 8-bitars talet i tvåkomplement?',"What is the value of this 8-bit number in two's complement?",'Welchen Wert hat die 8-Bit-Zahl im Zweierkomplement?'),big(bin8(b),'2'),v,
       fill3(v,c,()=>rint(-128,127)),nf(v),e,nf); },
   d2tc(){ const v=rint(-100,-1), b=v&255, a=-v;
-    return mcq('Tvåkomplement',`Hur skrivs ${nf(v)} i 8-bitars tvåkomplement?`,big(nf(v),'10'),b,
+    return mcq(t3('Tvåkomplement',"Two's complement",'Zweierkomplement'),t3(`Hur skrivs ${nf(v)} i 8-bitars tvåkomplement?`,`How is ${nf(v)} written in 8-bit two's complement?`,`Wie schreibt man ${nf(v)} im 8-Bit-Zweierkomplement?`),big(nf(v),'10'),b,
       fill3(b,[(~a)&255, 128|a, a, (b+1)&255],()=>rint(128,255)),bin8(b),
-      `Skriv ${a} binärt: ${bin8(a)}. Invertera bitarna: ${bin8(~a)}. Lägg till 1: ${bin8(b)}.`,monoB); },
+      t3(`Skriv ${a} binärt: ${bin8(a)}. Invertera bitarna: ${bin8(~a)}. Lägg till 1: ${bin8(b)}.`,`Write ${a} in binary: ${bin8(a)}. Invert the bits: ${bin8(~a)}. Add 1: ${bin8(b)}.`,`${a} binär schreiben: ${bin8(a)}. Bits invertieren: ${bin8(~a)}. 1 addieren: ${bin8(b)}.`),monoB); },
   shift(){
     const left=Math.random()<.5, n=Math.random()<.7?1:2;
     let v = left ? (Math.random()<.8 ? rint(1,(256>>n)-1) : rint(256>>n,255)) : rint(3,255);
@@ -601,18 +615,18 @@ const NUMQ = {
     const lab = x=>`${monoB(x)} = ${x}`;
     const f = left?Math.pow(2,n):Math.pow(2,n);
     let e = left
-      ? `Varje steg åt vänster multiplicerar med 2, så ${n} steg ger ×${f}: ${v} · ${f} = ${v*f}.`
-      : `Varje steg åt höger delar med 2 (heltalsdivision), så ${n} steg ger ÷${f}: ${v} / ${f} = ${nf(v/f)} → ${res}.`;
-    if(left && v*f>255) e += ` Men ${v*f} får inte plats i 8 bitar – de översta bitarna skiftas ut (overflow) och kvar blir ${res}.`;
-    if(!left && v%f) e += ' Bitarna som skiftas ut till höger försvinner, därför avrundas resultatet nedåt.';
-    return mcq('Skiftregister',`Registret skiftas ${n} steg åt <b>${left?'vänster':'höger'}</b>. Vad innehåller det sedan?`,
+      ? t3(`Varje steg åt vänster multiplicerar med 2, så ${n} steg ger ×${f}: ${v} · ${f} = ${v*f}.`,`Each step to the left multiplies by 2, so ${n} step${n>1?'s':''} give${n>1?'':'s'} ×${f}: ${v} · ${f} = ${v*f}.`,`Jeder Schritt nach links multipliziert mit 2, also ergeben ${n} Schritt${n>1?'e':''} ×${f}: ${v} · ${f} = ${v*f}.`)
+      : t3(`Varje steg åt höger delar med 2 (heltalsdivision), så ${n} steg ger ÷${f}: ${v} / ${f} = ${nf(v/f)} → ${res}.`,`Each step to the right divides by 2 (integer division), so ${n} step${n>1?'s':''} give${n>1?'':'s'} ÷${f}: ${v} / ${f} = ${nf(v/f)} → ${res}.`,`Jeder Schritt nach rechts teilt durch 2 (ganzzahlig), also ergeben ${n} Schritt${n>1?'e':''} ÷${f}: ${v} / ${f} = ${nf(v/f)} → ${res}.`);
+    if(left && v*f>255) e += t3(` Men ${v*f} får inte plats i 8 bitar – de översta bitarna skiftas ut (overflow) och kvar blir ${res}.`,` But ${v*f} does not fit in 8 bits – the top bits are shifted out (overflow), leaving ${res}.`,` Aber ${v*f} passt nicht in 8 Bit – die oberen Bits werden hinausgeschoben (Überlauf), übrig bleibt ${res}.`);
+    if(!left && v%f) e += t3(' Bitarna som skiftas ut till höger försvinner, därför avrundas resultatet nedåt.',' The bits shifted out on the right are lost, so the result is rounded down.',' Die rechts hinausgeschobenen Bits gehen verloren, daher wird abgerundet.');
+    return mcq(t3('Skiftregister','Shift register','Schieberegister'),t3(`Registret skiftas ${n} steg åt <b>${left?'vänster':'höger'}</b>. Vad innehåller det sedan?`,`The register is shifted ${n} step${n>1?'s':''} to the <b>${left?'left':'right'}</b>. What does it contain afterwards?`,`Das Register wird ${n} Schritt${n>1?'e':''} nach <b>${left?'links':'rechts'}</b> geschoben. Was steht danach darin?`),
       regSVG(v, left?'L':'R'),res,fill3(res,[opp, left?(v<<(n+1))&255:v>>(n+1), left?(v<<Math.max(1,n-1))&255:v>>Math.max(1,n-1), v^1].filter(x=>x!==v||true),()=>rint(1,255)),
       `${bin8(res)} = ${res}`,e,lab); },
   sar(){ const v=-2*rint(1,60), b=v&255, res=(v>>1)&255;
     const lab = x=>`${monoB(x)} = ${nf(signed(x))}`;
-    return mcq('Skiftregister','Talet är i tvåkomplement och skiftas ett steg med <b>aritmetiskt högerskift</b>. Vad blir resultatet?',
+    return mcq(t3('Skiftregister','Shift register','Schieberegister'),t3('Talet är i tvåkomplement och skiftas ett steg med <b>aritmetiskt högerskift</b>. Vad blir resultatet?',"The number is in two's complement and is shifted one step with an <b>arithmetic right shift</b>. What is the result?",'Die Zahl ist im Zweierkomplement und wird mit einem <b>arithmetischen Rechtsschieben</b> um eine Stelle verschoben. Was ist das Ergebnis?'),
       regSVG(b,'A'),res,fill3(res,[b>>>1&255, (b<<1)&255, (-v/2)&255],()=>rint(128,255)),
-      `${bin8(res)} = ${nf(v/2)}`,`Vid aritmetiskt högerskift kopieras teckenbiten (MSB) in från vänster, så talet förblir negativt: ${nf(v)} / 2 = ${nf(v/2)}. Ett logiskt skift hade fyllt på med 0 och gett ett stort positivt tal.`,lab); },
+      `${bin8(res)} = ${nf(v/2)}`,t3(`Vid aritmetiskt högerskift kopieras teckenbiten (MSB) in från vänster, så talet förblir negativt: ${nf(v)} / 2 = ${nf(v/2)}. Ett logiskt skift hade fyllt på med 0 och gett ett stort positivt tal.`,`In an arithmetic right shift the sign bit (MSB) is copied in from the left, so the number stays negative: ${nf(v)} / 2 = ${nf(v/2)}. A logical shift would have filled with 0 and given a large positive number.`,`Beim arithmetischen Rechtsschieben wird das Vorzeichenbit (MSB) von links nachgeschoben, die Zahl bleibt also negativ: ${nf(v)} / 2 = ${nf(v/2)}. Ein logisches Schieben hätte mit 0 aufgefüllt und eine große positive Zahl ergeben.`),lab); },
 };
 function regSVG(v, dir){
   const bits=(v&255).toString(2).padStart(8,'0');
@@ -621,7 +635,7 @@ function regSVG(v, dir){
     s+=`<rect x="${x0+i*cw}" y="24" width="${cw}" height="34" stroke-width="2"/>`+TXT(x0+i*cw+15,48,bits[i],18);
     s+=`<text x="${x0+i*cw+15}" y="16" text-anchor="middle" font-size="11" font-family="JetBrains Mono,monospace" style="fill:var(--muted)" stroke="none">${1<<(7-i)}</text>`;
   }
-  const lab={L:'skift vänster (×2 per steg)',R:'skift höger (÷2 per steg)',A:'aritmetiskt skift höger'}[dir];
+  const lab={L:t3('skift vänster (×2 per steg)','shift left (×2 per step)','nach links schieben (×2 pro Schritt)'),R:t3('skift höger (÷2 per steg)','shift right (÷2 per step)','nach rechts schieben (÷2 pro Schritt)'),A:t3('aritmetiskt skift höger','arithmetic shift right','arithmetisch nach rechts schieben')}[dir];
   if(dir==='L'){ s+=arrow(270,82,50,82,2)+TXT(305,46,'0',16)+arrow(298,41,284,41,1.8); }
   else { s+=arrow(50,82,270,82,2)+(dir==='R'?TXT(15,46,'0',16)+arrow(22,41,36,41,1.8):`<path d="M44 24V12H26V41H36" stroke-width="1.6" stroke-dasharray="3 3"/>`+head(38,41,0,6,3.5)); }
   s+=`<text x="160" y="98" text-anchor="middle" font-size="15" font-family="Space Grotesk,sans-serif" style="fill:var(--copper)" stroke="none">${lab}</text>`;
@@ -713,7 +727,7 @@ function qNet(kindArg){
   (function walk(n){
     if(n.t==='l') return Fr(n.v);
     const vs=n.c.map(walk), add=isAdd(n.t,kind), res=add?vs.reduce(fadd):finv(vs.map(finv).reduce(fadd));
-    const f=x=>fmt(x.n/x.d), word=n.t==='s'?'Serie':'Parallellt';
+    const f=x=>fmt(x.n/x.d), word=n.t==='s'?t3('Serie','Series','Reihe'):t3('Parallellt','Parallel','Parallel');
     if(add) steps.push(`${word}: ${vs.map(f).join(' + ')} = ${f(res)}`);
     else if(vs.length===2) steps.push(`${word}: (${f(vs[0])} · ${f(vs[1])}) / (${f(vs[0])} + ${f(vs[1])}) = ${f(res)}`);
     else steps.push(`${word}: 1 / (${vs.map(v=>'1/'+f(v)).join(' + ')}) = ${f(res)}`);
@@ -725,9 +739,9 @@ function qNet(kindArg){
   const right=fmt(val);
   const wrong=fill3(right,cands,()=>fmt(rnd(val*(0.3+Math.random()*2.5))));
   const rule = kind==='R'
-    ? 'Resistorer: i serie adderas de, parallellt blir det mindre än det minsta värdet.'
-    : 'Kondensatorer räknas tvärtom mot resistorer: parallellt adderas de, i serie blir det mindre än det minsta värdet.';
-  return {lv:netLv(tree,kind),type:'Kretsberäkning', prompt:`Vilken är den totala ${kind==='R'?'resistansen':'kapacitansen'} mellan A och B?`,
+    ? t3('Resistorer: i serie adderas de, parallellt blir det mindre än det minsta värdet.','Resistors: in series they add up; in parallel the total is smaller than the smallest value.','Widerstände: In Reihe addieren sie sich, parallel wird der Gesamtwert kleiner als der kleinste Wert.')
+    : t3('Kondensatorer räknas tvärtom mot resistorer: parallellt adderas de, i serie blir det mindre än det minsta värdet.','Capacitors work the opposite way to resistors: in parallel they add up; in series the total is smaller than the smallest value.','Kondensatoren verhalten sich umgekehrt zu Widerständen: Parallel addieren sie sich, in Reihe wird der Gesamtwert kleiner als der kleinste Wert.');
+  return {lv:netLv(tree,kind),type:t3('Kretsberäkning','Circuit calculation','Schaltungsberechnung'), prompt:t3(`Vilken är den totala ${kind==='R'?'resistansen':'kapacitansen'} mellan A och B?`,`What is the total ${kind==='R'?'resistance':'capacitance'} between A and B?`,`Wie groß ist die Gesamt${kind==='R'?'widerstand':'kapazität'} zwischen A und B?`.replace('Wie groß ist die Gesamtwiderstand','Wie groß ist der Gesamtwiderstand')),
     fig:netSVG(tree,kind,v=>fmt(v)), wide:true,
     opts:shuffle([right,...wrong]).map(s=>({label:s,ok:s===right})), answer:right,
     expl:`${rule}<br>`+steps.map(s=>'• '+s).join('<br>')};
@@ -761,43 +775,43 @@ const ALUSVG = S(`<polygon points="14,10 50,10 60,26 70,10 106,10 86,66 34,66"/>
 const binN=(v,n)=>(v>>>0).toString(2).padStart(n,'0').slice(-n);
 const monoN=(v,n)=>`<span class="mono">${binN(v,n)}</span>`;
 const byId = id => C.find(c=>c.id===id);
-function fmtHz(f){ let u='Hz',x=f; if(f>=1e6){x=f/1e6;u='MHz'} else if(f>=1e3){x=f/1e3;u='kHz'} return String(Math.round(x*1000)/1000).replace('.',',')+' '+u; }
+function fmtHz(f){ let u='Hz',x=f; if(f>=1e6){x=f/1e6;u='MHz'} else if(f>=1e3){x=f/1e3;u='kHz'} return String(Math.round(x*1000)/1000).replace('.',DEC())+' '+u; }
 const ARQ = {
   ha(){ const A=rint(0,1),B=rint(0,1), S_=A^B, C_=A&B, L=(s,c)=>`S = ${s}, C = ${c}`;
     const all=[L(0,0),L(0,1),L(1,0),L(1,1)];
-    return {type:'Halvadderare',prompt:`Halvadderaren får A = ${A} och B = ${B}. Vad blir summan S och carry C?`,fig:byId('ha').svg,
+    return {type:t3('Halvadderare','Half adder','Halbaddierer'),prompt:t3(`Halvadderaren får A = ${A} och B = ${B}. Vad blir summan S och carry C?`,`The half adder gets A = ${A} and B = ${B}. What are the sum S and carry C?`,`Der Halbaddierer erhält A = ${A} und B = ${B}. Wie lauten Summe S und Übertrag C?`),fig:byId('ha').svg,
       opts:all.map(x=>({label:x,ok:x===L(S_,C_)})),answer:L(S_,C_),
-      expl:`${A} + ${B} = ${A+B} = ${binN(A+B,2)}₂. S = A XOR B = ${S_} och C = A AND B = ${C_}.`}; },
+      expl:`${A} + ${B} = ${A+B} = ${binN(A+B,2)}₂. S = A XOR B = ${S_} ${t3('och','and','und')} C = A AND B = ${C_}.`}; },
   fa(){ const A=rint(0,1),B=rint(0,1),Ci=rint(0,1), t=A+B+Ci, L=(s,c)=>`S = ${s}, Cout = ${c}`;
     const all=[L(0,0),L(0,1),L(1,0),L(1,1)];
-    return {type:'Heladderare',prompt:`Heladderaren får A = ${A}, B = ${B} och Cin = ${Ci}. Vad blir S och Cout?`,fig:byId('fa').svg,
+    return {type:t3('Heladderare','Full adder','Volladdierer'),prompt:t3(`Heladderaren får A = ${A}, B = ${B} och Cin = ${Ci}. Vad blir S och Cout?`,`The full adder gets A = ${A}, B = ${B} and Cin = ${Ci}. What are S and Cout?`,`Der Volladdierer erhält A = ${A}, B = ${B} und Cin = ${Ci}. Wie lauten S und Cout?`),fig:byId('fa').svg,
       opts:all.map(x=>({label:x,ok:x===L(t&1,t>>1)})),answer:L(t&1,t>>1),
-      expl:`${A} + ${B} + ${Ci} = ${t} = ${binN(t,2)}₂. Den högra biten är summan S = ${t&1}, den vänstra är carry ut = ${t>>1}.`}; },
+      expl:`${A} + ${B} + ${Ci} = ${t} = ${binN(t,2)}₂. `+t3(`Den högra biten är summan S = ${t&1}, den vänstra är carry ut = ${t>>1}.`,`The right bit is the sum S = ${t&1}, the left one is carry out = ${t>>1}.`,`Das rechte Bit ist die Summe S = ${t&1}, das linke der Übertrag = ${t>>1}.`)}; },
   add4(){ const A=rint(1,15),B=rint(1,15), s=A+B, lab=x=>`${monoN(x,5)} = ${x}`;
-    return mcq('Adderare','En 4-bitars adderare (fyra heladderare i kedja) räknar A + B. Vad blir resultatet inklusive carry ut?',
+    return mcq(t3('Adderare','Adder','Addierer'),t3('En 4-bitars adderare (fyra heladderare i kedja) räknar A + B. Vad blir resultatet inklusive carry ut?','A 4-bit adder (four full adders in a chain) calculates A + B. What is the result including carry out?','Ein 4-Bit-Addierer (vier Volladdierer in Reihe) berechnet A + B. Was ist das Ergebnis einschließlich Übertrag?'),
       `<div class="bignum" style="font-size:24px;text-align:right;line-height:1.5"><span style="color:var(--muted);font-size:15px">A = </span>${binN(A,4)}<br><span style="color:var(--muted);font-size:15px">B = </span>${binN(B,4)}</div>`,
       s,fill3(s,[A^B,A|B,s&15,s+1,s-1,s^2].filter(x=>x>=0&&x<32),()=>rint(2,30)),`${binN(s,5)} = ${s}`,
-      `${A} + ${B} = ${s}. Varje heladderare tar hand om en bitposition och skickar sin carry vidare till nästa.${s>15?' Summan är större än 15, så carry ut (den femte biten) blir 1.':''}`,lab); },
+      `${A} + ${B} = ${s}. `+t3('Varje heladderare tar hand om en bitposition och skickar sin carry vidare till nästa.','Each full adder handles one bit position and passes its carry on to the next.','Jeder Volladdierer bearbeitet eine Bitstelle und gibt seinen Übertrag an den nächsten weiter.')+(s>15?t3(' Summan är större än 15, så carry ut (den femte biten) blir 1.',' The sum is greater than 15, so carry out (the fifth bit) becomes 1.',' Die Summe ist größer als 15, daher wird der Übertrag (das fünfte Bit) 1.'):''),lab); },
   ctr(){ const up=Math.random()<.7, v=rint(0,15), n=rint(1,5), r=(v+(up?n:-n)+16)&15, lab=x=>`${monoN(x,4)} = ${x}`;
     const wrap = up ? v+n>15 : v-n<0;
-    return mcq('Räknare',`En 4-bitars ${up?'uppräknare':'nedräknare'} står på ${binN(v,4)}. Vad visar den efter ${n} klockpuls${n>1?'er':''}?`,byId('ctr').svg,
+    return mcq(t3('Räknare','Counter','Zähler'),t3(`En 4-bitars ${up?'uppräknare':'nedräknare'} står på ${binN(v,4)}. Vad visar den efter ${n} klockpuls${n>1?'er':''}?`,`A 4-bit ${up?'up':'down'} counter shows ${binN(v,4)}. What does it show after ${n} clock pulse${n>1?'s':''}?`,`Ein 4-Bit-${up?'Vorwärts':'Rückwärts'}zähler steht auf ${binN(v,4)}. Was zeigt er nach ${n} Taktimpuls${n>1?'en':''}?`),byId('ctr').svg,
       r,fill3(r,[(r+1)&15,(r+15)&15,(v+(up?-n:n)+16)&15,(v<<1)&15],()=>rint(0,15)),`${binN(r,4)} = ${r}`,
-      `${v} ${up?'+':'−'} ${n} = ${v+(up?n:-n)}.${wrap?` En 4-bitars räknare kan bara visa 0–15, så den slår runt: ${up?'efter 15 kommer 0':'efter 0 kommer 15'}. Resultatet blir ${r}.`:''}`,lab); },
+      `${v} ${up?'+':'−'} ${n} = ${v+(up?n:-n)}.${wrap?t3(` En 4-bitars räknare kan bara visa 0–15, så den slår runt: ${up?'efter 15 kommer 0':'efter 0 kommer 15'}. Resultatet blir ${r}.`,` A 4-bit counter can only show 0–15, so it wraps around: ${up?'after 15 comes 0':'after 0 comes 15'}. The result is ${r}.`,` Ein 4-Bit-Zähler kann nur 0–15 anzeigen, er läuft also über: ${up?'nach 15 kommt 0':'nach 0 kommt 15'}. Das Ergebnis ist ${r}.`):''}`,lab); },
   freq(){ const f=pick([1e6,8e6,16e3,32768,4e6]), k=rint(0,3), r=f/Math.pow(2,k+1);
-    return mcq('Räknare',`En binärräknare klockas med ${fmtHz(f)}. Vilken frekvens har utgången Q${k}?`,byId('ctr').svg,
+    return mcq(t3('Räknare','Counter','Zähler'),t3(`En binärräknare klockas med ${fmtHz(f)}. Vilken frekvens har utgången Q${k}?`,`A binary counter is clocked at ${fmtHz(f)}. What is the frequency at output Q${k}?`,`Ein Binärzähler wird mit ${fmtHz(f)} getaktet. Welche Frequenz hat der Ausgang Q${k}?`),byId('ctr').svg,
       fmtHz(r),fill3(fmtHz(r),[fmtHz(f/Math.pow(2,k)),fmtHz(f/Math.pow(2,k+2)),fmtHz(f/(k+1)/2),fmtHz(f/Math.pow(2,k+3))],()=>fmtHz(f/Math.pow(2,rint(0,6)))),fmtHz(r),
-      `Varje steg i räknaren halverar frekvensen. Q0 får f/2, Q1 f/4 och så vidare. Q${k} får alltså f/${Math.pow(2,k+1)} = ${fmtHz(r)}.`); },
+      t3(`Varje steg i räknaren halverar frekvensen. Q0 får f/2, Q1 f/4 och så vidare. Q${k} får alltså f/${Math.pow(2,k+1)} = ${fmtHz(r)}.`,`Each counter stage halves the frequency. Q0 gets f/2, Q1 f/4 and so on. So Q${k} gets f/${Math.pow(2,k+1)} = ${fmtHz(r)}.`,`Jede Zählerstufe halbiert die Frequenz. Q0 hat f/2, Q1 f/4 und so weiter. Q${k} hat also f/${Math.pow(2,k+1)} = ${fmtHz(r)}.`)); },
   bits(){ const N=pick([7,9,15,31,59,99,255,1000]), b=Math.ceil(Math.log2(N+1));
-    return mcq('Räknare',`Hur många vippor behövs för en räknare som ska kunna räkna 0–${N}?`,null,String(b),
+    return mcq(t3('Räknare','Counter','Zähler'),t3(`Hur många vippor behövs för en räknare som ska kunna räkna 0–${N}?`,`How many flip-flops are needed for a counter that must count 0–${N}?`,`Wie viele Flipflops braucht ein Zähler, der 0–${N} zählen soll?`),null,String(b),
       fill3(String(b),[b-1,b+1,b+2,Math.ceil(N/2)>20?b+3:Math.ceil(N/2)].map(String),()=>String(rint(2,12))),String(b),
-      `${b} vippor ger 2^${b} = ${Math.pow(2,b)} lägen (0–${Math.pow(2,b)-1}), vilket räcker till ${N}. ${b-1} vippor ger bara ${Math.pow(2,b-1)} lägen.`); },
+      t3(`${b} vippor ger 2^${b} = ${Math.pow(2,b)} lägen (0–${Math.pow(2,b)-1}), vilket räcker till ${N}. ${b-1} vippor ger bara ${Math.pow(2,b-1)} lägen.`,`${b} flip-flops give 2^${b} = ${Math.pow(2,b)} states (0–${Math.pow(2,b)-1}), which is enough for ${N}. ${b-1} flip-flops only give ${Math.pow(2,b-1)} states.`,`${b} Flipflops ergeben 2^${b} = ${Math.pow(2,b)} Zustände (0–${Math.pow(2,b)-1}), das reicht für ${N}. ${b-1} Flipflops ergeben nur ${Math.pow(2,b-1)} Zustände.`)); },
   alu(){ const ops=['AND','OR','XOR','ADD','SUB']; const op=pick(ops);
     let A=rint(1,15), B=rint(1,15); if(op==='ADD'){ while(A+B>15){A=rint(1,12);B=rint(1,15-A);} } if(op==='SUB'&&B>A)[A,B]=[B,A];
     const f={AND:A&B,OR:A|B,XOR:A^B,ADD:(A+B)&15,SUB:(A-B)&15};
     const r=f[op], lab=x=>`${monoN(x,4)} = ${x}`;
-    const e={AND:'AND jämför bit för bit: 1 bara där båda har 1.',OR:'OR jämför bit för bit: 1 där minst en har 1.',XOR:'XOR jämför bit för bit: 1 där bitarna är olika.',
-      ADD:`${A} + ${B} = ${r}.`,SUB:`ALU:n subtraherar genom att addera tvåkomplementet av B: A + ¬B + 1 = ${binN(A,4)} + ${binN(~B,4)} + 1 = ${binN(r,4)} (carry ut ignoreras). ${A} − ${B} = ${r}.`}[op];
-    return mcq('ALU',`ALU:n får A = ${binN(A,4)} och B = ${binN(B,4)}. Operationen är <b>${op}</b>. Vad blir utgången?`,ALUSVG,
+    const e={AND:t3('AND jämför bit för bit: 1 bara där båda har 1.','AND compares bit by bit: 1 only where both have 1.','AND vergleicht Bit für Bit: 1 nur dort, wo beide 1 haben.'),OR:t3('OR jämför bit för bit: 1 där minst en har 1.','OR compares bit by bit: 1 where at least one has 1.','OR vergleicht Bit für Bit: 1 dort, wo mindestens eines 1 ist.'),XOR:t3('XOR jämför bit för bit: 1 där bitarna är olika.','XOR compares bit by bit: 1 where the bits differ.','XOR vergleicht Bit für Bit: 1 dort, wo die Bits verschieden sind.'),
+      ADD:`${A} + ${B} = ${r}.`,SUB:t3(`ALU:n subtraherar genom att addera tvåkomplementet av B: A + ¬B + 1 = ${binN(A,4)} + ${binN(~B,4)} + 1 = ${binN(r,4)} (carry ut ignoreras). ${A} − ${B} = ${r}.`,`The ALU subtracts by adding the two's complement of B: A + ¬B + 1 = ${binN(A,4)} + ${binN(~B,4)} + 1 = ${binN(r,4)} (carry out is ignored). ${A} − ${B} = ${r}.`,`Die ALU subtrahiert, indem sie das Zweierkomplement von B addiert: A + ¬B + 1 = ${binN(A,4)} + ${binN(~B,4)} + 1 = ${binN(r,4)} (Übertrag wird ignoriert). ${A} − ${B} = ${r}.`)}[op];
+    return mcq('ALU',t3(`ALU:n får A = ${binN(A,4)} och B = ${binN(B,4)}. Operationen är <b>${op}</b>. Vad blir utgången?`,`The ALU gets A = ${binN(A,4)} and B = ${binN(B,4)}. The operation is <b>${op}</b>. What is the output?`,`Die ALU erhält A = ${binN(A,4)} und B = ${binN(B,4)}. Die Operation ist <b>${op}</b>. Was ist der Ausgang?`),ALUSVG,
       r,fill3(r,ops.filter(o=>o!==op).map(o=>f[o]),()=>rint(0,15)),`${binN(r,4)} = ${r}`,
       `<span class="mono" style="letter-spacing:1px">A = ${binN(A,4)}<br>B = ${binN(B,4)}<br>F = ${binN(r,4)}</span><br>${e}`,lab); },
 };
@@ -926,9 +940,9 @@ function qPic(){
   const p=pick(picPool()), comp=p.comp, s=qStyle();
   const expl=(p.note?p.note+(p.chip.match(/0[0248]|32|86/)?CHIPNOTE:''):'')+' '+comp.info;
   const opts=shuffle([comp,...distractors(comp)]);
-  if(Math.random()<.6) return {lv:p.chip?3:comp.lv,type:'Verklig komponent',prompt:(p.chip?'Vilken symbol motsvarar innehållet i kretsen?':'Vilken symbol motsvarar komponenten?')+(comp.cat==='d'&&!comp.svg?styleNote(comp,s):''),
+  if(Math.random()<.6) return {lv:p.chip?3:comp.lv,type:t3('Verklig komponent','Real component','Echtes Bauteil'),prompt:t3('Vilken symbol motsvarar komponenten?','Which symbol matches the component?','Welches Symbol passt zu dem Bauteil?')+(comp.cat==='d'&&!comp.svg?styleNote(comp,s):''),
     fig:p.svg,opts:opts.map(o=>({label:symOf(o,s),name:o.name,ok:o===comp})),sym:true,answer:comp.name,expl,photo:true};
-  return {lv:p.chip?3:comp.lv,type:'Verklig komponent',prompt:p.chip?'Vad innehåller kretsen?':'Vad är det här för komponent?',fig:p.svg,
+  return {lv:p.chip?3:comp.lv,type:t3('Verklig komponent','Real component','Echtes Bauteil'),prompt:t3('Vad är det här för komponent?','What component is this?','Was ist das für ein Bauteil?'),fig:p.svg,
     opts:opts.map(o=>({label:o.name,ok:o===comp})),answer:comp.name,expl};
 }
 const picOf = c => PICS.find(p=>p.c===c).svg;
@@ -1003,17 +1017,17 @@ function qOhm(){
   const rnd=x=>Math.round(x*100)/100;
   if(power){
     const P=U*I, ask=pick(['P','I']);
-    if(ask==='P') return mcq('Effekt',`En komponent har spänningen ${fV(U)} och strömmen ${fA(I)}. Hur stor är effekten?`,null,fW(P),
+    if(ask==='P') return mcq(t3('Effekt','Power','Leistung'),t3(`En komponent har spänningen ${fV(U)} och strömmen ${fA(I)}. Hur stor är effekten?`,`A component has a voltage of ${fV(U)} and a current of ${fA(I)}. What is the power?`,`Ein Bauteil hat die Spannung ${fV(U)} und den Strom ${fA(I)}. Wie groß ist die Leistung?`),null,fW(P),
       fill3(fW(P),[fW(rnd(U/I)),fW(U+I),fW(rnd(P/2)),fW(P*2)],()=>fW(rint(1,400))),fW(P),`P = U · I = ${nf(U)} · ${nf(I)} = ${fW(P)}.`);
-    return mcq('Effekt',`En lampa på ${fW(P)} kopplas till ${fV(U)}. Hur stor ström går genom den?`,null,fA(I),
+    return mcq(t3('Effekt','Power','Leistung'),t3(`En lampa på ${fW(P)} kopplas till ${fV(U)}. Hur stor ström går genom den?`,`A ${fW(P)} lamp is connected to ${fV(U)}. How much current flows through it?`,`Eine Lampe mit ${fW(P)} wird an ${fV(U)} angeschlossen. Wie groß ist der Strom?`),null,fA(I),
       fill3(fA(I),[fA(rnd(U/P)),fA(P*U),fA(rnd(I*2)),fA(rnd(I/2))],()=>fA(rint(1,20)/2)),fA(I),`I = P / U = ${nf(P)} / ${nf(U)} = ${fA(I)}.`);
   }
   const ask=pick(['I','U','R']);
-  if(ask==='I') return mcq('Ohms lag','Hur stor ström går i kretsen?',ohmSVG(fV(U),'?',fO(R)),fA(I),
+  if(ask==='I') return mcq(t3('Ohms lag',"Ohm's law",'Ohmsches Gesetz'),t3('Hur stor ström går i kretsen?','How much current flows in the circuit?','Wie groß ist der Strom im Stromkreis?'),ohmSVG(fV(U),'?',fO(R)),fA(I),
     fill3(fA(I),[fA(rnd(R/U)),fA(U*R),fA(rnd(I*2)),fA(U-R>0?U-R:U+R)],()=>fA(rint(1,20)/2)),fA(I),`I = U / R = ${nf(U)} / ${nf(R)} = ${fA(I)}.`);
-  if(ask==='U') return mcq('Ohms lag','Vilken spänning har batteriet?',ohmSVG('?',fA(I),fO(R)),fV(U),
+  if(ask==='U') return mcq(t3('Ohms lag',"Ohm's law",'Ohmsches Gesetz'),t3('Vilken spänning har batteriet?','What is the battery voltage?','Welche Spannung hat die Batterie?'),ohmSVG('?',fA(I),fO(R)),fV(U),
     fill3(fV(U),[fV(rnd(R/I)),fV(R+I),fV(rnd(I/R)),fV(U*2)],()=>fV(rint(1,60))),fV(U),`U = R · I = ${nf(R)} · ${nf(I)} = ${fV(U)}.`);
-  return mcq('Ohms lag','Hur stor är resistansen?',ohmSVG(fV(U),fA(I),'?'),fO(R),
+  return mcq(t3('Ohms lag',"Ohm's law",'Ohmsches Gesetz'),t3('Hur stor är resistansen?','What is the resistance?','Wie groß ist der Widerstand?'),ohmSVG(fV(U),fA(I),'?'),fO(R),
     fill3(fO(R),[fO(U*I),fO(rnd(I/U)),fO(U+I),fO(R*2)],()=>fO(rint(1,60))),fO(R),`R = U / I = ${nf(U)} / ${nf(I)} = ${fO(R)}.`);
 }
 function qCalc(kind){
@@ -1025,14 +1039,14 @@ function qCalc(kind){
 /* sanningstabeller per nivå */
 function qGateEval(){
   const g=pick(DIG.filter(c=>c.tt&&lvOK(c))), s=qStyle(), A=rint(0,1), B=rint(0,1), y=g.tt[A*2+B];
-  return {lv:g.lv,type:'Logikgrind',prompt:`${g.name} får A = ${A} och B = ${B}. Vad blir utgången Y?`+styleNote(g,s),fig:gate(g.id,s),
+  return {lv:g.lv,type:t3('Logikgrind','Logic gate','Logikgatter'),prompt:t3(`${g.name} får A = ${A} och B = ${B}. Vad blir utgången Y?`,`The ${g.name} gets A = ${A} and B = ${B}. What is the output Y?`,`${g.name} erhält A = ${A} und B = ${B}. Was ist der Ausgang Y?`)+styleNote(g,s),fig:gate(g.id,s),
     opts:['0','1'].map(x=>({label:x,ok:x===y})),answer:y,expl:g.func+' '+g.info};
 }
 function qTruthLv(){
   if(SET.lv===1){
     if(Math.random()<.5) return qGateEval();
     const s=qStyle(), g=pick(DIG.filter(c=>c.tt&&lvOK(c))), right=ttStr(g.tt);
-    return {lv:g.lv,type:'Sanningstabell',prompt:'Vilken utgång Y ger grinden för AB = 00, 01, 10, 11?'+styleNote(g,s),fig:gate(g.id,s),
+    return {lv:g.lv,type:t3('Sanningstabell','Truth table','Wahrheitstabelle'),prompt:t3('Vilken utgång Y ger grinden för AB = 00, 01, 10, 11?','Which output Y does the gate give for AB = 00, 01, 10, 11?','Welchen Ausgang Y liefert das Gatter für AB = 00, 01, 10, 11?')+styleNote(g,s),fig:gate(g.id,s),
       opts:shuffle([right,...fill3(right,GATES2.map(x=>ttStr(x.tt)),()=>ttStr(binN(rint(0,15),4)))]).map(o=>({label:`<span class="mono">${o}</span>`,ok:o===right})),
       answer:`${g.name}: Y = ${right}`,expl:g.func+' '+g.info};
   }
@@ -1041,17 +1055,17 @@ function qTruthLv(){
 
 /* talsystem per nivå */
 NUMQ.b2d4=function(){ const v=rint(1,15);
-  return mcq('Binärt → decimalt','Vilket decimalt tal är detta?',big(binN(v,4),'2'),v,
+  return mcq(t3('Binärt → decimalt','Binary → decimal','Binär → dezimal'),t3('Vilket decimalt tal är detta?','Which decimal number is this?','Welche Dezimalzahl ist das?'),big(binN(v,4),'2'),v,
     fill3(v,[v^1,v^2,v^4,v^8,parseInt(binN(v,4).split('').reverse().join(''),2)],()=>rint(0,15)),String(v),
-    `Vikterna är 8, 4, 2 och 1. Lägg ihop vikterna där det står 1: ${[8,4,2,1].filter(w=>v&w).join(' + ')} = ${v}.`); };
+    t3('Vikterna är 8, 4, 2 och 1. Lägg ihop vikterna där det står 1: ','The weights are 8, 4, 2 and 1. Add the weights where there is a 1: ','Die Stellenwerte sind 8, 4, 2 und 1. Addiere die Stellenwerte, wo eine 1 steht: ')+`${[8,4,2,1].filter(w=>v&w).join(' + ')} = ${v}.`); };
 NUMQ.d2b4=function(){ const v=rint(1,15);
-  return mcq('Decimalt → binärt',`Hur skrivs ${v} som ett binärt tal med 4 bitar?`,big(v,'10'),v,
+  return mcq(t3('Decimalt → binärt','Decimal → binary','Dezimal → binär'),t3(`Hur skrivs ${v} som ett binärt tal med 4 bitar?`,`How is ${v} written as a 4-bit binary number?`,`Wie schreibt man ${v} als Binärzahl mit 4 Bit?`),big(v,'10'),v,
     fill3(v,[v^1,v^2,v^4,v^8],()=>rint(0,15)),binN(v,4),
     `${v} = ${[8,4,2,1].filter(w=>v&w).join(' + ')} → ${binN(v,4)}.`,x=>monoN(x,4)); };
 NUMFACTS.forEach(f=>f.lv = f.q.includes('hexadecimal')?2:3);
 function qNumLv(){
   const nf_=NUMFACTS.filter(lvOK);
-  if(nf_.length && Math.random()<.1) return {...qFact(pick(nf_)),type:'Talsystem'};
+  if(nf_.length && Math.random()<.1) return {...qFact(pick(nf_)),type:t3('Talsystem','Number systems','Zahlensysteme')};
   const k = SET.lv===1 ? pick(['b2d4','d2b4'])
     : SET.lv===2 ? pick(['b2d4','b2d','d2b','d2b','h2d','b2h','b2d'])
     : pick(['b2d','d2b','h2d','b2h','tc2d','tc2d','d2tc','d2tc','shift','shift','shift','sar']);
@@ -1148,37 +1162,37 @@ function ttHTMLn(vars,tt){
 function qCircuit(){
   const lvC = Math.random()<.7 ? SET.lv : rint(1,SET.lv);
   const s=qStyle(), {tree,vars,tt}=cMake(lvC), fig=cDraw(tree,s), ops=C_OPS[lvC];
-  const note = ` <span style="color:var(--muted)">(${styleName(s)}-symboler)</span>`;
+  const note = ` <span style="color:var(--muted)">(${styleName(s)}${t3('-symboler',' symbols','-Symbole')})</span>`;
   const combos=[...Array(1<<vars.length).keys()];
   const kinds = lvC===1 ? ['eval','eval','combo'] : lvC===2 ? ['eval','combo','table','table'] : ['eval','expr','expr','table','table'];
   let kind=pick(kinds);
   const ones=[...tt].filter(c=>c==='1').length, zeros=tt.length-ones;
   if(kind==='combo' && !(vars.length===2 && (ones===1||zeros===1))) kind = lvC===1?'eval':'table';
-  const base={type:'Grindkrets',fig,wide:true,lv:lvC};
+  const base={type:t3('Grindkrets','Gate circuit','Gatterschaltung'),fig,wide:true,lv:lvC};
   if(kind==='eval'){
     const i=pick(combos), env=cEnv(vars,i), y=String(cEval(tree,env));
-    return {...base,two:true,prompt:`Vad blir Y när ${vars.map(v=>`${v} = ${env[v]}`).join(', ')}?`+note,
-      opts:['0','1'].map(x=>({label:x,ok:x===y})),answer:y,expl:'Räkna grind för grind från vänster:<br>'+cSteps(tree,env).map(x=>'• '+x).join('<br>')};
+    return {...base,two:true,prompt:t3('Vad blir Y när ','What is Y when ','Was ist Y, wenn ')+`${vars.map(v=>`${v} = ${env[v]}`).join(', ')}?`+note,
+      opts:['0','1'].map(x=>({label:x,ok:x===y})),answer:y,expl:t3('Räkna grind för grind från vänster:','Work through gate by gate from the left:','Gatter für Gatter von links rechnen:')+'<br>'+cSteps(tree,env).map(x=>'• '+x).join('<br>')};
   }
   if(kind==='combo'){
     const target = ones===1 ? '1' : '0', idx=tt.indexOf(target);
     const lab=i=>{ const e=cEnv(vars,i); return vars.map(v=>`${v} = ${e[v]}`).join(', '); };
-    return {...base,prompt:`För vilken kombination blir Y = ${target}?`+note,
-      opts:combos.map(i=>({label:lab(i),ok:i===idx})),answer:lab(idx),expl:`Bara en kombination ger Y = ${target}. Hela sanningstabellen:`+ttHTMLn(vars,tt)};
+    return {...base,prompt:t3(`För vilken kombination blir Y = ${target}?`,`For which combination is Y = ${target}?`,`Bei welcher Kombination ist Y = ${target}?`)+note,
+      opts:combos.map(i=>({label:lab(i),ok:i===idx})),answer:lab(idx),expl:t3(`Bara en kombination ger Y = ${target}. Hela sanningstabellen:`,`Only one combination gives Y = ${target}. The full truth table:`,`Nur eine Kombination ergibt Y = ${target}. Die vollständige Wahrheitstabelle:`)+ttHTMLn(vars,tt)};
   }
   const muts=[]; for(let k=0;k<200 && muts.length<3;k++){ const m=cMutate(tree,ops); if(cVars(m).length!==vars.length) continue; const mt=cTable(m,vars);
     if(mt===tt||!/0/.test(mt)||!/1/.test(mt)) continue; const key= kind==='expr'?cExpr(m):mt; if(muts.some(x=>x.key===key)||key===(kind==='expr'?cExpr(tree):tt)) continue; muts.push({m,mt,key}); }
   while(muts.length<3){ let mt; do{ mt=Array.from({length:tt.length},()=>rint(0,1)).join(''); }while(mt===tt||muts.some(x=>x.mt===mt)); muts.push({m:null,mt,key:mt}); }
   if(kind==='expr' && muts.every(x=>x.m)){
     const right=cExpr(tree);
-    return {...base,prompt:'Vilket booleskt uttryck beskriver kretsen?'+note,
+    return {...base,prompt:t3('Vilket booleskt uttryck beskriver kretsen?','Which Boolean expression describes the circuit?','Welcher boolesche Ausdruck beschreibt die Schaltung?')+note,
       opts:shuffle([right,...muts.map(x=>x.key)]).map(e=>({label:'Y = '+e,ok:e===right})),answer:'Y = '+right,
-      expl:'Följ signalen grind för grind och skriv uttrycket inifrån och ut. Streck över betyder NOT.'+ttHTMLn(vars,tt)};
+      expl:t3('Följ signalen grind för grind och skriv uttrycket inifrån och ut. Streck över betyder NOT.','Follow the signal gate by gate and write the expression from the inside out. A bar over means NOT.','Folge dem Signal Gatter für Gatter und schreibe den Ausdruck von innen nach außen. Ein Strich darüber bedeutet NICHT.')+ttHTMLn(vars,tt)};
   }
   const order = vars.length===2 ? 'AB = 00, 01, 10, 11' : 'ABC = 000, 001 … 111';
-  return {...base,prompt:`Vilken utgång Y ger kretsen för ${order}?`+note,
+  return {...base,prompt:t3(`Vilken utgång Y ger kretsen för ${order}?`,`Which output Y does the circuit give for ${order}?`,`Welchen Ausgang Y liefert die Schaltung für ${order}?`)+note,
     opts:shuffle([tt,...muts.map(x=>x.mt)]).map(t=>({label:`<span class="mono" style="letter-spacing:2px">${ttStr(t)}</span>`,ok:t===tt})),answer:'Y = '+ttStr(tt),
-    expl:'Räkna ut Y för varje kombination av ingångarna:'+ttHTMLn(vars,tt)};
+    expl:t3('Räkna ut Y för varje kombination av ingångarna:','Work out Y for every combination of the inputs:','Berechne Y für jede Kombination der Eingänge:')+ttHTMLn(vars,tt)};
 }
 
 /* ---------- Op-amp ---------- */
@@ -1201,46 +1215,47 @@ C.push({id:'opamp',g:'T',cat:'a',lv:2,name:'Operationsförstärkare (op-amp)',
   func:'Förstärker skillnaden mellan sina två ingångar mycket kraftigt. Med återkoppling får man en bestämd förstärkning.',
   info:'Ingångarna heter inverterande (−) och icke-inverterande (+). Triangeln pekar mot utgången.',
   svg:S(`<polygon points="30,8 30,72 96,40"/><path d="M0 26H30M0 54H30M96 40H120"/>`+TXT(40,32,'−',18)+TXT(40,60,'+',18))});
-const kO=x=>fmtOhm(x*1000), fV2=x=>nf(x)+' V';
+const kO=x=>fmtOhm(x*1000), fV2=x=>nf(x)+' V', UIN=()=>t3('Uin','Vin','Ue'), UUT=()=>t3('Uut','Vout','Ua');
 function qOpAmp(){
   const kinds = SET.lv>=3 ? ['invOut','invGain','nonOut','nonGain','fol','cmp','id','sat','sat'] : ['invOut','invGain','nonOut','nonGain','fol','cmp','id'];
   const k=pick(kinds), R1=pick([1,2,5,10]);
-  const mk=(prompt,fig,right,cands,gen,expl,lv=2)=>({...mcq('Op-amp',prompt,fig,right,fill3(right,cands,gen),right,expl),wide:true,lv});
+  const mk=(prompt,fig,right,cands,gen,expl,lv=2)=>({...mcq(t3('Op-amp','Op-amp','OPV'),prompt,fig,right,fill3(right,cands,gen),right,expl),wide:true,lv});
   if(k==='invGain'||k==='invOut'||k==='sat'){
     let g=pick([2,3,4,5,10]), Uin;
     if(k==='sat'){ g=pick([10,20]); Uin=pick([1,1.5,2]); }
     else do{ Uin=pick([0.1,0.2,0.25,0.3,0.5,1]); }while(g*Uin>10);
-    const Rf=g*R1, sch=OA.inv('R1 = '+kO(R1),'Rf = '+kO(Rf),'Uin = '+fV2(Uin),'Uut = ?');
-    if(k==='invGain') return mk('Vilken spänningsförstärkning har den inverterande förstärkaren?',OA.inv('R1 = '+kO(R1),'Rf = '+kO(Rf),'Uin','Uut'),
-      nf(-g),[nf(g),nf(-(g+1)),nf(g+1),nf(-1/g)],()=>nf(-rint(1,30)),`Inverterande förstärkare: A = −Rf / R1 = −${nf(Rf)} / ${nf(R1)} = ${nf(-g)}. Minustecknet betyder att signalen vänds.`);
-    if(k==='invOut') return mk('Vilken spänning får utgången?',sch,fV2(-g*Uin),[fV2(g*Uin),fV2(-(g+1)*Uin),fV2(-Uin/g),fV2(-g*Uin*10)],()=>fV2(-rint(1,10)),
-      `A = −Rf / R1 = ${nf(-g)}. Uut = A · Uin = ${nf(-g)} · ${nf(Uin)} = ${fV2(-g*Uin)}.`);
-    return mk('Op-ampen matas med ±12 V. Vilken spänning får utgången?',sch,'≈ −12 V',[fV2(-g*Uin),'≈ +12 V',fV2(-Uin),'0 V'],()=>fV2(-rint(1,12)),
-      `Enligt formeln skulle Uut bli −${nf(g)} · ${nf(Uin)} = ${fV2(-g*Uin)}, men utgången kan inte gå längre än matningen. Den mättas (bottnar) nära −12 V.`,3);
+    const Rf=g*R1, sch=OA.inv('R1 = '+kO(R1),'Rf = '+kO(Rf),UIN()+' = '+fV2(Uin),UUT()+' = ?');
+    if(k==='invGain') return mk(t3('Vilken spänningsförstärkning har den inverterande förstärkaren?','What is the voltage gain of the inverting amplifier?','Welche Spannungsverstärkung hat der invertierende Verstärker?'),OA.inv('R1 = '+kO(R1),'Rf = '+kO(Rf),UIN(),UUT()),
+      nf(-g),[nf(g),nf(-(g+1)),nf(g+1),nf(-1/g)],()=>nf(-rint(1,30)),t3('Inverterande förstärkare','Inverting amplifier','Invertierender Verstärker')+`: A = −Rf / R1 = −${nf(Rf)} / ${nf(R1)} = ${nf(-g)}. `+t3('Minustecknet betyder att signalen vänds.','The minus sign means the signal is inverted.','Das Minuszeichen bedeutet, dass das Signal invertiert wird.'));
+    if(k==='invOut') return mk(t3('Vilken spänning får utgången?','What is the output voltage?','Welche Spannung hat der Ausgang?'),sch,fV2(-g*Uin),[fV2(g*Uin),fV2(-(g+1)*Uin),fV2(-Uin/g),fV2(-g*Uin*10)],()=>fV2(-rint(1,10)),
+      `A = −Rf / R1 = ${nf(-g)}. ${UUT()} = A · ${UIN()} = ${nf(-g)} · ${nf(Uin)} = ${fV2(-g*Uin)}.`);
+    return mk(t3('Op-ampen matas med ±12 V. Vilken spänning får utgången?','The op-amp is supplied with ±12 V. What is the output voltage?','Der OPV wird mit ±12 V versorgt. Welche Spannung hat der Ausgang?'),sch,'≈ −12 V',[fV2(-g*Uin),'≈ +12 V',fV2(-Uin),'0 V'],()=>fV2(-rint(1,12)),
+      t3(`Enligt formeln skulle Uut bli −${nf(g)} · ${nf(Uin)} = ${fV2(-g*Uin)}, men utgången kan inte gå längre än matningen. Den mättas (bottnar) nära −12 V.`,`By the formula Vout would be −${nf(g)} · ${nf(Uin)} = ${fV2(-g*Uin)}, but the output cannot go beyond the supply. It saturates near −12 V.`,`Nach der Formel wäre Ua = −${nf(g)} · ${nf(Uin)} = ${fV2(-g*Uin)}, aber der Ausgang kann die Versorgung nicht überschreiten. Er geht in die Sättigung nahe −12 V.`),3);
   }
   if(k==='nonGain'||k==='nonOut'){
     let g=pick([2,3,5,6,11]), Uin; do{ Uin=pick([0.1,0.2,0.25,0.5,1]); }while(g*Uin>10);
     const Rf=(g-1)*R1;
-    if(k==='nonGain') return mk('Vilken spänningsförstärkning har den icke-inverterande förstärkaren?',OA.non('R1 = '+kO(R1),'Rf = '+kO(Rf),'Uin','Uut'),
-      nf(g),[nf(g-1),nf(-(g-1)),nf(g+1),nf(-g)],()=>nf(rint(2,30)),`Icke-inverterande förstärkare: A = 1 + Rf / R1 = 1 + ${nf(Rf)} / ${nf(R1)} = ${nf(g)}. Signalen behåller sitt tecken.`);
-    return mk('Vilken spänning får utgången?',OA.non('R1 = '+kO(R1),'Rf = '+kO(Rf),'Uin = '+fV2(Uin),'Uut = ?'),fV2(g*Uin),[fV2((g-1)*Uin),fV2(-g*Uin),fV2((g+1)*Uin),fV2(Uin)],()=>fV2(rint(1,10)),
-      `A = 1 + Rf / R1 = ${nf(g)}. Uut = ${nf(g)} · ${nf(Uin)} = ${fV2(g*Uin)}.`);
+    if(k==='nonGain') return mk(t3('Vilken spänningsförstärkning har den icke-inverterande förstärkaren?','What is the voltage gain of the non-inverting amplifier?','Welche Spannungsverstärkung hat der nichtinvertierende Verstärker?'),OA.non('R1 = '+kO(R1),'Rf = '+kO(Rf),UIN(),UUT()),
+      nf(g),[nf(g-1),nf(-(g-1)),nf(g+1),nf(-g)],()=>nf(rint(2,30)),t3('Icke-inverterande förstärkare','Non-inverting amplifier','Nichtinvertierender Verstärker')+`: A = 1 + Rf / R1 = 1 + ${nf(Rf)} / ${nf(R1)} = ${nf(g)}. `+t3('Signalen behåller sitt tecken.','The signal keeps its sign.','Das Signal behält sein Vorzeichen.'));
+    return mk(t3('Vilken spänning får utgången?','What is the output voltage?','Welche Spannung hat der Ausgang?'),OA.non('R1 = '+kO(R1),'Rf = '+kO(Rf),UIN()+' = '+fV2(Uin),UUT()+' = ?'),fV2(g*Uin),[fV2((g-1)*Uin),fV2(-g*Uin),fV2((g+1)*Uin),fV2(Uin)],()=>fV2(rint(1,10)),
+      `A = 1 + Rf / R1 = ${nf(g)}. ${UUT()} = ${nf(g)} · ${nf(Uin)} = ${fV2(g*Uin)}.`);
   }
   if(k==='fol'){ const Uin=pick([1.5,2.5,3.3,4,5]);
-    return mk('Vilken spänning får utgången?',OA.fol('Uin = '+fV2(Uin),'Uut = ?'),fV2(Uin),[fV2(-Uin),'0 V',fV2(2*Uin),'≈ +12 V'],()=>fV2(rint(1,9)),
-      'Utgången är kopplad direkt till minusingången – en spänningsföljare. Förstärkningen är 1, så Uut = Uin. Den används som buffert: den belastar inte signalkällan.'); }
+    return mk(t3('Vilken spänning får utgången?','What is the output voltage?','Welche Spannung hat der Ausgang?'),OA.fol(UIN()+' = '+fV2(Uin),UUT()+' = ?'),fV2(Uin),[fV2(-Uin),'0 V',fV2(2*Uin),'≈ +12 V'],()=>fV2(rint(1,9)),
+      t3('Utgången är kopplad direkt till minusingången – en spänningsföljare. Förstärkningen är 1, så Uut = Uin. Den används som buffert: den belastar inte signalkällan.','The output is connected directly to the minus input – a voltage follower. The gain is 1, so Vout = Vin. It is used as a buffer: it does not load the signal source.','Der Ausgang ist direkt mit dem Minuseingang verbunden – ein Spannungsfolger. Die Verstärkung ist 1, also Ua = Ue. Er dient als Puffer: Er belastet die Signalquelle nicht.')); }
   if(k==='cmp'){ const base=pick([1,2,2.5,3]), d=pick([0.1,0.2,0.5]), up=Math.random()<.5; const Up=up?base+d:base, Um=up?base:base+d;
     const right= up?'≈ +12 V':'≈ −12 V';
-    return mk('Op-ampen saknar återkoppling och matas med ±12 V. Vad blir utgången?',OA.cmp('U+ = '+fV2(Up),'U− = '+fV2(Um),'Uut = ?'),right,
+    return mk(t3('Op-ampen saknar återkoppling och matas med ±12 V. Vad blir utgången?','The op-amp has no feedback and is supplied with ±12 V. What is the output?','Der OPV hat keine Rückkopplung und wird mit ±12 V versorgt. Was ist der Ausgang?'),OA.cmp('U+ = '+fV2(Up),'U− = '+fV2(Um),UUT()+' = ?'),right,
       [up?'≈ −12 V':'≈ +12 V','0 V',fV2(Math.round((Up-Um)*100)/100),fV2(Up+Um)],()=>fV2(rint(1,6)),
-      `Utan återkoppling är förstärkningen enorm, så op-ampen fungerar som en komparator. ${up?'U+ är större än U−, så utgången går mot plusmatningen':'U− är större än U+, så utgången går mot minusmatningen'}: ${right}.`); }
-  const types=[['Inverterande förstärkare',()=>OA.inv('R1','Rf','Uin','Uut')],['Icke-inverterande förstärkare',()=>OA.non('R1','Rf','Uin','Uut')],['Spänningsföljare',()=>OA.fol('Uin','Uut')],['Komparator',()=>OA.cmp('U+','U−','Uut')]];
+      t3(`Utan återkoppling är förstärkningen enorm, så op-ampen fungerar som en komparator. ${up?'U+ är större än U−, så utgången går mot plusmatningen':'U− är större än U+, så utgången går mot minusmatningen'}: ${right}.`,`Without feedback the gain is huge, so the op-amp works as a comparator. ${up?'U+ is greater than U−, so the output goes to the positive supply':'U− is greater than U+, so the output goes to the negative supply'}: ${right}.`,`Ohne Rückkopplung ist die Verstärkung riesig, der OPV arbeitet also als Komparator. ${up?'U+ ist größer als U−, daher geht der Ausgang zur positiven Versorgung':'U− ist größer als U+, daher geht der Ausgang zur negativen Versorgung'}: ${right}.`)); }
+  const TN={inv:t3('Inverterande förstärkare','Inverting amplifier','Invertierender Verstärker'),non:t3('Icke-inverterande förstärkare','Non-inverting amplifier','Nichtinvertierender Verstärker'),fol:t3('Spänningsföljare','Voltage follower','Spannungsfolger'),cmp:t3('Komparator','Comparator','Komparator')};
+  const types=[[TN.inv,()=>OA.inv('R1','Rf',UIN(),UUT())],[TN.non,()=>OA.non('R1','Rf',UIN(),UUT())],[TN.fol,()=>OA.fol(UIN(),UUT())],[TN.cmp,()=>OA.cmp('U+','U−',UUT())]];
   const t=pick(types);
-  const ex={'Inverterande förstärkare':'Signalen går via R1 in på minusingången, och Rf återkopplar från utgången. A = −Rf/R1.',
-    'Icke-inverterande förstärkare':'Signalen går in på plusingången och R1/Rf bildar en spänningsdelare i återkopplingen. A = 1 + Rf/R1.',
-    'Spänningsföljare':'Utgången är kopplad direkt till minusingången. A = 1.',
-    'Komparator':'Ingen återkoppling – utgången slår om till plus- eller minusmatningen beroende på vilken ingång som är störst.'}[t[0]];
-  return {type:'Op-amp',prompt:'Vilken typ av koppling är detta?',fig:t[1](),wide:true,lv:2,
+  const ex={[TN.inv]:t3('Signalen går via R1 in på minusingången, och Rf återkopplar från utgången. A = −Rf/R1.','The signal goes through R1 into the minus input, and Rf feeds back from the output. A = −Rf/R1.','Das Signal geht über R1 an den Minuseingang, Rf koppelt vom Ausgang zurück. A = −Rf/R1.'),
+    [TN.non]:t3('Signalen går in på plusingången och R1/Rf bildar en spänningsdelare i återkopplingen. A = 1 + Rf/R1.','The signal goes into the plus input and R1/Rf form a voltage divider in the feedback. A = 1 + Rf/R1.','Das Signal geht an den Pluseingang, R1/Rf bilden einen Spannungsteiler in der Rückkopplung. A = 1 + Rf/R1.'),
+    [TN.fol]:t3('Utgången är kopplad direkt till minusingången. A = 1.','The output is connected directly to the minus input. A = 1.','Der Ausgang ist direkt mit dem Minuseingang verbunden. A = 1.'),
+    [TN.cmp]:t3('Ingen återkoppling – utgången slår om till plus- eller minusmatningen beroende på vilken ingång som är störst.','No feedback – the output switches to the positive or negative supply depending on which input is larger.','Keine Rückkopplung – der Ausgang schaltet je nach größerem Eingang auf die positive oder negative Versorgung.')}[t[0]];
+  return {type:t3('Op-amp','Op-amp','OPV'),prompt:t3('Vilken typ av koppling är detta?','What type of circuit is this?','Was für eine Schaltung ist das?'),fig:t[1](),wide:true,lv:2,
     opts:shuffle(types.map(x=>x[0])).map(n=>({label:n,ok:n===t[0]})),answer:t[0],expl:ex};
 }
 [
@@ -1318,7 +1333,7 @@ const MODES = {
 /* ---------- Nya lägen: grindkretsar, op-amp, missade, tävling ---------- */
 MODES.circ={title:'Grindkretsar',desc:'Räkna på kretsar med flera grindar – 8 frågor',need:'d',icon:()=>gate('or',SET.style==='iec'?'iec':'ansi'),build(){ return Array.from({length:8},qCircuit); }};
 MODES.opamp={title:'Op-amp',desc:'Förstärkare, spänningsföljare och komparator – 8 frågor',need:'a',lv:2,icon:()=>byId('opamp').svg,build(){
-  const qs=Array.from({length:7},qOpAmp); const f=FACTS.filter(f=>f.q.includes('op-amp')); qs.push(qFact(pick(f))); return shuffle(qs); }};
+  const qs=Array.from({length:7},qOpAmp); const f=FACTS.filter(f=>(f._sv||f).q.includes('op-amp')); qs.push(qFact(pick(f))); return shuffle(qs); }};
 MODES.missed={title:'Missade',desc:'Öva på frågor du svarat fel på',always:true,
   icon:()=>S(`<path d="M86 46A27 27 0 1 1 78 22"/><path d="M80 8V24H64"/><path d="M52 32L68 48M68 32L52 48" stroke-width="3.4"/>`),
   build(){ return shuffle(loadMissed()).slice(0,12).map(x=>{ const q=JSON.parse(JSON.stringify(x.q)); q._mk=x.k; q.opts=shuffle(q.opts);
@@ -1340,8 +1355,9 @@ function removeMissed(q){ const k=q._mk||qKey(q); saveMissed(loadMissed().filter
 /* Tävling */
 const STAGES=[[1,'d'],[1,'a'],[2,'d'],[2,'a'],[3,'d'],[3,'a']], STAGE_LEN=5, MAX_MISS=10, GOAL_BONUS=50;
 const stageOf=k=> k<STAGES.length ? STAGES[k] : STAGES[4+(k%2)];
-const stageName=k=>{ const [l,c]=stageOf(k); return `${k>=STAGES.length?'Extrarunda · ':''}${LEVELS[l].short} · ${c==='d'?'Digitalt':'Analogt'}`; };
-const stageTitle=k=> k>=STAGES.length ? `Extrarunda ${k-STAGES.length+1}: ${stageName(k).replace('Extrarunda · ','')}` : `Steg ${k+1} av ${STAGES.length}: ${stageName(k)}`;
+const XR=()=>t3('Extrarunda','Extra round','Extrarunde');
+const stageName=k=>{ const [l,c]=stageOf(k); return `${k>=STAGES.length?XR()+' · ':''}${LEVELS[l].short} · ${c==='d'?t3('Digitalt','Digital','Digital'):t3('Analogt','Analogue','Analog')}`; };
+const stageTitle=k=> k>=STAGES.length ? `${XR()} ${k-STAGES.length+1}: ${stageName(k).replace(XR()+' · ','')}` : `${t3('Steg','Stage','Stufe')} ${k+1} ${t3('av','of','von')} ${STAGES.length}: ${stageName(k)}`;
 function compStage(k){
   const [lv,cat]=stageOf(k), save={cat:SET.cat,lv:SET.lv}; SET.lv=lv; SET.cat=cat;
   let c=[]; try{ for(let i=0;i<3;i++) c.push(...MODES.mix.build()); } finally { SET.cat=save.cat; SET.lv=save.lv; }
@@ -1373,26 +1389,26 @@ function renderModes(){
   $('modes').innerHTML = ORDER.map(k=>[k,MODES[k]]).map(([k,m])=>{
     const offCat = !m.always && m.need && SET.cat!=='all' && SET.cat!==m.need, offLv = m.lv && SET.lv<m.lv, offAv = !offCat && !offLv && m.avail && !m.avail(), off = offCat||offLv||offAv;
     let b=getBest(bestKey(k)), extra='';
-    if(k==='comp'){ const cb=getCompBest(); b=undefined; extra=cb?`rekord ${cb.score} p${cb.goal?' 🏁':''}`:''; }
-    if(k==='missed'){ const n=loadMissed().length; extra=n?`${n} sparade`:'tomt 🎉'; }
-    const desc = offCat ? (m.need==='a'?'Kräver analoga komponenter':'Kräver digitala komponenter') : offLv ? `Från nivå ${LEVELS[m.lv].short}` : offAv ? m.offText : ((m.descLv&&m.descLv[SET.lv])||m.desc);
+    if(k==='comp'){ const cb=getCompBest(); b=undefined; extra=cb?`${t3('rekord','record','Rekord')} ${cb.score} ${PTS()}${cb.goal?' 🏁':''}`:''; }
+    if(k==='missed'){ const n=loadMissed().length; extra=n?`${n} ${t3('sparade','saved','gespeichert')}`:t3('tomt 🎉','empty 🎉','leer 🎉'); }
+    const desc = offCat ? (m.need==='a'?t3('Kräver analoga komponenter','Requires analogue components','Erfordert analoge Bauteile'):t3('Kräver digitala komponenter','Requires digital components','Erfordert digitale Bauteile')) : offLv ? `${t3('Från nivå','From level','Ab Stufe')} ${LEVELS[m.lv].short}` : offAv ? m.offText : ((m.descLv&&m.descLv[SET.lv])||m.desc);
     return `<button class="mode${k==='comp'?' hl':''}" data-k="${k}" ${off?'disabled':''}><span class="ic">${m.icon?m.icon():miniRes}</span>
       <span><b>${m.title}</b><small>${desc}</small></span>
-      ${b!==undefined&&!off?`<span class="best">bäst ${b} %</span>`:''}${extra?`<span class="best">${extra}</span>`:''}</button>`;
+      ${b!==undefined&&!off?`<span class="best">${t3('bäst','best','beste')} ${b} %</span>`:''}${extra?`<span class="best">${extra}</span>`:''}</button>`;
   }).join('');
   document.querySelectorAll('.mode').forEach(el=>el.onclick=()=>start(el.dataset.k));
   renderLinks();
 }
 function show(id){ ['start','quiz','result','praise','goal'].forEach(s=>$(s).classList.toggle('hidden',s!==id)); window.scrollTo(0,0); }
 
-const PRAISE=['Inga missade frågor! Du har koll på läget. ⚡','Helt tomt bland missarna – snyggt jobbat! 🔧','Noll missar sparade. Dags att utmana dig i Tävling? 🏆','Inget att repetera – du är en riktig komponentkännare! 🔋'];
+const PRAISE=()=>t3(['Inga missade frågor! Du har koll på läget. ⚡','Helt tomt bland missarna – snyggt jobbat! 🔧','Noll missar sparade. Dags att utmana dig i Tävling? 🏆','Inget att repetera – du är en riktig komponentkännare! 🔋'],['No missed questions! You know your stuff. ⚡','Nothing in your missed list – nice work! 🔧','Zero misses saved. Time to challenge yourself in Competition? 🏆','Nothing to practise – you really know your components! 🔋'],['Keine Fehler gespeichert! Du hast alles im Griff. ⚡','Die Fehlerliste ist leer – super gemacht! 🔧','Null Fehler gespeichert. Zeit für den Wettbewerb? 🏆','Nichts zu wiederholen – du kennst deine Bauteile! 🔋']);
 function modeLabel(){
-  if(st.comp) return `Tävling · ${stageTitle(st.comp.stage)}`;
-  if(st.k==='missed') return 'Missade';
+  if(st.comp) return `${MODES.comp.title} · ${stageTitle(st.comp.stage)}`;
+  if(st.k==='missed') return MODES.missed.title;
   return MODES[st.k].title+' · '+LEVELS[SET.lv].short;
 }
 function start(k, fromRoute){
-  if(k==='missed' && !loadMissed().length){ $('praiseText').textContent=pick(PRAISE); show('praise'); return; }
+  if(k==='missed' && !loadMissed().length){ $('praiseText').textContent=pick(PRAISE()); show('praise'); return; }
   st={k, qs:MODES[k].build(), i:0, score:0, streak:0, bestStreak:0, missed:[], comp: k==='comp'?{stage:0,misses:0,n:0}:null};
   $('confirm').classList.add('hidden');
   setHash(k);
@@ -1401,9 +1417,9 @@ function start(k, fromRoute){
 function renderQ(){
   const q=st.qs[st.i], n=st.qs.length;
   $('modename').textContent=modeLabel();
-  $('count').textContent = st.comp ? `Fråga ${st.comp.n+1} · ❌ ${st.comp.misses}/${MAX_MISS}` : `${st.i+1} / ${n}`;
-  $('score').textContent=`${st.score} p`;
-  $('streak').textContent=st.streak>=2?`🔥 ${st.streak} i rad`:'';
+  $('count').textContent = st.comp ? `${t3('Fråga','Question','Frage')} ${st.comp.n+1} · ❌ ${st.comp.misses}/${MAX_MISS}` : `${st.i+1} / ${n}`;
+  $('score').textContent=`${st.score} ${PTS()}`;
+  $('streak').textContent=st.streak>=2?`🔥 ${st.streak} ${t3('i rad','in a row','in Folge')}`:'';
   $('bar').style.width=(st.i/n*100)+'%';
   const sb=$('stage'); if(st.comp && st.i===0){ sb.textContent=stageTitle(st.comp.stage); sb.classList.remove('hidden'); } else sb.classList.add('hidden');
   $('qtype').textContent=q.type;
@@ -1435,13 +1451,14 @@ function answer(j){
   if(st.comp) st.comp.n++;
   const fb=$('feedback');
   fb.className='feedback show '+(ok?'ok':'bad');
-  fb.innerHTML=`<b>${ok?pick(['Rätt!','Snyggt!','Helt rätt!','Precis!']):'Inte riktigt – rätt svar: '+q.answer}</b>${q.expl}${!ok&&st.k!=='missed'?'<div style="margin-top:6px;font-size:13px;color:var(--muted)">Frågan är sparad under Missade.</div>':''}`;
-  $('score').textContent=`${st.score} p`;
-  $('streak').textContent=st.streak>=2?`🔥 ${st.streak} i rad`:'';
-  if(st.comp) $('count').textContent=`Fråga ${st.comp.n} · ❌ ${st.comp.misses}/${MAX_MISS}`;
+  fb.innerHTML=`<b>${ok?pick(t3(['Rätt!','Snyggt!','Helt rätt!','Precis!'],['Correct!','Nice!','Spot on!','Exactly!'],['Richtig!','Super!','Genau richtig!','Exakt!'])):t3('Inte riktigt – rätt svar: ','Not quite – correct answer: ','Nicht ganz – richtige Antwort: ')+q.answer}</b>${q.expl}${!ok&&st.k!=='missed'?'<div style="margin-top:6px;font-size:13px;color:var(--muted)">'+t3('Frågan är sparad under Missade.','The question has been saved under Missed.','Die Frage wurde unter Fehler gespeichert.')+'</div>':''}`;
+  $('score').textContent=`${st.score} ${PTS()}`;
+  $('streak').textContent=st.streak>=2?`🔥 ${st.streak} ${t3('i rad','in a row','in Folge')}`:'';
+  if(st.comp) $('count').textContent=`${t3('Fråga','Question','Frage')} ${st.comp.n} · ❌ ${st.comp.misses}/${MAX_MISS}`;
   const nx=$('next');
-  nx.textContent = st.comp ? (st.comp.misses>=MAX_MISS ? 'Se resultat' : st.i===st.qs.length-1 ? 'Nästa steg →' : 'Nästa →')
-                           : (st.i===st.qs.length-1 ? 'Se resultat' : 'Nästa →');
+  const SR=t3('Se resultat','See results','Ergebnis ansehen'), NX=t3('Nästa →','Next →','Weiter →');
+  nx.textContent = st.comp ? (st.comp.misses>=MAX_MISS ? SR : st.i===st.qs.length-1 ? t3('Nästa steg →','Next stage →','Nächste Stufe →') : NX)
+                           : (st.i===st.qs.length-1 ? SR : NX);
   if(st.comp && ok && st.comp.misses<MAX_MISS){ fb.className='feedback'; fb.innerHTML=''; $('next').onclick(); return; }
   nx.classList.remove('hidden');
 }
@@ -1459,25 +1476,26 @@ $('next').onclick=()=>{
 };
 
 function finish(){
-  const review = st.missed.length ? `<h3>Att repetera</h3>`+st.missed.map(m=>{
-    const qtext = m.q.sym ? `Vilken symbol är ${m.q.answer}?` : (m.q.preface?`”${m.q.prompt}”`:m.q.prompt);
+  const review = st.missed.length ? `<h3>${t3('Att repetera','To practise','Zum Wiederholen')}</h3>`+st.missed.map(m=>{
+    const qtext = m.q.sym ? t3(`Vilken symbol är ${m.q.answer}?`,`Which symbol is the ${m.q.answer}?`,`Welches Symbol ist ${m.q.answer}?`) : (m.q.preface?`”${m.q.prompt}”`:m.q.prompt);
     return `<div class="rv"><span class="lvbadge l${m.q.lv||SET.lv}">${LEVELS[m.q.lv||SET.lv].short}</span><div class="q">${qtext}</div>
-      <div class="y">Ditt svar: ${m.your}</div><div class="a">Rätt: ${m.q.answer}</div><div>${m.q.expl}</div></div>`;
+      <div class="y">${t3('Ditt svar','Your answer','Deine Antwort')}: ${m.your}</div><div class="a">${t3('Rätt','Correct','Richtig')}: ${m.q.answer}</div><div>${m.q.expl}</div></div>`;
   }).join('') : '';
   if(st.comp){
     const n=st.comp.n, r=saveCompRecord(), best=r.best, rec=r.rec||st.comp.recAtGoal;
-    $('rPct').textContent=st.score+' p';
-    $('rSub').textContent=`${n} frågor · ${n-st.comp.misses} rätt · ${st.comp.goal?'🏁 i mål'+(st.comp.stage>=STAGES.length?' + '+(st.comp.stage-STAGES.length+1)+' extrarund'+(st.comp.stage-STAGES.length?'or':'a'):''):'nådde '+stageTitle(st.comp.stage)}`;
-    $('rRate').textContent = (rec ? '🏆 Nytt rekord!' : `Rekord: ${best.score} p${best.goal?' 🏁':''}`) + (st.missed.length?' Dina missar finns under Missade.':'');
+    $('rPct').textContent=st.score+' '+PTS();
+    const xr=st.comp.stage-STAGES.length+1;
+    $('rSub').textContent=`${n} ${t3('frågor','questions','Fragen')} · ${n-st.comp.misses} ${t3('rätt','correct','richtig')} · ${st.comp.goal?'🏁 '+t3('i mål','finished','im Ziel')+(xr>0?' + '+xr+' '+t3(xr>1?'extrarundor':'extrarunda',xr>1?'extra rounds':'extra round',xr>1?'Extrarunden':'Extrarunde'):''):t3('nådde ','reached ','erreicht: ')+stageTitle(st.comp.stage)}`;
+    $('rRate').textContent = (rec ? t3('🏆 Nytt rekord!','🏆 New record!','🏆 Neuer Rekord!') : `${t3('Rekord','Record','Rekord')}: ${best.score} ${PTS()}${best.goal?' 🏁':''}`) + (st.missed.length?t3(' Dina missar finns under Missade.',' Your misses are saved under Missed.',' Deine Fehler sind unter Fehler gespeichert.'):'');
   } else {
     const n=st.qs.length, right=n-st.missed.length, pct=Math.round(right/n*100);
     if(st.k!=='missed') setBest(bestKey(st.k),pct);
     $('rPct').textContent=pct+' %';
-    $('rSub').textContent=`${right} av ${n} rätt · ${st.score} poäng · längsta svit ${st.bestStreak}`;
-    $('rRate').textContent = (pct===100?'⚡ Fulländat! Du är en riktig komponentkännare.'
-      : pct>=80?'🔧 Mycket bra – nästan som en elektronikingenjör.'
-      : pct>=50?'🔋 Bra jobbat! Några komponenter att repetera.'
-      : '🔌 Bra start – kör igen så sitter det snart.') + (st.k==='missed' ? ` ${loadMissed().length} frågor kvar under Missade.` : '');
+    $('rSub').textContent=t3(`${right} av ${n} rätt · ${st.score} poäng · längsta svit ${st.bestStreak}`,`${right} of ${n} correct · ${st.score} points · longest streak ${st.bestStreak}`,`${right} von ${n} richtig · ${st.score} Punkte · längste Serie ${st.bestStreak}`);
+    $('rRate').textContent = (pct===100?t3('⚡ Fulländat! Du är en riktig komponentkännare.','⚡ Perfect! You really know your components.','⚡ Perfekt! Du kennst deine Bauteile wirklich.')
+      : pct>=80?t3('🔧 Mycket bra – nästan som en elektronikingenjör.','🔧 Very good – almost an electronics engineer.','🔧 Sehr gut – fast wie ein Elektronikingenieur.')
+      : pct>=50?t3('🔋 Bra jobbat! Några komponenter att repetera.','🔋 Well done! A few components to practise.','🔋 Gut gemacht! Ein paar Bauteile zum Wiederholen.')
+      : t3('🔌 Bra start – kör igen så sitter det snart.','🔌 Good start – play again and it will soon stick.','🔌 Guter Anfang – spiel noch einmal, dann sitzt es bald.')) + (st.k==='missed' ? t3(` ${loadMissed().length} frågor kvar under Missade.`,` ${loadMissed().length} questions left under Missed.`,` ${loadMissed().length} Fragen noch unter Fehler.`) : '');
   }
   $('review').innerHTML=review;
   show('result');
@@ -1486,8 +1504,8 @@ $('again').onclick=()=>start(st.k);
 function toMenu(){ $('confirm').classList.add('hidden'); setHash(''); renderModes(); show('start'); }
 $('quit').onclick=()=>{ const answered = st && (st.i>0 || (st.comp&&st.comp.n>0) || document.querySelector('.opt:disabled'));
   if(!answered) return toMenu();
-  const c=st.comp; $('confirmText').textContent = c ? `Avsluta tävlingen? Dina ${st.score} poäng och ditt rekord sparas.` : 'Avbryta omgången? Resultatet sparas inte.';
-  $('quitYes').textContent = c ? 'Ja, avsluta' : 'Ja, byt läge';
+  const c=st.comp; $('confirmText').textContent = c ? t3(`Avsluta tävlingen? Dina ${st.score} poäng och ditt rekord sparas.`,`End the competition? Your ${st.score} points and your record will be saved.`,`Wettbewerb beenden? Deine ${st.score} Punkte und dein Rekord werden gespeichert.`) : t3('Avbryta omgången? Resultatet sparas inte.',"Quit this round? The result won't be saved.",'Runde abbrechen? Das Ergebnis wird nicht gespeichert.');
+  $('quitYes').textContent = c ? t3('Ja, avsluta','Yes, end it','Ja, beenden') : t3('Ja, byt läge','Yes, change mode','Ja, Modus wechseln');
   $('confirm').classList.remove('hidden'); };
 function saveCompRecord(){
   const best=getCompBest(), rec=!best || st.score>best.score;
@@ -1499,9 +1517,9 @@ function reachGoal(){
   st.comp.goal=true;
   const left=MAX_MISS-st.comp.misses, bonus=left*GOAL_BONUS; st.score+=bonus;
   const {rec}=saveCompRecord(); st.comp.recAtGoal=rec;
-  $('goalSub').innerHTML=`${st.comp.n} frågor · ${st.comp.misses} missar<br>Bonus för ${left} missar kvar: <b>+${bonus} p</b>`;
-  $('goalScore').textContent=st.score+' p';
-  $('goalRec').textContent= rec ? '🏆 Nytt rekord!' : '';
+  $('goalSub').innerHTML=t3(`${st.comp.n} frågor · ${st.comp.misses} missar<br>Bonus för ${left} missar kvar: <b>+${bonus} p</b>`,`${st.comp.n} questions · ${st.comp.misses} misses<br>Bonus for ${left} misses left: <b>+${bonus} pts</b>`,`${st.comp.n} Fragen · ${st.comp.misses} Fehler<br>Bonus für ${left} übrige Fehler: <b>+${bonus} P.</b>`);
+  $('goalScore').textContent=st.score+' '+PTS();
+  $('goalRec').textContent= rec ? t3('🏆 Nytt rekord!','🏆 New record!','🏆 Neuer Rekord!') : '';
   show('goal');
 }
 $('goalGo').onclick=()=>{ st.comp.stage++; st.qs=compStage(st.comp.stage); st.i=0; show('quiz'); renderQ(); };
@@ -1512,13 +1530,366 @@ $('menu').onclick=toMenu;
 $('praiseBack').onclick=toMenu;
 
 
+
+/* ---------- Översättningar (engelska/tyska) ---------- */
+const TRC = {
+ resistor:{en:['Resistor',"Limits the current and gives a voltage drop according to Ohm's law.",'Resistance is measured in ohms (Ω). The value is often shown with colour bands.'],
+           de:['Widerstand','Begrenzt den Strom und erzeugt einen Spannungsabfall nach dem ohmschen Gesetz.','Der Widerstand wird in Ohm (Ω) gemessen. Der Wert wird oft mit Farbringen angegeben.']},
+ pot:{en:['Potentiometer','A variable resistor with three terminals, e.g. for volume control.','The arrow is the wiper (middle pin) that slides along the resistive track.'],
+      de:['Potentiometer','Ein einstellbarer Widerstand mit drei Anschlüssen, z. B. zur Lautstärkeregelung.','Der Pfeil ist der Schleifer (Mittelanschluss), der über die Widerstandsbahn gleitet.']},
+ ldr:{en:['Photoresistor (LDR)','A resistor whose resistance decreases as it gets brighter.','The arrows pointing at the symbol show that the component is affected by light.'],
+      de:['Fotowiderstand (LDR)','Ein Widerstand, dessen Wert sinkt, wenn es heller wird.','Die Pfeile zum Symbol zeigen, dass das Bauteil auf Licht reagiert.']},
+ fuse:{en:['Fuse','Breaks the circuit if the current gets too high, protecting against overload.','A fuse has a thin wire that melts when the current is too high.'],
+       de:['Sicherung','Unterbricht den Stromkreis bei zu hohem Strom und schützt vor Überlastung.','Eine Schmelzsicherung hat einen dünnen Draht, der bei zu hohem Strom durchschmilzt.']},
+ cap:{en:['Capacitor','Stores electric charge, blocks direct current but lets alternating current through.','Capacitance is measured in farads (F). Common values are pF, nF and µF.'],
+      de:['Kondensator','Speichert elektrische Ladung, sperrt Gleichstrom, lässt aber Wechselstrom durch.','Die Kapazität wird in Farad (F) gemessen. Übliche Werte sind pF, nF und µF.']},
+ elcap:{en:['Electrolytic capacitor','A polarised capacitor with large capacitance, often used for smoothing in power supplies.','Must be connected the right way round – wrong polarity can destroy it.'],
+        de:['Elektrolytkondensator','Ein gepolter Kondensator mit großer Kapazität, oft zum Glätten in Netzteilen.','Muss richtig herum angeschlossen werden – falsche Polung kann ihn zerstören.']},
+ crystal:{en:['Crystal (quartz crystal)','Oscillates at a very precise frequency and provides the clock signal for e.g. microcontrollers.','The symbol is a piece of quartz (the rectangle) between two electrodes.'],
+          de:['Quarz (Schwingquarz)','Schwingt mit einer sehr genauen Frequenz und liefert z. B. Mikrocontrollern das Taktsignal.','Das Symbol ist ein Quarzplättchen (Rechteck) zwischen zwei Elektroden.']},
+ ind:{en:['Inductor (coil)','Stores energy in a magnetic field and opposes rapid changes in current.','Inductance is measured in henries (H).'],
+      de:['Spule (Induktivität)','Speichert Energie in einem Magnetfeld und wirkt schnellen Stromänderungen entgegen.','Die Induktivität wird in Henry (H) gemessen.']},
+ transformer:{en:['Transformer','Converts an AC voltage to a higher or lower level using two windings.','The lines between the coils show the iron core. The ratio is set by the number of turns.'],
+              de:['Transformator','Wandelt eine Wechselspannung mit zwei Wicklungen in eine höhere oder niedrigere Spannung um.','Die Linien zwischen den Spulen zeigen den Eisenkern. Das Übersetzungsverhältnis hängt von den Windungszahlen ab.']},
+ diode:{en:['Diode','Lets current through in one direction only.','The bar marks the cathode. A silicon diode has a forward voltage of about 0.6–0.7 V.'],
+        de:['Diode','Lässt Strom nur in eine Richtung durch.','Der Strich markiert die Kathode. Eine Siliziumdiode hat etwa 0,6–0,7 V Durchlassspannung.']},
+ led:{en:['Light-emitting diode (LED)','A diode that lights up when current flows in the forward direction.','Almost always needs a series resistor. The longer leg is the anode (+).'],
+      de:['Leuchtdiode (LED)','Eine Diode, die leuchtet, wenn Strom in Durchlassrichtung fließt.','Braucht fast immer einen Vorwiderstand. Das längere Bein ist die Anode (+).']},
+ zener:{en:['Zener diode','Conducts in the reverse direction at a specific voltage and is used to stabilise voltage.','The bent ends on the cathode bar distinguish it from an ordinary diode.'],
+        de:['Z-Diode','Leitet in Sperrrichtung ab einer bestimmten Spannung und dient zur Spannungsstabilisierung.','Die abgeknickten Enden am Kathodenstrich unterscheiden sie von einer normalen Diode.']},
+ npn:{en:['NPN transistor','A small base current controls a larger current from collector to emitter – used as an amplifier or switch.','The arrow on the emitter points OUT. Memory aid: “Not Pointing iN”.'],
+      de:['NPN-Transistor','Ein kleiner Basisstrom steuert einen größeren Strom vom Kollektor zum Emitter – als Verstärker oder Schalter.','Der Pfeil am Emitter zeigt nach AUSSEN. Merkhilfe: „Not Pointing iN“.']},
+ pnp:{en:['PNP transistor','Bipolar transistor that conducts when the base is pulled lower than the emitter.','The arrow on the emitter points IN towards the base. Memory aid: “Pointing iN”.'],
+      de:['PNP-Transistor','Bipolartransistor, der leitet, wenn die Basis niedriger als der Emitter liegt.','Der Pfeil am Emitter zeigt nach INNEN zur Basis. Merkhilfe: „Pointing iN“.']},
+ mosfet:{en:['N-channel MOSFET','Field-effect transistor controlled by the gate voltage – common as a fast switch.','The pins are called gate, drain and source. The gate draws almost no current.'],
+         de:['N-Kanal-MOSFET','Feldeffekttransistor, der über die Gate-Spannung gesteuert wird – oft als schneller Schalter.','Die Anschlüsse heißen Gate, Drain und Source. Das Gate zieht fast keinen Strom.']},
+ battery:{en:['Battery','Voltage source that converts chemical energy into electrical energy.','The long thin line is the positive terminal, the short thick one is the negative terminal.'],
+          de:['Batterie','Spannungsquelle, die chemische Energie in elektrische Energie umwandelt.','Der lange dünne Strich ist der Pluspol, der kurze dicke der Minuspol.']},
+ ground:{en:['Ground (GND)',"The circuit's reference point, 0 V, that other voltages are measured against.",'The symbol is drawn as three increasingly short lines.'],
+         de:['Masse (GND)','Der Bezugspunkt der Schaltung, 0 V, gegen den andere Spannungen gemessen werden.','Das Symbol besteht aus drei immer kürzeren Strichen.']},
+ switch:{en:['Switch','Opens or closes a circuit by hand and stays in its position.','The symbol shows an open (broken) contact.'],
+         de:['Schalter','Öffnet oder schließt einen Stromkreis von Hand und bleibt in seiner Stellung.','Das Symbol zeigt einen offenen (unterbrochenen) Kontakt.']},
+ button:{en:['Push button','Closes the circuit only while it is held down, then springs back.','Often called a momentary contact.'],
+         de:['Taster','Schließt den Stromkreis nur, solange er gedrückt wird, und federt dann zurück.','Wird auch als tastender Kontakt bezeichnet.']},
+ lamp:{en:['Light bulb','Converts electrical energy into light by heating a filament until it glows.','The cross in the circle is the IEC symbol for a lamp.'],
+       de:['Glühlampe','Wandelt elektrische Energie in Licht um, indem ein Draht zum Glühen gebracht wird.','Das Kreuz im Kreis ist das IEC-Symbol für eine Lampe.']},
+ motor:{en:['Motor','Converts electrical energy into mechanical motion.','Drawn as a circle with the letter M.'],
+        de:['Motor','Wandelt elektrische Energie in mechanische Bewegung um.','Wird als Kreis mit dem Buchstaben M gezeichnet.']},
+ speaker:{en:['Loudspeaker','Converts electrical signals into sound.','The symbol looks like a small box with a cone.'],
+          de:['Lautsprecher','Wandelt elektrische Signale in Schall um.','Das Symbol sieht aus wie ein kleiner Kasten mit einer Membran.']},
+ and:{en:['AND gate','Outputs 1 only when all inputs are 1.','Y = A · B. The ANSI symbol has a flat back and a round front; the IEC symbol is a box with &.'],
+      de:['UND-Gatter (AND)','Gibt nur dann 1 aus, wenn alle Eingänge 1 sind.','Y = A · B. Das ANSI-Symbol hat eine gerade Rückseite und eine runde Front; das IEC-Symbol ist ein Kasten mit &.']},
+ or:{en:['OR gate','Outputs 1 when at least one input is 1.','Y = A + B. The IEC sign ≥1 means “at least one input is 1”.'],
+     de:['ODER-Gatter (OR)','Gibt 1 aus, wenn mindestens ein Eingang 1 ist.','Y = A + B. Das IEC-Zeichen ≥1 bedeutet „mindestens ein Eingang ist 1“.']},
+ not:{en:['NOT gate (inverter)','Inverts the signal: 1 becomes 0 and 0 becomes 1.','Y = Ā. The circle at the output always means inversion.'],
+      de:['NICHT-Gatter (Inverter)','Invertiert das Signal: aus 1 wird 0 und aus 0 wird 1.','Y = Ā. Der Kreis am Ausgang bedeutet immer Invertierung.']},
+ buf:{en:['Buffer','Passes the signal through unchanged but can drive a larger load.','Same symbol as the NOT gate, but without the circle at the output.'],
+      de:['Puffer (Buffer)','Gibt das Signal unverändert weiter, kann aber eine größere Last treiben.','Gleiches Symbol wie das NICHT-Gatter, aber ohne Kreis am Ausgang.']},
+ nand:{en:['NAND gate','Outputs 0 only when all inputs are 1.','NAND = AND + inverter. It is universal: all other gates can be built from NAND alone.'],
+       de:['NAND-Gatter','Gibt nur dann 0 aus, wenn alle Eingänge 1 sind.','NAND = UND + Inverter. Es ist universell: Alle anderen Gatter lassen sich nur aus NAND aufbauen.']},
+ nor:{en:['NOR gate','Outputs 1 only when all inputs are 0.','NOR = OR + inverter. NOR is also a universal gate.'],
+      de:['NOR-Gatter','Gibt nur dann 1 aus, wenn alle Eingänge 0 sind.','NOR = ODER + Inverter. Auch NOR ist ein universelles Gatter.']},
+ xor:{en:['XOR gate (exclusive OR)','Outputs 1 when the inputs are different.','The IEC sign =1 means “exactly one input is 1”. XOR is used in adders, among other things.'],
+      de:['XOR-Gatter (Exklusiv-ODER)','Gibt 1 aus, wenn die Eingänge verschieden sind.','Das IEC-Zeichen =1 bedeutet „genau ein Eingang ist 1“. XOR wird u. a. in Addierern verwendet.']},
+ xnor:{en:['XNOR gate','Outputs 1 when the inputs are equal.','XNOR = XOR + inverter. Sometimes called an equality gate.'],
+       de:['XNOR-Gatter','Gibt 1 aus, wenn die Eingänge gleich sind.','XNOR = XOR + Inverter. Wird auch Äquivalenzgatter genannt.']},
+ sr:{en:['SR latch','The simplest memory element: set to 1 with S and reset with R.','S = Set, R = Reset. S = R = 1 is a forbidden state.'],
+     de:['SR-Latch','Das einfachste Speicherelement: mit S gesetzt und mit R zurückgesetzt.','S = Setzen, R = Rücksetzen. S = R = 1 ist ein verbotener Zustand.']},
+ dlatch:{en:['D latch','The output follows D while Enable is 1 and holds the value when Enable goes to 0.','Level-triggered – that is why the symbol has no clock triangle.'],
+         de:['D-Latch','Der Ausgang folgt D, solange Enable 1 ist, und hält den Wert, wenn Enable 0 wird.','Pegelgesteuert – deshalb fehlt im Symbol das Takt-Dreieck.']},
+ dff:{en:['D flip-flop','Stores the value of D at the moment the clock edge arrives.','The triangle at the clock input means it is edge-triggered. The basic building block of registers.'],
+      de:['D-Flipflop','Speichert den Wert von D genau in dem Moment, in dem die Taktflanke kommt.','Das Dreieck am Takteingang bedeutet flankengesteuert. Grundbaustein von Registern.']},
+ jk:{en:['JK flip-flop','Like an SR flip-flop, but when both inputs are 1 the output toggles on every clock pulse.','J = K = 0 holds, J = 1 sets, K = 1 resets and J = K = 1 toggles.'],
+     de:['JK-Flipflop','Wie ein SR-Flipflop, aber wenn beide Eingänge 1 sind, kippt der Ausgang bei jedem Taktimpuls.','J = K = 0 hält, J = 1 setzt, K = 1 setzt zurück und J = K = 1 kippt (toggelt).']},
+ tff:{en:['T flip-flop','Toggles the output on every clock pulse when the input is 1 – used in counters and frequency dividers.','T = Toggle. Each T flip-flop divides the clock frequency by two.'],
+      de:['T-Flipflop','Kippt den Ausgang bei jedem Taktimpuls, wenn der Eingang 1 ist – für Zähler und Frequenzteiler.','T = Toggle. Jedes T-Flipflop halbiert die Taktfrequenz.']},
+ ha:{en:['Half adder','Adds two bits and gives a sum and a carry.','S = A XOR B and C = A AND B – so it is built from an XOR gate and an AND gate.'],
+     de:['Halbaddierer','Addiert zwei Bits und liefert Summe und Übertrag (Carry).','S = A XOR B und C = A AND B – er besteht also aus einem XOR- und einem UND-Gatter.']},
+ fa:{en:['Full adder','Adds three bits – two data bits and an incoming carry – and gives sum and carry out.','Built from two half adders and an OR gate. Chaining full adders gives an adder for multi-bit numbers.'],
+     de:['Volladdierer','Addiert drei Bits – zwei Datenbits und einen eingehenden Übertrag – und liefert Summe und Übertrag.','Besteht aus zwei Halbaddierern und einem ODER-Gatter. Hintereinandergeschaltet ergeben sie einen Addierer für mehrstellige Zahlen.']},
+ ctr:{en:['Binary counter','Counts clock pulses and shows the count as a binary number on its outputs.','Built from flip-flops. A 4-bit counter counts 0–15 and then wraps around to 0.'],
+      de:['Binärzähler','Zählt Taktimpulse und zeigt die Anzahl als Binärzahl an den Ausgängen.','Besteht aus Flipflops. Ein 4-Bit-Zähler zählt 0–15 und beginnt dann wieder bei 0.']},
+ alu:{en:['ALU (arithmetic logic unit)','Performs arithmetic and logic operations, such as addition, subtraction, AND and OR, on two numbers depending on a control signal.','The ALU is the heart of every processor. It also sets flags, such as Zero and Carry.'],
+      de:['ALU (Rechenwerk)','Führt je nach Steuersignal Rechen- und Logikoperationen wie Addition, Subtraktion, UND und ODER an zwei Zahlen aus.','Die ALU ist das Herz jedes Prozessors. Sie setzt auch Flags, z. B. Zero und Carry.']},
+ opamp:{en:['Operational amplifier (op-amp)','Amplifies the difference between its two inputs very strongly. With feedback you get a defined gain.','The inputs are called inverting (−) and non-inverting (+). The triangle points towards the output.'],
+        de:['Operationsverstärker (OPV)','Verstärkt die Differenz zwischen seinen beiden Eingängen sehr stark. Mit Rückkopplung erhält man eine bestimmte Verstärkung.','Die Eingänge heißen invertierend (−) und nichtinvertierend (+). Das Dreieck zeigt zum Ausgang.']},
+};
+
+/* Faktafrågor: nyckel = svensk fråga, värde = [en, de] där varje är [fråga, rätt, [fel, fel, fel], förklaring] */
+const TRF = {
+ 'Vilken enhet mäts kapacitans i?':[
+  ['What unit is capacitance measured in?','Farad (F)',['Henry (H)','Ohm (Ω)','Watt (W)'],'Capacitance is measured in farads. Henry is for inductance and ohm for resistance.'],
+  ['In welcher Einheit wird die Kapazität gemessen?','Farad (F)',['Henry (H)','Ohm (Ω)','Watt (W)'],'Die Kapazität wird in Farad gemessen. Henry ist für die Induktivität, Ohm für den Widerstand.']],
+ 'Vilken enhet mäts induktans i?':[
+  ['What unit is inductance measured in?','Henry (H)',['Farad (F)','Tesla (T)','Ampere (A)'],'Inductance is measured in henries, after the physicist Joseph Henry.'],
+  ['In welcher Einheit wird die Induktivität gemessen?','Henry (H)',['Farad (F)','Tesla (T)','Ampere (A)'],'Die Induktivität wird in Henry gemessen, benannt nach dem Physiker Joseph Henry.']],
+ 'Hur lyder Ohms lag?':[
+  ["What is Ohm's law?",'U = R · I',['U = R / I','P = R · I','I = U · R'],'The voltage U equals the resistance R times the current I (often written V = I · R).'],
+  ['Wie lautet das ohmsche Gesetz?','U = R · I',['U = R / I','P = R · I','I = U · R'],'Die Spannung U ist der Widerstand R mal der Strom I.']],
+ 'Vilket ben på en ny lysdiod är oftast längst?':[
+  ['Which leg of a new LED is usually the longest?','The anode (+)',['The cathode (−)','They are the same length','The gate'],'The anode is the longest. The cathode side often also has a flat edge on the housing.'],
+  ['Welches Bein einer neuen LED ist meist das längste?','Die Anode (+)',['Die Kathode (−)','Beide sind gleich lang','Das Gate'],'Die Anode ist am längsten. Die Kathodenseite hat oft auch eine abgeflachte Kante am Gehäuse.']],
+ 'Varför behöver en lysdiod oftast ett förkopplingsmotstånd?':[
+  ['Why does an LED usually need a series resistor?','To limit the current',['To raise the voltage','To make the light white','To reverse the polarity'],'Without a resistor the current can become so large that the LED is destroyed.'],
+  ['Warum braucht eine LED meist einen Vorwiderstand?','Um den Strom zu begrenzen',['Um die Spannung zu erhöhen','Damit das Licht weiß wird','Um die Polarität umzukehren'],'Ohne Widerstand kann der Strom so groß werden, dass die LED kaputtgeht.']],
+ 'Vad heter benen på en bipolär transistor?':[
+  ['What are the pins of a bipolar transistor called?','Base, collector, emitter',['Gate, drain, source','Anode, cathode, gate','Plus, minus, ground'],'Gate, drain and source are the pins of a MOSFET.'],
+  ['Wie heißen die Anschlüsse eines Bipolartransistors?','Basis, Kollektor, Emitter',['Gate, Drain, Source','Anode, Kathode, Gate','Plus, Minus, Masse'],'Gate, Drain und Source sind die Anschlüsse eines MOSFET.']],
+ 'Vad heter benen på en MOSFET?':[
+  ['What are the pins of a MOSFET called?','Gate, drain, source',['Base, collector, emitter','Anode, cathode, gate','In, out, ground'],'The voltage between gate and source controls the current from drain to source.'],
+  ['Wie heißen die Anschlüsse eines MOSFET?','Gate, Drain, Source',['Basis, Kollektor, Emitter','Anode, Kathode, Gate','Ein, Aus, Masse'],'Die Spannung zwischen Gate und Source steuert den Strom von Drain nach Source.']],
+ 'Två resistorer på 100 Ω och 220 Ω seriekopplas. Total resistans?':[
+  ['Two resistors of 100 Ω and 220 Ω are connected in series. Total resistance?','320 Ω',['69 Ω','120 Ω','22 kΩ'],'In series the resistances add up: 100 + 220 = 320 Ω.'],
+  ['Zwei Widerstände mit 100 Ω und 220 Ω werden in Reihe geschaltet. Gesamtwiderstand?','320 Ω',['69 Ω','120 Ω','22 kΩ'],'In Reihe addieren sich die Widerstände: 100 + 220 = 320 Ω.']],
+ 'Två resistorer på 1 kΩ parallellkopplas. Total resistans?':[
+  ['Two 1 kΩ resistors are connected in parallel. Total resistance?','500 Ω',['2 kΩ','1 kΩ','250 Ω'],'Two equal resistors in parallel give half the value.'],
+  ['Zwei Widerstände mit 1 kΩ werden parallel geschaltet. Gesamtwiderstand?','500 Ω',['2 kΩ','1 kΩ','250 Ω'],'Zwei gleich große Widerstände parallel ergeben den halben Wert.']],
+ 'Vad kan hända om en elektrolytkondensator kopplas bakvänt?':[
+  ['What can happen if an electrolytic capacitor is connected the wrong way round?','It can get hot and break',['Nothing, it is non-polarised','The capacitance doubles','It starts to glow'],'Electrolytic capacitors are polarised. Wrong polarity can make them swell or even burst.'],
+  ['Was kann passieren, wenn ein Elektrolytkondensator falsch herum angeschlossen wird?','Er kann heiß werden und kaputtgehen',['Nichts, er ist ungepolt','Die Kapazität verdoppelt sich','Er beginnt zu leuchten'],'Elkos sind gepolt. Falsche Polung kann sie aufblähen oder sogar platzen lassen.']],
+ 'Vad betyder ”µ” i 100 µF?':[
+  ['What does “µ” mean in 100 µF?','Millionth (10⁻⁶)',['Thousandth (10⁻³)','Billionth (10⁻⁹)','Million (10⁶)'],'µ (micro) is 10⁻⁶. n (nano) is 10⁻⁹ and p (pico) is 10⁻¹².'],
+  ['Was bedeutet „µ“ in 100 µF?','Millionstel (10⁻⁶)',['Tausendstel (10⁻³)','Milliardstel (10⁻⁹)','Million (10⁶)'],'µ (Mikro) ist 10⁻⁶. n (Nano) ist 10⁻⁹ und p (Piko) 10⁻¹².']],
+ 'Ungefär hur stor är framspänningen över en vanlig kiseldiod?':[
+  ['Roughly what is the forward voltage across an ordinary silicon diode?','0.6–0.7 V',['0.1 V','3.3 V','12 V'],'Silicon diodes have about 0.6–0.7 V. LEDs have more, often 1.8–3.3 V depending on colour.'],
+  ['Wie groß ist ungefähr die Durchlassspannung einer normalen Siliziumdiode?','0,6–0,7 V',['0,1 V','3,3 V','12 V'],'Siliziumdioden haben etwa 0,6–0,7 V. LEDs haben mehr, oft 1,8–3,3 V je nach Farbe.']],
+ 'Vilka grindar kallas universella, eftersom alla andra grindar kan byggas av dem?':[
+  ['Which gates are called universal, because all other gates can be built from them?','NAND and NOR',['AND and OR','XOR and XNOR','NOT and buffer'],'With only NAND (or only NOR) you can build any logic function.'],
+  ['Welche Gatter heißen universell, weil sich alle anderen Gatter daraus bauen lassen?','NAND und NOR',['UND und ODER','XOR und XNOR','NICHT und Puffer'],'Nur mit NAND (oder nur mit NOR) lässt sich jede logische Funktion aufbauen.']],
+ 'Vad markerar den lilla triangeln vid klockingången på en vippa?':[
+  ['What does the small triangle at the clock input of a flip-flop indicate?','That it is edge-triggered',['That it is inverted','That it has a higher voltage','That the input is an output'],'The triangle means the flip-flop reacts to the clock edge, not the level.'],
+  ['Was bedeutet das kleine Dreieck am Takteingang eines Flipflops?','Dass es flankengesteuert ist',['Dass es invertiert ist','Dass es eine höhere Spannung hat','Dass der Eingang ein Ausgang ist'],'Das Dreieck bedeutet, dass das Flipflop auf die Taktflanke reagiert, nicht auf den Pegel.']],
+ 'Vad betyder den lilla ringen på utgången av en grind?':[
+  ['What does the small circle at the output of a gate mean?','Inversion',['Amplification','Ground connection','Clock input'],'The circle inverts the signal, so AND with a circle becomes NAND.'],
+  ['Was bedeutet der kleine Kreis am Ausgang eines Gatters?','Invertierung',['Verstärkung','Masseanschluss','Takteingang'],'Der Kreis invertiert das Signal, aus UND mit Kreis wird also NAND.']],
+ 'Vad blir 1 XOR 1?':[
+  ['What is 1 XOR 1?','0',['1','2','Undefined'],'XOR gives 1 only when the inputs are different.'],
+  ['Was ergibt 1 XOR 1?','0',['1','2','Undefiniert'],'XOR ergibt nur dann 1, wenn die Eingänge verschieden sind.']],
+ 'Hur skrivs det decimala talet 10 binärt?':[
+  ['How is the decimal number 10 written in binary?','1010',['1100','0110','1001'],'8 + 2 = 10, so 1010.'],
+  ['Wie schreibt man die Dezimalzahl 10 binär?','1010',['1100','0110','1001'],'8 + 2 = 10, also 1010.']],
+ 'Hur många olika värden kan 4 bitar representera?':[
+  ['How many different values can 4 bits represent?','16',['4','8','32'],'2⁴ = 16 combinations, 0–15.'],
+  ['Wie viele verschiedene Werte können 4 Bit darstellen?','16',['4','8','32'],'2⁴ = 16 Kombinationen, 0–15.']],
+ 'Hur många vippor behövs för att lagra en byte?':[
+  ['How many flip-flops are needed to store one byte?','8',['4','2','16'],'One flip-flop stores one bit, and a byte is 8 bits.'],
+  ['Wie viele Flipflops braucht man, um ein Byte zu speichern?','8',['4','2','16'],'Ein Flipflop speichert ein Bit, und ein Byte hat 8 Bit.']],
+ 'Vad händer i en JK-vippa när J = K = 1 och en klockpuls kommer?':[
+  ['What happens in a JK flip-flop when J = K = 1 and a clock pulse arrives?','The output toggles',['The output becomes 0','The output becomes 1','Nothing happens'],'J = K = 1 is the toggle mode of the JK flip-flop.'],
+  ['Was passiert in einem JK-Flipflop bei J = K = 1 und einem Taktimpuls?','Der Ausgang kippt',['Der Ausgang wird 0','Der Ausgang wird 1','Nichts passiert'],'J = K = 1 ist der Toggle-Modus des JK-Flipflops.']],
+ 'Vilket ingångsläge är förbjudet i en SR-latch byggd av NOR-grindar?':[
+  ['Which input state is forbidden in an SR latch built from NOR gates?','S = 1 and R = 1',['S = 0 and R = 0','S = 1 and R = 0','S = 0 and R = 1'],'Then the latch is told to both set and reset, and Q and Q̄ are no longer opposites.'],
+  ['Welcher Eingangszustand ist bei einem SR-Latch aus NOR-Gattern verboten?','S = 1 und R = 1',['S = 0 und R = 0','S = 1 und R = 0','S = 0 und R = 1'],'Dann soll das Latch gleichzeitig setzen und rücksetzen, und Q und Q̄ sind nicht mehr gegensätzlich.']],
+ 'Enligt De Morgan är NOT(A · B) samma sak som…':[
+  ["According to De Morgan, NOT(A · B) is the same as…",'Ā + B̄',['Ā · B̄','A + B','A · B'],'De Morgan: NOT(A·B) = Ā + B̄ and NOT(A+B) = Ā · B̄.'],
+  ['Nach De Morgan ist NOT(A · B) dasselbe wie…','Ā + B̄',['Ā · B̄','A + B','A · B'],'De Morgan: NOT(A·B) = Ā + B̄ und NOT(A+B) = Ā · B̄.']],
+ 'Tre T-vippor kopplas i kedja. Hur många steg kan räknaren räkna?':[
+  ['Three T flip-flops are chained. How many states can the counter count?','8 (0–7)',['3','6','16'],'Three bits give 2³ = 8 states.'],
+  ['Drei T-Flipflops werden hintereinandergeschaltet. Wie viele Zustände kann der Zähler zählen?','8 (0–7)',['3','6','16'],'Drei Bit ergeben 2³ = 8 Zustände.']],
+ 'Hur många steg vänsterskift motsvarar multiplikation med 8?':[
+  ['How many left-shift steps equal multiplying by 8?','3',['2','4','8'],'Each step is ×2, and 2³ = 8.'],
+  ['Wie viele Schritte Linksschieben entsprechen einer Multiplikation mit 8?','3',['2','4','8'],'Jeder Schritt ist ×2, und 2³ = 8.']],
+ 'Vilket talområde har ett 8-bitars tal i tvåkomplement?':[
+  ["What range does an 8-bit two's complement number have?",'−128 to 127',['−127 to 127','0 to 255','−255 to 255'],'There are 256 combinations: 128 negative, zero and 127 positive.'],
+  ['Welchen Zahlenbereich hat eine 8-Bit-Zahl im Zweierkomplement?','−128 bis 127',['−127 bis 127','0 bis 255','−255 bis 255'],'Es gibt 256 Kombinationen: 128 negative, die Null und 127 positive.']],
+ 'Vilken bit avgör om ett tvåkomplementtal är negativt?':[
+  ["Which bit decides whether a two's complement number is negative?",'The most significant (MSB)',['The least significant (LSB)','Bit number 4','The number of ones'],'The MSB is the sign bit: 1 means negative.'],
+  ['Welches Bit entscheidet, ob eine Zweierkomplementzahl negativ ist?','Das höchstwertige (MSB)',['Das niedrigstwertige (LSB)','Bit Nummer 4','Die Anzahl der Einsen'],'Das MSB ist das Vorzeichenbit: 1 bedeutet negativ.']],
+ 'Hur många bitar motsvarar en hexadecimal siffra?':[
+  ['How many bits does one hexadecimal digit correspond to?','4',['2','8','16'],'A hex digit has 16 values (0–F), and 2⁴ = 16.'],
+  ['Wie vielen Bits entspricht eine Hexadezimalziffer?','4',['2','8','16'],'Eine Hexziffer hat 16 Werte (0–F), und 2⁴ = 16.']],
+ 'Vilket ben på lysdioden är anoden (+)?':[
+  ['Which leg of the LED is the anode (+)?','The long leg',['The short leg','The leg at the flat edge',"It doesn't matter"],'The anode is the longer leg. The cathode (−) has a shorter leg and sits at the flat edge of the housing.'],
+  ['Welches Bein der LED ist die Anode (+)?','Das lange Bein',['Das kurze Bein','Das Bein an der flachen Kante','Das spielt keine Rolle'],'Die Anode ist das längere Bein. Die Kathode (−) hat ein kürzeres Bein und liegt an der flachen Gehäusekante.']],
+ 'Vad markerar den ljusa ringen på dioden?':[
+  ['What does the light band on the diode mark?','The cathode',['The anode','The maximum current','The tolerance'],'The band corresponds to the bar in the symbol – the cathode side.'],
+  ['Was markiert der helle Ring auf der Diode?','Die Kathode',['Die Anode','Den Maximalstrom','Die Toleranz'],'Der Ring entspricht dem Strich im Symbol – der Kathodenseite.']],
+ 'Vad visar den ljusa randen med minustecken?':[
+  ['What does the light stripe with minus signs show?','Which leg is negative',['Which leg is positive','The maximum voltage','That it is non-polarised'],'The stripe marks the negative leg, which is also the shorter one.'],
+  ['Was zeigt der helle Streifen mit Minuszeichen?','Welches Bein der Minuspol ist',['Welches Bein der Pluspol ist','Die maximale Spannung','Dass er ungepolt ist'],'Der Streifen markiert das Minusbein, das auch das kürzere ist.']],
+ 'Vilken kapacitans har en keramisk kondensator märkt 104?':[
+  ['What is the capacitance of a ceramic capacitor marked 104?','100 nF',['104 pF','10 nF','1 µF'],'Two digits plus the number of zeros in picofarads: 10 + 4 zeros = 100 000 pF = 100 nF.'],
+  ['Welche Kapazität hat ein Keramikkondensator mit der Aufschrift 104?','100 nF',['104 pF','10 nF','1 µF'],'Zwei Ziffern plus Anzahl der Nullen in Pikofarad: 10 + 4 Nullen = 100 000 pF = 100 nF.']],
+ 'Vad är metallfliken med hål på TO-220-kapseln till för?':[
+  ['What is the metal tab with a hole on the TO-220 package for?','Attaching a heat sink',['Connecting ground','Marking pin 1','Shielding against interference'],'The tab carries heat away. It is usually also electrically connected to the drain.'],
+  ['Wofür ist die Metallfahne mit Loch am TO-220-Gehäuse?','Zum Befestigen eines Kühlkörpers',['Zum Anschließen der Masse','Zur Markierung von Pin 1','Zur Abschirmung gegen Störungen'],'Die Fahne leitet Wärme ab. Sie ist meist auch elektrisch mit dem Drain verbunden.']],
+ 'BC547 i en TO-92-kapsel är en…':[
+  ['A BC547 in a TO-92 package is a…','NPN transistor',['PNP transistor','Voltage regulator','MOSFET'],'The BC547 is a common small-signal NPN transistor. The BC557 is the matching PNP.'],
+  ['Ein BC547 im TO-92-Gehäuse ist ein…','NPN-Transistor',['PNP-Transistor','Spannungsregler','MOSFET'],'Der BC547 ist ein gängiger NPN-Kleinsignaltransistor. Der BC557 ist das passende PNP-Gegenstück.']],
+ 'Vad markerar halvcirkeln (skåran) i kortsidan på en DIP-krets?':[
+  ['What does the semicircle (notch) at the short end of a DIP chip mark?','Where pin 1 is',['Where ground is','The top side for soldering','That the chip is broken'],'With the notch to the left, pin 1 is at the bottom left. The pins are then counted anticlockwise.'],
+  ['Was markiert der Halbkreis (die Kerbe) an der Schmalseite eines DIP-Chips?','Wo Pin 1 liegt',['Wo Masse liegt','Die Oberseite beim Löten','Dass der Chip defekt ist'],'Mit der Kerbe nach links liegt Pin 1 unten links. Die Pins werden dann gegen den Uhrzeigersinn gezählt.']],
+ 'Vilka två grindar bygger en halvadderare?':[
+  ['Which two gates make up a half adder?','XOR and AND',['OR and NOT','NAND and NOR','AND and OR'],'XOR gives the sum and AND gives the carry.'],
+  ['Aus welchen zwei Gattern besteht ein Halbaddierer?','XOR und UND',['ODER und NICHT','NAND und NOR','UND und ODER'],'XOR liefert die Summe und UND den Übertrag.']],
+ 'Vad står ALU för?':[
+  ['What does ALU stand for?','Arithmetic Logic Unit',['Analog Level Unit','Automatic Load Unit','Address Logic Unit'],'The ALU does the calculations in a processor.'],
+  ['Wofür steht ALU?','Arithmetic Logic Unit',['Analog Level Unit','Automatic Load Unit','Address Logic Unit'],'Auf Deutsch: arithmetisch-logische Einheit (Rechenwerk).']],
+ 'Vilken ALU-flagga visar att resultatet blev noll?':[
+  ['Which ALU flag shows that the result was zero?','Z (Zero)',['C (Carry)','N (Negative)','V (Overflow)'],'The Z flag is used e.g. to compare numbers: A − B = 0 means A = B.'],
+  ['Welches ALU-Flag zeigt, dass das Ergebnis null war?','Z (Zero)',['C (Carry)','N (Negative)','V (Overflow)'],'Das Z-Flag dient z. B. zum Vergleichen: A − B = 0 bedeutet A = B.']],
+ 'Hur subtraherar en ALU talet B från A?':[
+  ['How does an ALU subtract B from A?',"Adds A and the two's complement of B",['With a separate subtractor','Shifts B to the right','Inverts A'],'A − B = A + ¬B + 1. So the same adder can be used for both.'],
+  ['Wie subtrahiert eine ALU B von A?','Addiert A und das Zweierkomplement von B',['Mit einem eigenen Subtrahierer','Schiebt B nach rechts','Invertiert A'],'A − B = A + ¬B + 1. Derselbe Addierer kann also für beides verwendet werden.']],
+ 'Vad betyder det när carry-flaggan sätts efter en addition?':[
+  ['What does it mean when the carry flag is set after an addition?','The result did not fit in the number of bits',['The result was zero','The result is negative','The addition failed'],'Carry out means there was a carry beyond the highest bit.'],
+  ['Was bedeutet es, wenn nach einer Addition das Carry-Flag gesetzt ist?','Das Ergebnis passt nicht in die Bitanzahl',['Das Ergebnis war null','Das Ergebnis ist negativ','Die Addition ist fehlgeschlagen'],'Ein Übertrag bedeutet, dass über das höchste Bit hinaus etwas übrig blieb.']],
+ 'Hur många heladderare behövs för att addera två 8-bitars tal?':[
+  ['How many full adders are needed to add two 8-bit numbers?','8',['4','7','16'],'One full adder per bit position. (The first can be a half adder if there is no carry in.)'],
+  ['Wie viele Volladdierer braucht man, um zwei 8-Bit-Zahlen zu addieren?','8',['4','7','16'],'Ein Volladdierer pro Bitstelle. (Der erste kann ein Halbaddierer sein, wenn kein Übertrag hereinkommt.)']],
+ 'Vilken enhet mäts spänning i?':[
+  ['What unit is voltage measured in?','Volt (V)',['Ampere (A)','Ohm (Ω)','Watt (W)'],'Voltage is measured in volts. Current is measured in amperes and resistance in ohms.'],
+  ['In welcher Einheit wird die Spannung gemessen?','Volt (V)',['Ampere (A)','Ohm (Ω)','Watt (W)'],'Die Spannung (U) wird in Volt gemessen, der Strom in Ampere und der Widerstand in Ohm.']],
+ 'Vilken enhet mäts ström i?':[
+  ['What unit is current measured in?','Ampere (A)',['Volt (V)','Ohm (Ω)','Joule (J)'],'Current (I) is measured in amperes, often mA in electronics.'],
+  ['In welcher Einheit wird der Strom gemessen?','Ampere (A)',['Volt (V)','Ohm (Ω)','Joule (J)'],'Der Strom (I) wird in Ampere gemessen, in der Elektronik oft in mA.']],
+ 'Vilken enhet mäts resistans i?':[
+  ['What unit is resistance measured in?','Ohm (Ω)',['Volt (V)','Ampere (A)','Watt (W)'],'Resistance (R) is measured in ohms, written with the Greek letter Ω.'],
+  ['In welcher Einheit wird der Widerstand gemessen?','Ohm (Ω)',['Volt (V)','Ampere (A)','Watt (W)'],'Der Widerstand (R) wird in Ohm gemessen, geschrieben mit dem griechischen Buchstaben Ω.']],
+ 'Vad krävs för att ström ska kunna gå i en krets?':[
+  ['What is needed for current to flow in a circuit?','The circuit must be closed',['The circuit must be broken','There must be a lamp','The wires must be red'],'The current must be able to go all the way round from the positive terminal back to the negative terminal.'],
+  ['Was ist nötig, damit in einem Stromkreis Strom fließen kann?','Der Stromkreis muss geschlossen sein',['Der Stromkreis muss unterbrochen sein','Es muss eine Lampe geben','Die Kabel müssen rot sein'],'Der Strom muss den ganzen Weg vom Pluspol zurück zum Minuspol fließen können.']],
+ 'Vilket av materialen leder ström bäst?':[
+  ['Which of these materials conducts electricity best?','Copper',['Plastic','Glass','Wood'],'Metals such as copper are good conductors. Plastic, glass and wood are insulators.'],
+  ['Welches Material leitet den Strom am besten?','Kupfer',['Kunststoff','Glas','Holz'],'Metalle wie Kupfer sind gute Leiter. Kunststoff, Glas und Holz sind Isolatoren.']],
+ 'Vad kallas ett material som inte leder ström?':[
+  ['What is a material that does not conduct electricity called?','Insulator',['Conductor','Semiconductor','Resistor'],'Insulators such as plastic and rubber are used around wires to protect us.'],
+  ['Wie nennt man ein Material, das keinen Strom leitet?','Isolator',['Leiter','Halbleiter','Widerstand'],'Isolatoren wie Kunststoff und Gummi werden um Kabel herum verwendet, um uns zu schützen.']],
+ 'Två batterier på 1,5 V seriekopplas. Vilken spänning får man?':[
+  ['Two 1.5 V batteries are connected in series. What voltage do you get?','3 V',['1.5 V','0.75 V','2.25 V'],'In series the voltages add up: 1.5 V + 1.5 V = 3 V.'],
+  ['Zwei Batterien mit 1,5 V werden in Reihe geschaltet. Welche Spannung ergibt sich?','3 V',['1,5 V','0,75 V','2,25 V'],'In Reihe addieren sich die Spannungen: 1,5 V + 1,5 V = 3 V.']],
+ 'Tre lampor är seriekopplade och en går sönder. Vad händer?':[
+  ['Three lamps are connected in series and one breaks. What happens?','All the lamps go out',['The others shine brighter','The others shine as usual','Only the broken one goes out'],'In a series circuit there is only one path for the current – if it is broken, everything goes out.'],
+  ['Drei Lampen sind in Reihe geschaltet und eine geht kaputt. Was passiert?','Alle Lampen gehen aus',['Die anderen leuchten heller','Die anderen leuchten normal weiter','Nur die kaputte geht aus'],'In einer Reihenschaltung gibt es nur einen Weg für den Strom – wird er unterbrochen, geht alles aus.']],
+ 'Tre lampor är parallellkopplade och en går sönder. Vad händer?':[
+  ['Three lamps are connected in parallel and one breaks. What happens?','The others shine as usual',['They all go out','The others start blinking','The fuse blows'],'In a parallel circuit each lamp has its own path for the current.'],
+  ['Drei Lampen sind parallel geschaltet und eine geht kaputt. Was passiert?','Die anderen leuchten normal weiter',['Alle gehen aus','Die anderen blinken','Die Sicherung löst aus'],'In einer Parallelschaltung hat jede Lampe ihren eigenen Stromweg.']],
+ 'Vad är en kortslutning?':[
+  ['What is a short circuit?','When the current takes a path with almost no resistance',['When a lamp breaks','When the battery is flat','When the circuit is broken'],'The current then becomes very large, which can cause heat and fire. That is why there are fuses.'],
+  ['Was ist ein Kurzschluss?','Wenn der Strom einen Weg fast ohne Widerstand nimmt',['Wenn eine Lampe kaputtgeht','Wenn die Batterie leer ist','Wenn der Stromkreis unterbrochen ist'],'Der Strom wird dann sehr groß, was Hitze und Brand verursachen kann. Deshalb gibt es Sicherungen.']],
+ 'Vilka två värden kan en bit ha?':[
+  ['Which two values can a bit have?','0 and 1',['1 and 2','0 to 9','Plus and minus'],'A bit is the smallest unit of information: off or on, 0 or 1.'],
+  ['Welche zwei Werte kann ein Bit haben?','0 und 1',['1 und 2','0 bis 9','Plus und Minus'],'Ein Bit ist die kleinste Informationseinheit: aus oder an, 0 oder 1.']],
+ 'Hur många bitar är en byte?':[
+  ['How many bits are in a byte?','8',['4','10','16'],'A byte is 8 bits and can have 256 different values.'],
+  ['Wie viele Bit hat ein Byte?','8',['4','10','16'],'Ein Byte hat 8 Bit und kann 256 verschiedene Werte annehmen.']],
+ 'En AND-grind får 1 på ena ingången och 0 på andra. Vad blir utgången?':[
+  ['An AND gate gets 1 on one input and 0 on the other. What is the output?','0',['1','Undefined','Both 0 and 1'],'AND requires all inputs to be 1.'],
+  ['Ein UND-Gatter bekommt 1 an einem Eingang und 0 am anderen. Was ist der Ausgang?','0',['1','Undefiniert','Sowohl 0 als auch 1'],'UND verlangt, dass alle Eingänge 1 sind.']],
+ 'En OR-grind får 1 på ena ingången och 0 på andra. Vad blir utgången?':[
+  ['An OR gate gets 1 on one input and 0 on the other. What is the output?','1',['0','Undefined','Both 0 and 1'],'For OR it is enough that at least one input is 1.'],
+  ['Ein ODER-Gatter bekommt 1 an einem Eingang und 0 am anderen. Was ist der Ausgang?','1',['0','Undefiniert','Sowohl 0 als auch 1'],'Bei ODER reicht es, wenn mindestens ein Eingang 1 ist.']],
+ 'Hur stor ström går in i ingångarna på en ideal op-amp?':[
+  ['How much current flows into the inputs of an ideal op-amp?','None (0 A)',['As much as at the output','1 mA','It depends on the gain'],'An ideal op-amp has infinite input resistance, so no current flows into the inputs.'],
+  ['Wie viel Strom fließt in die Eingänge eines idealen Operationsverstärkers?','Keiner (0 A)',['So viel wie am Ausgang','1 mA','Das hängt von der Verstärkung ab'],'Ein idealer OPV hat einen unendlich großen Eingangswiderstand, daher fließt kein Strom in die Eingänge.']],
+ 'En op-amp med negativ återkoppling försöker hålla spänningen mellan + och − ingången på…':[
+  ['An op-amp with negative feedback tries to keep the voltage between the + and − inputs at…','0 V',['The supply voltage','Half the supply','The same as the output'],'That is the most important rule: with negative feedback, U+ = U−.'],
+  ['Ein OPV mit Gegenkopplung versucht, die Spannung zwischen + und − Eingang zu halten auf…','0 V',['Der Versorgungsspannung','Der halben Versorgung','Dem gleichen Wert wie der Ausgang'],'Das ist die wichtigste Rechenregel: Mit Gegenkopplung ist U+ = U−.']],
+ 'Vad händer om en op-amp ska förstärka mer än matningen räcker till?':[
+  ['What happens if an op-amp has to amplify more than the supply allows?','The output saturates near the supply voltage',['It breaks','The output becomes 0 V','The gain increases'],'The output can never go beyond the supply voltage – it clips (saturates).'],
+  ['Was passiert, wenn ein OPV stärker verstärken soll, als die Versorgung zulässt?','Der Ausgang geht nahe der Versorgungsspannung in die Sättigung',['Er geht kaputt','Der Ausgang wird 0 V','Die Verstärkung steigt'],'Der Ausgang kann nie über die Versorgungsspannung hinaus – er wird begrenzt (Sättigung).']],
+ 'Vilken op-amp-ingång ger en utsignal med motsatt tecken?':[
+  ['Which op-amp input gives an output signal with the opposite sign?','The inverting one (−)',['The non-inverting one (+)','Both','Neither'],'A signal into the minus input is inverted, hence the name inverting amplifier.'],
+  ['Welcher OPV-Eingang liefert ein Ausgangssignal mit umgekehrtem Vorzeichen?','Der invertierende (−)',['Der nichtinvertierende (+)','Beide','Keiner von beiden'],'Ein Signal am Minuseingang wird invertiert, daher der Name invertierender Verstärker.']],
+};
+
+const TRM = {
+ comp:{en:['Competition','6 stages of 5 questions from grade 7–9 to 11–12 – max 10 misses'],de:['Wettbewerb','6 Stufen à 5 Fragen von Klasse 7–9 bis 11–12 – max. 10 Fehler']},
+ mix:{en:['Mixed','A bit of everything – 12 questions'],de:['Gemischt','Von allem etwas – 12 Fragen']},
+ missed:{en:['Missed','Practise questions you got wrong'],de:['Fehler','Übe Fragen, die du falsch beantwortet hast']},
+ sym:{en:['Symbols','Recognise circuit symbols'],de:['Symbole','Schaltzeichen erkennen']},
+ func:{en:['Function','What does the component do?'],de:['Funktion','Was macht das Bauteil?']},
+ pic:{en:['Real components','From real component to symbol',null,'The pictures show analogue components – choose Analogue or All'],de:['Echte Bauteile','Vom echten Bauteil zum Symbol',null,'Die Bilder zeigen analoge Bauteile – wähle Analog oder Alle']},
+ truth:{en:['Truth tables','Match gates to their tables – 8 questions',{1:'AND, OR and truth tables – 8 questions'}],de:['Wahrheitstabellen','Gatter ihren Tabellen zuordnen – 8 Fragen',{1:'UND, ODER und Wahrheitstabellen – 8 Fragen'}]},
+ circ:{en:['Gate circuits','Work out circuits with several gates – 8 questions'],de:['Gatterschaltungen','Schaltungen mit mehreren Gattern berechnen – 8 Fragen']},
+ num:{en:['Number systems',"Binary, hex, two's complement and shifts – 10 questions",{1:'4-bit binary numbers – 10 questions',2:'Binary and hexadecimal – 10 questions'}],de:['Zahlensysteme','Binär, Hex, Zweierkomplement und Schieben – 10 Fragen',{1:'Binärzahlen mit 4 Bit – 10 Fragen',2:'Binär und hexadezimal – 10 Fragen'}]},
+ arith:{en:['Arithmetic circuits','Adders, counters and ALU – 10 questions'],de:['Rechenschaltungen','Addierer, Zähler und ALU – 10 Fragen']},
+ net:{en:['Circuit calculation',"Ohm's law, power and equivalent values – 8 questions",{1:"Ohm's law and simple circuits – 8 questions"}],de:['Schaltungsberechnung','Ohmsches Gesetz, Leistung und Ersatzwerte – 8 Fragen',{1:'Ohmsches Gesetz und einfache Schaltungen – 8 Fragen'}]},
+ opamp:{en:['Op-amp','Amplifiers, voltage follower and comparator – 8 questions'],de:['Operationsverstärker','Verstärker, Spannungsfolger und Komparator – 8 Fragen']},
+ color:{en:['Colour code','Read resistor colour bands – 8 questions'],de:['Farbcode','Farbringe von Widerständen ablesen – 8 Fragen']},
+ fact:{en:['Facts','Units, pins, binary and basics – 10 questions'],de:['Fakten','Einheiten, Anschlüsse, Binär und Grundlagen – 10 Fragen']},
+};
+const TRL = {
+ en:{1:['Gr 7–9',"Lower secondary (grades 7–9): basic components, simple circuits, Ohm's law, AND/OR/NOT and 4-bit binary numbers."],
+     2:['Gr 10','Grade 10: more components, all gates, colour codes, power, 8-bit binary and hex, and mixed circuits.'],
+     3:['Gr 11–12',"Grades 11–12: everything – flip-flops, two's complement, shift registers, adders, counters, ALU and harder circuits."]},
+ de:{1:['Kl. 7–9','Sekundarstufe I (Klasse 7–9): grundlegende Bauteile, einfache Schaltungen, ohmsches Gesetz, UND/ODER/NICHT und 4-Bit-Binärzahlen.'],
+     2:['Kl. 10','Klasse 10: weitere Bauteile, alle Gatter, Farbcodes, Leistung, 8-Bit-Binär und Hex sowie gemischte Schaltungen.'],
+     3:['Kl. 11–12','Klasse 11–12: alles – Flipflops, Zweierkomplement, Schieberegister, Addierer, Zähler, ALU und schwierigere Schaltungen.']},
+};
+const TRCOL = {en:['black','brown','red','orange','yellow','green','blue','violet','grey','white','gold'],de:['schwarz','braun','rot','orange','gelb','grün','blau','violett','grau','weiß','gold']};
+function colName(c){ const i = c===GOLD ? 10 : COL.indexOf(c); return LANG==='sv' || i<0 ? c[0] : TRCOL[LANG][i]; }
+
+/* Getters så att befintlig kod läser rätt språk utan att ändras */
+function installI18n(){
+  C.forEach(c=>{ if(c._sv) return; c._sv={name:c.name,func:c.func,info:c.info};
+    ['name','func','info'].forEach((f,i)=>Object.defineProperty(c,f,{configurable:true,enumerable:true,
+      get(){ const o=TRC[c.id]; return (LANG!=='sv'&&o&&o[LANG])?o[LANG][i]:c._sv[f]; }})); });
+  FACTS.forEach(f=>{ if(f._sv) return; f._sv={q:f.q,a:f.a,w:f.w,e:f.e};
+    ['q','a','w','e'].forEach((k,i)=>Object.defineProperty(f,k,{configurable:true,enumerable:true,
+      get(){ const o=TRF[f._sv.q]; const L=LANG==='en'?0:LANG==='de'?1:-1; return (L>=0&&o)?o[L][i]:f._sv[k]; }})); });
+  Object.entries(MODES).forEach(([k,m])=>{ if(m._sv) return; m._sv={title:m.title,desc:m.desc,descLv:m.descLv,offText:m.offText};
+    ['title','desc','descLv','offText'].forEach((f,i)=>Object.defineProperty(m,f,{configurable:true,enumerable:true,
+      get(){ const o=TRM[k]; const v=(LANG!=='sv'&&o&&o[LANG])?o[LANG][i]:undefined; return v!=null?v:m._sv[f]; }})); });
+  [1,2,3].forEach(l=>{ const L=LEVELS[l]; if(L._sv) return; L._sv={short:L.short,info:L.info};
+    ['short','info'].forEach((f,i)=>Object.defineProperty(L,f,{configurable:true,enumerable:true,
+      get(){ return LANG==='sv'?L._sv[f]:TRL[LANG][l][i]; }})); });
+}
+
+/* ---------- Gränssnittstexter och språkbyte ---------- */
+const UI = {
+ lead:['Hur väl känner du dina elektronikkomponenter? Välj ett läge och testa dig själv. Efter varje svar får du en kort förklaring.','How well do you know your electronic components? Choose a mode and test yourself. After each answer you get a short explanation.','Wie gut kennst du deine elektronischen Bauteile? Wähle einen Modus und teste dich. Nach jeder Antwort bekommst du eine kurze Erklärung.'],
+ lblComp:['Komponenter','Components','Bauteile'], catA:['Analoga','Analogue','Analog'], catD:['Digitala','Digital','Digital'], catAll:['Alla','All','Alle'],
+ lblLv:['Nivå','Level','Stufe'], lblStyle:['Grindsymboler','Gate symbols','Gattersymbole'], both:['Båda','Both','Beide'],
+ links:['🔗 Direktlänkar till lägena','🔗 Direct links to the modes','🔗 Direktlinks zu den Modi'],
+ quit:['← Byt läge','← Change mode','← Modus wechseln'], quitNo:['Fortsätt spela','Keep playing','Weiterspielen'],
+ cctable:['Visa färgkodstabell','Show colour code table','Farbcode-Tabelle anzeigen'],
+ goalTitle:['I mål!','Finished!','Im Ziel!'],
+ goalLead:['Du har klarat alla nivåer från Åk 7–9 till Gy 2–3.','You have completed every level from grade 7–9 to 11–12.','Du hast alle Stufen von Klasse 7–9 bis 11–12 geschafft.'],
+ goalMore:['Fortsätt i extrarundor på Gy 2–3 och samla mer poäng tills missarna tar slut – eller avsluta här.','Carry on with extra rounds at grade 11–12 and collect more points until you run out of misses – or finish here.','Mach in Extrarunden auf Klasse 11–12 weiter und sammle Punkte, bis deine Fehler aufgebraucht sind – oder beende hier.'],
+ goalGo:['Extrarunda →','Extra round →','Extrarunde →'], goalEnd:['Avsluta','Finish','Beenden'],
+ praiseLead:['När du svarar fel på en fråga sparas den här, så att du kan öva på den igen.','When you answer a question wrong, it is saved here so you can practise it again.','Wenn du eine Frage falsch beantwortest, wird sie hier gespeichert, damit du sie noch einmal üben kannst.'],
+ back:['Tillbaka','Back','Zurück'], again:['Spela igen','Play again','Nochmal spielen'], menu:['Byt läge','Change mode','Modus wechseln'],
+ footer:['Analoga symboler följer europeisk standard (IEC). Grindar visas som ANSI (amerikansk, vanligast i läromedel) eller IEC (rektangulär).','Analogue symbols follow the European standard (IEC). Gates are shown as ANSI (American, most common in textbooks) or IEC (rectangular).','Analoge Symbole folgen der europäischen Norm (IEC). Gatter werden als ANSI (amerikanisch, in Lehrbüchern am häufigsten) oder IEC (rechteckig) dargestellt.'],
+};
+function applyStatic(){
+  try{ document.documentElement.lang=LANG; }catch(e){}
+  try{ document.title=t3('Komponentkollen – quiz om elektronikkomponenter','Komponentkollen – electronic components quiz','Komponentkollen – Quiz zu elektronischen Bauteilen'); }catch(e){}
+  document.querySelectorAll('[data-i]').forEach(el=>{ const v=UI[el.dataset.i]; if(v) el.textContent=t3(v[0],v[1],v[2]); });
+  document.querySelectorAll('#segLv button').forEach(b=>{ b.textContent=LEVELS[+b.dataset.v].short; });
+  document.querySelectorAll('#segLang button').forEach(b=>b.classList.toggle('on',b.dataset.v===LANG));
+  $('ccgrid').innerHTML = COL.map((c,i)=>`<div><span class="sw" style="background:${c[1]}"></span>${colName(c)} = ${i}</div>`).join('')
+    + `<div><span class="sw" style="background:${GOLD[1]}"></span>${colName(GOLD)} = ±5 %</div>`;
+}
+function setLang(l, quiet){
+  if(!['sv','en','de'].includes(l) || l===LANG) { applyStatic(); return; }
+  LANG=l; try{ localStorage.setItem('kk-lang',l); }catch(e){}
+  applyStatic();
+  if(quiet) return;
+  const vis=[...document.querySelectorAll('section')].find(x=>!x.classList.contains('hidden'));
+  if(vis && vis.id==='quiz' && st){
+    /* kommande frågor byggs om på det nya språket; den som visas nu ligger kvar */
+    try{
+      const fresh = st.comp ? compStage(st.comp.stage) : (st.k!=='missed' ? MODES[st.k].build() : null);
+      if(fresh) st.qs = [...st.qs.slice(0,st.i+1), ...fresh.slice(st.i+1, Math.max(st.qs.length, st.i+1))];
+    }catch(e){}
+    $('modename').textContent=modeLabel();
+    $('score').textContent=`${st.score} ${PTS()}`;
+    setHash(st.k);
+  } else {
+    renderModes();
+    if(vis && vis.id==='start') setHash('');
+  }
+}
+document.querySelectorAll('#segLang button').forEach(b=>b.onclick=()=>setLang(b.dataset.v));
+
 /* ---------- Direktlänkar (#tavling, #symboler-gy1-digitala, ?lage=tavling&niva=gy1) ---------- */
 const SLUG={tavling:'comp',blandat:'mix',missade:'missed',symboler:'sym',funktion:'func',bilder:'pic',sanningstabeller:'truth',grindkretsar:'circ',
   talsystem:'num',raknekretsar:'arith',kretsberakning:'net',opamp:'opamp',fargkod:'color',fakta:'fact'};
 const RSLUG=Object.fromEntries(Object.entries(SLUG).map(([a,b])=>[b,a]));
 const LVSLUG={ak79:1,hogstadiet:1,gy1:2,gy23:3}, RLV={1:'ak79',2:'gy1',3:'gy23'};
 const CATSLUG={analoga:'a',analogt:'a',digitala:'d',digitalt:'d',alla:'all'}, RCAT={a:'analoga',d:'digitala',all:'alla'};
-const STYSLUG={ansi:'ansi',iec:'iec',bada:'mix'}, RSTY={ansi:'ansi',iec:'iec',mix:'bada'};
+const STYSLUG={ansi:'ansi',iec:'iec',bada:'mix'}, RSTY={ansi:'ansi',iec:'iec',mix:'bada'}, LANGSLUG={sv:'sv',svenska:'sv',swedish:'sv',en:'en',english:'en',engelska:'en',de:'de',deutsch:'de',german:'de',tyska:'de'};
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
 function parseRoute(){
   const r={}, toks=[];
@@ -1526,20 +1897,21 @@ function parseRoute(){
   try{ const q=new URLSearchParams(location.search);
     for(const [k,v] of q){ const nk=norm(k), nv=norm(v);
       if(['lage','mode','avsnitt'].includes(nk)) toks.push(nv); else if(['niva','level','arskurs'].includes(nk)) toks.push(nv);
-      else if(['komp','komponenter','kategori'].includes(nk)) toks.push(nv); else if(['symboler','stil','grindsymboler'].includes(nk)) toks.push(nv);
+      else if(['komp','komponenter','kategori'].includes(nk)) toks.push(nv); else if(['symboler','stil','grindsymboler'].includes(nk)) toks.push(nv); else if(['lang','sprak','language','sprache'].includes(nk)) toks.push(nv);
       else if(!v) toks.push(nk); } }catch(e){}
   for(const t of toks){ if(!t) continue;
-    if(SLUG[t]) r.mode=SLUG[t]; else if(LVSLUG[t]) r.lv=LVSLUG[t]; else if(CATSLUG[t]) r.cat=CATSLUG[t]; else if(STYSLUG[t]) r.style=STYSLUG[t]; }
+    if(SLUG[t]) r.mode=SLUG[t]; else if(LVSLUG[t]) r.lv=LVSLUG[t]; else if(CATSLUG[t]) r.cat=CATSLUG[t]; else if(STYSLUG[t]) r.style=STYSLUG[t]; else if(LANGSLUG[t]) r.lang=LANGSLUG[t]; }
   return r;
 }
 function modeOff(k){ const m=MODES[k]; if(!m) return true; if(m.always) return false;
   return (m.need && SET.cat!=='all' && SET.cat!==m.need) || (m.lv && SET.lv<m.lv) || (m.avail && !m.avail()); }
 let ownHash=null;
-function routeFor(k){ if(!k) return ''; if(k==='comp'||k==='missed') return RSLUG[k];
-  const p=[RSLUG[k],RLV[SET.lv],RCAT[SET.cat]]; if(SET.cat!=='a') p.push(RSTY[SET.style]); return p.join('-'); }
+function routeFor(k){ if(!k) return ''; const L=LANG!=='sv'?'-'+LANG:''; if(k==='comp'||k==='missed') return RSLUG[k]+L;
+  const p=[RSLUG[k],RLV[SET.lv],RCAT[SET.cat]]; if(SET.cat!=='a') p.push(RSTY[SET.style]); return p.join('-')+L; }
 function setHash(k){ const h=routeFor(k); try{ if(('#'+h)===location.hash || (!h && !location.hash)) return; ownHash=h; location.hash=h; }catch(e){} }
 function applyRoute(){
   const r=parseRoute();
+  if(r.lang && r.lang!==LANG) setLang(r.lang,true);
   if(r.lv) SET.lv=r.lv; if(r.cat) SET.cat=r.cat; if(r.style) SET.style=r.style;
   if(r.lv||r.cat||r.style) saveSet();
   renderModes();
@@ -1548,18 +1920,19 @@ function applyRoute(){
 window.addEventListener('hashchange',()=>{ const h=(location.hash||'').replace(/^#/,''); if(ownHash!==null && h===ownHash){ ownHash=null; return; } ownHash=null; applyRoute(); });
 function renderLinks(){
   const base=(()=>{ try{ return location.href.split('#')[0].split('?')[0]; }catch(e){ return ''; } })();
-  $('links').innerHTML=`<p>Lägg till ett namn efter <b>#</b> sist i adressen för att öppna ett läge direkt. Nivå, komponenter och grindsymboler kan läggas till med bindestreck.</p>
+  $('links').innerHTML=`<p>${t3('Lägg till ett namn efter <b>#</b> sist i adressen för att öppna ett läge direkt. Nivå, komponenter, grindsymboler och språk kan läggas till med bindestreck.','Add a name after <b>#</b> at the end of the address to open a mode directly. Level, components, gate symbols and language can be added with hyphens.','Hänge einen Namen nach <b>#</b> an das Ende der Adresse, um einen Modus direkt zu öffnen. Stufe, Bauteile, Gattersymbole und Sprache können mit Bindestrichen ergänzt werden.')}</p>
   <div class="linkrows">${ORDER.map(k=>`<div><code>#${routeFor(k)}</code><span>${MODES[k].title}</span></div>`).join('')}</div>
-  <p>Ord att kombinera: <code>ak79</code> <code>gy1</code> <code>gy23</code> · <code>analoga</code> <code>digitala</code> <code>alla</code> · <code>ansi</code> <code>iec</code> <code>bada</code><br>
-  Exempel: <code>#grindkretsar-ak79-iec</code>. På en egen webbplats fungerar även <code>?lage=tavling</code> eller <code>?lage=symboler&amp;niva=gy1&amp;komp=digitala</code>.</p>
-  <button class="linkbtn" id="copyLink">Kopiera länk till Tävling</button> <span id="copyMsg" style="font-size:13px;color:var(--muted)"></span>`;
-  $('copyLink').onclick=async()=>{ const url=base+'#tavling'; try{ await navigator.clipboard.writeText(url); $('copyMsg').textContent='Kopierad!'; }catch(e){ $('copyMsg').textContent=url; } };
+  <p>${t3('Ord att kombinera','Words to combine','Kombinierbare Wörter')}: <code>ak79</code> <code>gy1</code> <code>gy23</code> · <code>analoga</code> <code>digitala</code> <code>alla</code> · <code>ansi</code> <code>iec</code> <code>bada</code> · <code>sv</code> <code>en</code> <code>de</code><br>
+  ${t3('Exempel','Example','Beispiel')}: <code>#grindkretsar-ak79-iec</code>, <code>#tavling-en</code>. ${t3('På en egen webbplats fungerar även','On your own website you can also use','Auf einer eigenen Website geht auch')} <code>?lage=tavling&amp;lang=de</code> ${t3('eller','or','oder')} <code>?lage=symboler&amp;niva=gy1&amp;komp=digitala</code>.</p>
+  <button class="linkbtn" id="copyLink">${t3('Kopiera länk till Tävling','Copy link to Competition','Link zum Wettbewerb kopieren')}</button> <span id="copyMsg" style="font-size:13px;color:var(--muted)"></span>`;
+  $('copyLink').onclick=async()=>{ const url=base+'#tavling'+(LANG!=='sv'?'-'+LANG:''); try{ await navigator.clipboard.writeText(url); $('copyMsg').textContent=t3('Kopierad!','Copied!','Kopiert!'); }catch(e){ $('copyMsg').textContent=url; } };
 }
 
 /* färgkodstabell */
-$('ccgrid').innerHTML = COL.map((c,i)=>`<div><span class="sw" style="background:${c[1]}"></span>${c[0]} = ${i}</div>`).join('')
-  + `<div><span class="sw" style="background:${GOLD[1]}"></span>guld = ±5 %</div>`;
 
+
+installI18n();
+applyStatic();
 applyRoute();
 </script>
 </body>
