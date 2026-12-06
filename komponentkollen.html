@@ -31,7 +31,7 @@
   .mode{display:flex;align-items:center;gap:14px;text-align:left;width:100%;
     background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--text);
     font:inherit;cursor:pointer;transition:border-color .15s, transform .1s}
-  .mode:hover{border-color:var(--copper)}
+  @media (hover:hover){ .mode:hover{border-color:var(--copper)} }
   .mode:active{transform:scale(.99)}
   .mode .ic{width:46px;height:30px;flex:none;color:var(--copper)}
   .mode b{display:block;font-size:16px}
@@ -60,7 +60,7 @@
   .opts.grid{grid-template-columns:1fr 1fr}
   .opt{background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;color:var(--text);font:inherit;font-size:16px;
     padding:14px;text-align:left;cursor:pointer;transition:border-color .15s, background .15s;display:flex;align-items:center;gap:10px}
-  .opt:hover:not(:disabled){border-color:var(--copper)}
+  @media (hover:hover){ .opt:hover:not(:disabled){border-color:var(--copper)} }
   .opt .k{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
   .opt.sym{justify-content:center;padding:10px;color:#f1f5f2;position:relative}
   .opt.sym .k{position:absolute;top:6px;left:6px}
@@ -77,7 +77,7 @@
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--copper);color:#1b130a;border:0;border-radius:12px;
     font:inherit;font-weight:700;font-size:16px;padding:13px 20px;cursor:pointer;width:100%;margin-top:14px}
   .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500}
-  .btn:hover{filter:brightness(1.07)}
+  @media (hover:hover){ .btn:hover{filter:brightness(1.07)} }
   .hidden{display:none !important}
   details.table{margin:-4px 0 14px;font-size:14px;color:var(--muted)}
   details.table summary{cursor:pointer;color:var(--copper)}
@@ -102,7 +102,7 @@
   .seg button.on{background:var(--copper);color:#1b130a;font-weight:700}
   .mode:disabled{opacity:.4;cursor:not-allowed}
   .lvinfo{font-size:13px;color:var(--muted);line-height:1.45;margin-top:-2px;padding-left:2px}
-  .mode:disabled:hover{border-color:var(--line)}
+  @media (hover:hover){ .mode:disabled:hover{border-color:var(--line)} }
   table.tt{border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:18px}
   table.tt th,table.tt td{padding:6px 18px;text-align:center;border-bottom:1px solid var(--line)}
   table.tt th{color:var(--muted);font-weight:500}
@@ -111,7 +111,7 @@
   .mono{font-family:'JetBrains Mono',monospace;letter-spacing:3px}
   .quizbar{display:flex;justify-content:space-between;align-items:center;margin:-6px 0 10px}
   .linkbtn{background:none;border:1px solid var(--line);color:var(--text);font:inherit;font-size:14px;padding:6px 12px;border-radius:99px;cursor:pointer}
-  .linkbtn:hover{border-color:var(--copper);color:var(--copper)}
+  @media (hover:hover){ .linkbtn:hover{border-color:var(--copper);color:var(--copper)} }
   .modename{font-size:13px;color:var(--muted);text-align:right;margin-left:10px}
   .linkbtn{white-space:nowrap}
   .confirm{background:var(--panel2);border:1px solid var(--copper);border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px}
@@ -145,6 +145,9 @@
   .opt.bigopt .bi{font-size:26px;line-height:1}
   .opt.bigopt small{font-size:12px;color:var(--muted)}
   .opt .ins{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--copper);border:1.5px solid var(--copper);border-radius:99px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-right:8px}
+  .opt{-webkit-tap-highlight-color:transparent}
+  .opt:focus{outline:none}
+  .opt:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
   .opt.partial{border-color:var(--copper);background:rgba(224,164,88,.13)}
   .feedback.part{background:rgba(224,164,88,.1);border:1px solid rgba(224,164,88,.45)}
   .ml{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:14px}
@@ -173,7 +176,7 @@
       <div class="set"><span data-i="lblComp">Komponenter</span>
         <div class="seg" id="segCat"><button data-v="a" data-i="catA">Analoga</button><button data-v="d" data-i="catD">Digitala</button><button data-v="all" data-i="catAll">Alla</button></div></div>
       <div class="set"><span data-i="lblLv">Nivå</span>
-        <div class="seg" id="segLv"><button data-v="1">Åk 7–9</button><button data-v="2">Gy 1</button><button data-v="3">Gy 2–3</button><button data-v="4">YRGO</button></div></div>
+        <div class="seg" id="segLv"><button data-v="1">Åk 7–9</button><button data-v="2">Gy 1</button><button data-v="3">Gy 2–3</button><button data-v="4">YH</button></div></div>
       <div class="lvinfo" id="lvInfo"></div>
       <div class="set" id="styleRow"><span data-i="lblStyle">Grindsymboler</span>
         <div class="seg" id="segStyle"><button data-v="ansi">ANSI</button><button data-v="iec">IEC</button><button data-v="mix" data-i="both">Båda</button></div></div>
@@ -215,11 +218,11 @@
   <section id="goal" class="card hidden" style="text-align:center">
     <div class="result-big">🏁🏆</div>
     <div class="rating" style="font-size:24px;font-weight:700;margin-bottom:6px" data-i="goalTitle">I mål!</div>
-    <p class="lead" style="margin:0 0 8px" data-i="goalLead">Du har klarat alla nivåer från Åk 7–9 till YRGO.</p>
+    <p class="lead" style="margin:0 0 8px" data-i="goalLead">Du har klarat alla nivåer från Åk 7–9 till YH.</p>
     <div class="result-sub" id="goalSub"></div>
     <div class="result-big" id="goalScore" style="font-size:40px"></div>
     <div class="rating" id="goalRec"></div>
-    <p class="lead" style="font-size:14px" data-i="goalMore">Fortsätt i extrarundor på YRGO-nivå och samla mer poäng tills missarna tar slut – eller avsluta här.</p>
+    <p class="lead" style="font-size:14px" data-i="goalMore">Fortsätt i extrarundor på YH-nivå och samla mer poäng tills missarna tar slut – eller avsluta här.</p>
     <div class="row"><button class="btn" id="goalGo" data-i="goalGo">Extrarunda →</button><button class="btn ghost" id="goalEnd" data-i="goalEnd">Avsluta</button></div>
   </section>
 
@@ -992,7 +995,7 @@ const LEVELS = {
   1:{short:'Åk 7–9',info:'Högstadiet: grundläggande komponenter, enkla kretsar, Ohms lag, AND/OR/NOT och binära tal med 4 bitar.'},
   2:{short:'Gy 1',info:'Gymnasiet år 1: fler komponenter, alla grindar, färgkoder, effekt, 8-bitars binärt och hex samt blandade kopplingar.'},
   3:{short:'Gy 2–3',info:'Gymnasiet år 2–3: vippor, tvåkomplement, skiftregister, adderare, räknare, op-amp, felsökning i transistor- och zenerkretsar och svårare kopplingar.'},
-  4:{short:'YRGO',info:'Yrkeshögskola: ALU, aritmetiskt skift, mättade op-ampar, felsökning i op-amp- och transistorkretsar och verkliga batterier med inre resistans – plus allt från nivåerna under.'},
+  4:{short:'YH',info:'Yrkeshögskola: ALU, aritmetiskt skift, mättade op-ampar, felsökning i op-amp- och transistorkretsar och verkliga batterier med inre resistans – plus allt från nivåerna under.'},
 };
 const LV = {resistor:1,battery:1,lamp:1,switch:1,button:1,led:1,diode:1,motor:1,speaker:1,fuse:1,pot:1,and:1,or:1,not:1,
   cap:2,elcap:2,ind:2,ldr:2,ground:2,npn:2,pnp:2,zener:2,transformer:2,nand:2,nor:2,xor:2,xnor:2,buf:2};
@@ -1363,8 +1366,8 @@ MODES.missed={title:'Missade',desc:'Öva på frågor du svarat fel på',always:t
   icon:()=>S(`<path d="M86 46A27 27 0 1 1 78 22"/><path d="M80 8V24H64"/><path d="M52 32L68 48M68 32L52 48" stroke-width="3.4"/>`),
   build(){ return shuffle(loadMissed()).slice(0,12).map(x=>{ if(x.q.spec){ const r=KK2.rebuild(x.q.spec); r._mk=x.k; return r; } const q=JSON.parse(JSON.stringify(x.q)); q._mk=x.k; q.opts=shuffle(q.opts);
     if(q.fig) q.fig=q.fig.replace(/ph\d+/g,'ph'+(++_pu)); return q; }); }};
-MODES.comp={title:'Tävling',desc:'8 steg à 5 frågor från Åk 7–9 till YRGO – max 10 missar',always:true,
-  icon:()=>S(`<path d="M42 8H78V26A18 18 0 0 1 42 26Z"/><path d="M42 13H30A10 10 0 0 0 42 32M78 13H90A10 10 0 0 1 78 32M60 44V58M46 70H74M50 58H70V70H50Z"/>`),build(){ return compStage(0); }};
+MODES.comp={title:'Tävling',desc:'6 steg à 5 frågor från Åk 7–9 till Gy 2–3 – max 10 missar',descLv:{1:'2 steg à 5 frågor på Åk 7–9 – max 10 missar',2:'4 steg à 5 frågor från Åk 7–9 till Gy 1 – max 10 missar',4:'8 steg à 5 frågor från Åk 7–9 till YH – max 10 missar'},always:true,
+  icon:()=>S(`<path d="M42 8H78V26A18 18 0 0 1 42 26Z"/><path d="M42 13H30A10 10 0 0 0 42 32M78 13H90A10 10 0 0 1 78 32M60 44V58M46 70H74M50 58H70V70H50Z"/>`),build(){ setStages(SET.lv); return compStage(0); }};
 const ORDER=['comp','mix','missed','sym','func','pic','truth','circ','num','arith','net','opamp','color','fact'];
 
 
@@ -1858,8 +1861,10 @@ function addMissed(q){ const k=q._mk||qKey(q); const c=q.spec?{spec:q.spec,type:
 function removeMissed(q){ const k=q._mk||qKey(q); saveMissed(loadMissed().filter(x=>x.k!==k)); }
 
 /* Tävling */
-const STAGES=[[1,'d'],[1,'a'],[2,'d'],[2,'a'],[3,'d'],[3,'a'],[4,'d'],[4,'a']], STAGE_LEN=5, MAX_MISS=10, GOAL_BONUS=50;
-const stageOf=k=> k<STAGES.length ? STAGES[k] : STAGES[6+(k%2)];
+const ALL_STAGES=[[1,'d'],[1,'a'],[2,'d'],[2,'a'],[3,'d'],[3,'a'],[4,'d'],[4,'a']], STAGE_LEN=5, MAX_MISS=10, GOAL_BONUS=50;
+let STAGES=ALL_STAGES.filter(s=>s[0]<=3);
+const setStages=max=>{ STAGES=ALL_STAGES.filter(s=>s[0]<=max); };
+const stageOf=k=> k<STAGES.length ? STAGES[k] : STAGES[STAGES.length-2+((k-STAGES.length)%2)];
 const XR=()=>t3('Extrarunda','Extra round','Extrarunde');
 const stageName=k=>{ const [l,c]=stageOf(k); return `${k>=STAGES.length?XR()+' · ':''}${LEVELS[l].short} · ${c==='d'?t3('Digitalt','Digital','Digital'):t3('Analogt','Analogue','Analog')}`; };
 const stageTitle=k=> k>=STAGES.length ? `${XR()} ${k-STAGES.length+1}: ${stageName(k).replace(XR()+' · ','')}` : `${t3('Steg','Stage','Stufe')} ${k+1} ${t3('av','of','von')} ${STAGES.length}: ${stageName(k)}`;
@@ -1871,8 +1876,9 @@ function compStage(k){
   const out=exact.slice(0,Math.round(STAGE_LEN*.7)); for(const q of [...rest,...exact.slice(6)]){ if(out.length>=STAGE_LEN) break; out.push(q); }
   return shuffle(out);
 }
-function getCompBest(){ try{ return JSON.parse(localStorage.getItem('kk-comp')||'null'); }catch(e){ return null; } }
-function setCompBest(b){ try{ localStorage.setItem('kk-comp',JSON.stringify(b)); }catch(e){} }
+const compKey=lv=>lv===3?'kk-comp':'kk-comp-'+lv;
+function getCompBest(lv){ try{ return JSON.parse(localStorage.getItem(compKey(lv||(st&&st.comp?st.comp.max:SET.lv)))||'null'); }catch(e){ return null; } }
+function setCompBest(b){ try{ localStorage.setItem(compKey(st&&st.comp?st.comp.max:SET.lv),JSON.stringify(b)); }catch(e){} }
 
 /* ---------- Bästa resultat ---------- */
 function getBest(k){ try{ return JSON.parse(localStorage.getItem('kk-best')||'{}')[k]; }catch(e){ return undefined; } }
@@ -1894,7 +1900,7 @@ function renderModes(){
   $('modes').innerHTML = ORDER.map(k=>[k,MODES[k]]).map(([k,m])=>{
     const offCat = !m.always && m.need && SET.cat!=='all' && SET.cat!==m.need, offLv = m.lv && SET.lv<m.lv, offAv = !offCat && !offLv && m.avail && !m.avail(), off = offCat||offLv||offAv;
     let b=getBest(bestKey(k)), extra='';
-    if(k==='comp'){ const cb=getCompBest(); b=undefined; extra=cb?`${t3('rekord','record','Rekord')} ${cb.score} ${PTS()}${cb.goal?' 🏁':''}`:''; }
+    if(k==='comp'){ const cb=getCompBest(SET.lv); b=undefined; extra=cb?`${t3('rekord','record','Rekord')} ${cb.score} ${PTS()}${cb.goal?' 🏁':''}`:''; }
     if(k==='missed'){ const n=loadMissed().length; extra=n?`${n} ${t3('sparade','saved','gespeichert')}`:t3('tomt 🎉','empty 🎉','leer 🎉'); }
     const desc = offCat ? (m.need==='a'?t3('Kräver analoga komponenter','Requires analogue components','Erfordert analoge Bauteile'):t3('Kräver digitala komponenter','Requires digital components','Erfordert digitale Bauteile')) : offLv ? `${t3('Från nivå','From level','Ab Stufe')} ${LEVELS[m.lv].short}` : offAv ? m.offText : ((m.descLv&&m.descLv[SET.lv])||m.desc);
     return `<button class="mode${k==='comp'?' hl':''}" data-k="${k}" ${off?'disabled':''}><span class="ic">${m.icon?m.icon():miniRes}</span>
@@ -1914,7 +1920,7 @@ function modeLabel(){
 }
 function start(k, fromRoute){
   if(k==='missed' && !loadMissed().length){ $('praiseText').textContent=pick(PRAISE()); show('praise'); return; }
-  st={k, qs:MODES[k].build(), i:0, score:0, streak:0, bestStreak:0, missed:[], comp: k==='comp'?{stage:0,misses:0,n:0}:null};
+  st={k, qs:MODES[k].build(), i:0, score:0, streak:0, bestStreak:0, missed:[], comp: k==='comp'?{stage:0,misses:0,n:0,max:SET.lv}:null};
   $('confirm').classList.add('hidden');
   setHash(k);
   show('quiz'); renderQ();
@@ -1930,7 +1936,7 @@ function renderQ(){
   $('qtype').textContent=q.type;
   const ql=q.lv||SET.lv; $('lvbadge').className='lvbadge l'+ql; $('lvbadge').textContent=LEVELS[ql].short;
   $('prompt').innerHTML = q.preface ? `<span style="color:var(--muted);font-size:15px;display:block;margin-bottom:6px">${q.preface}</span>”${q.prompt}”` : q.prompt;
-  window.__curQ=q;
+  window.__curQ=q; try{ if(document.activeElement && document.activeElement!==document.body) document.activeElement.blur(); }catch(e){}
   if(q.ctx) $('prompt').innerHTML=`<span class="ctx">${q.ctx}</span>`+$('prompt').innerHTML;
   $('figure').classList.toggle('hidden',!q.fig&&!q.draw);
   $('figure').classList.toggle('col',!!q.draw);
@@ -2029,6 +2035,10 @@ function reachGoal(){
   const left=MAX_MISS-st.comp.misses, bonus=left*GOAL_BONUS; st.score+=bonus;
   const {rec}=saveCompRecord(); st.comp.recAtGoal=rec;
   $('goalSub').innerHTML=t3(`${st.comp.n} frågor · ${st.comp.misses} missar<br>Bonus för ${left} missar kvar: <b>+${bonus} p</b>`,`${st.comp.n} questions · ${st.comp.misses} misses<br>Bonus for ${left} misses left: <b>+${bonus} pts</b>`,`${st.comp.n} Fragen · ${st.comp.misses} Fehler<br>Bonus für ${left} übrige Fehler: <b>+${bonus} P.</b>`);
+  const TOP=LEVELS[st.comp.max].short;
+  document.querySelector('[data-i="goalLead"]').textContent = st.comp.max===1 ? t3(`Du har klarat båda stegen på ${TOP}.`,`You have completed both stages at ${TOP}.`,`Du hast beide Stufen in ${TOP} geschafft.`)
+    : t3(`Du har klarat alla nivåer från ${LEVELS[1].short} till ${TOP}.`,`You have completed every level from ${LEVELS[1].short} to ${TOP}.`,`Du hast alle Stufen von ${LEVELS[1].short} bis ${TOP} geschafft.`);
+  document.querySelector('[data-i="goalMore"]').textContent = t3(`Fortsätt i extrarundor på ${TOP} och samla mer poäng tills missarna tar slut – eller avsluta här.`,`Carry on with extra rounds at ${TOP} and collect more points until you run out of misses – or finish here.`,`Mach in Extrarunden auf ${TOP} weiter und sammle Punkte, bis deine Fehler aufgebraucht sind – oder beende hier.`);
   $('goalScore').textContent=st.score+' '+PTS();
   $('goalRec').textContent= rec ? t3('🏆 Nytt rekord!','🏆 New record!','🏆 Neuer Rekord!') : '';
   show('goal');
@@ -2305,7 +2315,7 @@ const TRF = {
 };
 
 const TRM = {
- comp:{en:['Competition','8 stages of 5 questions from grade 7–9 to YRGO – max 10 misses'],de:['Wettbewerb','8 Stufen à 5 Fragen von Klasse 7–9 bis YRGO – max. 10 Fehler']},
+ comp:{en:['Competition','6 stages of 5 questions from grade 7–9 to 11–12 – max 10 misses',{1:'2 stages of 5 questions at grade 7–9 – max 10 misses',2:'4 stages of 5 questions from grade 7–9 to 10 – max 10 misses',4:'8 stages of 5 questions from grade 7–9 to YH – max 10 misses'}],de:['Wettbewerb','6 Stufen à 5 Fragen von Klasse 7–9 bis 11–12 – max. 10 Fehler',{1:'2 Stufen à 5 Fragen in Klasse 7–9 – max. 10 Fehler',2:'4 Stufen à 5 Fragen von Klasse 7–9 bis 10 – max. 10 Fehler',4:'8 Stufen à 5 Fragen von Klasse 7–9 bis YH – max. 10 Fehler'}]},
  mix:{en:['Mixed','A bit of everything – 12 questions'],de:['Gemischt','Von allem etwas – 12 Fragen']},
  missed:{en:['Missed','Practise questions you got wrong'],de:['Fehler','Übe Fragen, die du falsch beantwortet hast']},
  sym:{en:['Symbols','Recognise circuit symbols'],de:['Symbole','Schaltzeichen erkennen']},
@@ -2326,11 +2336,11 @@ const TRL = {
  en:{1:['Gr 7–9',"Lower secondary (grades 7–9): basic components, simple circuits, Ohm's law, AND/OR/NOT and 4-bit binary numbers."],
      2:['Gr 10','Grade 10: more components, all gates, colour codes, power, 8-bit binary and hex, and mixed circuits.'],
      3:['Gr 11–12',"Grades 11–12: flip-flops, two's complement, shift registers, adders, counters, op-amps, troubleshooting transistor and Zener circuits, and harder circuits."],
-     4:['YRGO','Higher vocational education (YRGO): ALU, arithmetic shift, saturated op-amps, troubleshooting op-amp and transistor circuits, and real batteries with internal resistance – plus everything from the levels below.']},
+     4:['YH','Higher vocational education (YH): ALU, arithmetic shift, saturated op-amps, troubleshooting op-amp and transistor circuits, and real batteries with internal resistance – plus everything from the levels below.']},
  de:{1:['Kl. 7–9','Sekundarstufe I (Klasse 7–9): grundlegende Bauteile, einfache Schaltungen, ohmsches Gesetz, UND/ODER/NICHT und 4-Bit-Binärzahlen.'],
      2:['Kl. 10','Klasse 10: weitere Bauteile, alle Gatter, Farbcodes, Leistung, 8-Bit-Binär und Hex sowie gemischte Schaltungen.'],
      3:['Kl. 11–12','Klasse 11–12: Flipflops, Zweierkomplement, Schieberegister, Addierer, Zähler, OPV, Fehlersuche in Transistor- und Z-Dioden-Schaltungen und schwierigere Schaltungen.'],
-     4:['YRGO','Höhere Berufsbildung (YRGO): ALU, arithmetisches Schieben, übersteuerte OPV, Fehlersuche in OPV- und Transistorschaltungen und echte Batterien mit Innenwiderstand – plus alles aus den Stufen darunter.']},
+     4:['YH','Höhere Berufsbildung (YH): ALU, arithmetisches Schieben, übersteuerte OPV, Fehlersuche in OPV- und Transistorschaltungen und echte Batterien mit Innenwiderstand – plus alles aus den Stufen darunter.']},
 };
 const TRCOL = {en:['black','brown','red','orange','yellow','green','blue','violet','grey','white','gold'],de:['schwarz','braun','rot','orange','gelb','grün','blau','violett','grau','weiß','gold']};
 function colName(c){ const i = c===GOLD ? 10 : COL.indexOf(c); return LANG==='sv' || i<0 ? c[0] : TRCOL[LANG][i]; }
@@ -2360,8 +2370,8 @@ const UI = {
  quit:['← Byt läge','← Change mode','← Modus wechseln'], quitNo:['Fortsätt spela','Keep playing','Weiterspielen'],
  cctable:['Visa färgkodstabell','Show colour code table','Farbcode-Tabelle anzeigen'],
  goalTitle:['I mål!','Finished!','Im Ziel!'],
- goalLead:['Du har klarat alla nivåer från Åk 7–9 till YRGO.','You have completed every level from grade 7–9 to YRGO.','Du hast alle Stufen von Klasse 7–9 bis YRGO geschafft.'],
- goalMore:['Fortsätt i extrarundor på YRGO-nivå och samla mer poäng tills missarna tar slut – eller avsluta här.','Carry on with extra rounds at YRGO level and collect more points until you run out of misses – or finish here.','Mach in Extrarunden auf YRGO-Stufe weiter und sammle Punkte, bis deine Fehler aufgebraucht sind – oder beende hier.'],
+ goalLead:['Du har klarat alla nivåer från Åk 7–9 till YH.','You have completed every level from grade 7–9 to YH.','Du hast alle Stufen von Klasse 7–9 bis YH geschafft.'],
+ goalMore:['Fortsätt i extrarundor på YH-nivå och samla mer poäng tills missarna tar slut – eller avsluta här.','Carry on with extra rounds at YH level and collect more points until you run out of misses – or finish here.','Mach in Extrarunden auf YH-Stufe weiter und sammle Punkte, bis deine Fehler aufgebraucht sind – oder beende hier.'],
  goalGo:['Extrarunda →','Extra round →','Extrarunde →'], goalEnd:['Avsluta','Finish','Beenden'],
  praiseLead:['När du svarar fel på en fråga sparas den här, så att du kan öva på den igen.','When you answer a question wrong, it is saved here so you can practise it again.','Wenn du eine Frage falsch beantwortest, wird sie hier gespeichert, damit du sie noch einmal üben kannst.'],
  back:['Tillbaka','Back','Zurück'], again:['Spela igen','Play again','Nochmal spielen'], menu:['Byt läge','Change mode','Modus wechseln'],
@@ -2402,7 +2412,7 @@ document.querySelectorAll('#segLang button').forEach(b=>b.onclick=()=>setLang(b.
 const SLUG={tavling:'comp',blandat:'mix',missade:'missed',symboler:'sym',funktion:'func',bilder:'pic',sanningstabeller:'truth',grindkretsar:'circ',
   talsystem:'num',raknekretsar:'arith',kretsberakning:'net',skruva:'skruva',skruvaratt:'skruva',felsokning:'fel',opamp:'opamp',fargkod:'color',fakta:'fact'};
 const RSLUG=Object.fromEntries(Object.entries(SLUG).map(([a,b])=>[b,a]));
-const LVSLUG={ak79:1,hogstadiet:1,gy1:2,gy23:3,yrgo:4,yh:4}, RLV={1:'ak79',2:'gy1',3:'gy23',4:'yrgo'};
+const LVSLUG={ak79:1,hogstadiet:1,gy1:2,gy23:3,yh:4,yrgo:4}, RLV={1:'ak79',2:'gy1',3:'gy23',4:'yh'};
 const CATSLUG={analoga:'a',analogt:'a',digitala:'d',digitalt:'d',alla:'all'}, RCAT={a:'analoga',d:'digitala',all:'alla'};
 const STYSLUG={ansi:'ansi',iec:'iec',bada:'mix'}, RSTY={ansi:'ansi',iec:'iec',mix:'bada'}, LANGSLUG={sv:'sv',svenska:'sv',swedish:'sv',en:'en',english:'en',engelska:'en',de:'de',deutsch:'de',german:'de',tyska:'de'};
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
@@ -2421,7 +2431,7 @@ function parseRoute(){
 function modeOff(k){ const m=MODES[k]; if(!m) return true; if(m.always) return false;
   return (m.need && SET.cat!=='all' && SET.cat!==m.need) || (m.lv && SET.lv<m.lv) || (m.avail && !m.avail()); }
 let ownHash=null;
-function routeFor(k){ if(!k) return ''; const L=LANG!=='sv'?'-'+LANG:''; if(k==='comp'||k==='missed') return RSLUG[k]+L;
+function routeFor(k){ if(!k) return ''; const L=LANG!=='sv'?'-'+LANG:''; if(k==='missed') return RSLUG[k]+L; if(k==='comp') return RSLUG[k]+'-'+RLV[SET.lv]+L;
   const p=[RSLUG[k],RLV[SET.lv],RCAT[SET.cat]]; if(SET.cat!=='a') p.push(RSTY[SET.style]); return p.join('-')+L; }
 function setHash(k){ const h=routeFor(k); try{ if(('#'+h)===location.hash || (!h && !location.hash)) return; ownHash=h; location.hash=h; }catch(e){} }
 function applyRoute(){
@@ -2437,10 +2447,10 @@ function renderLinks(){
   const base=(()=>{ try{ return location.href.split('#')[0].split('?')[0]; }catch(e){ return ''; } })();
   $('links').innerHTML=`<p>${t3('Lägg till ett namn efter <b>#</b> sist i adressen för att öppna ett läge direkt. Nivå, komponenter, grindsymboler och språk kan läggas till med bindestreck.','Add a name after <b>#</b> at the end of the address to open a mode directly. Level, components, gate symbols and language can be added with hyphens.','Hänge einen Namen nach <b>#</b> an das Ende der Adresse, um einen Modus direkt zu öffnen. Stufe, Bauteile, Gattersymbole und Sprache können mit Bindestrichen ergänzt werden.')}</p>
   <div class="linkrows">${ORDER.map(k=>`<div><code>#${routeFor(k)}</code><span>${MODES[k].title}</span></div>`).join('')}</div>
-  <p>${t3('Ord att kombinera','Words to combine','Kombinierbare Wörter')}: <code>ak79</code> <code>gy1</code> <code>gy23</code> <code>yrgo</code> · <code>analoga</code> <code>digitala</code> <code>alla</code> · <code>ansi</code> <code>iec</code> <code>bada</code> · <code>sv</code> <code>en</code> <code>de</code><br>
+  <p>${t3('Ord att kombinera','Words to combine','Kombinierbare Wörter')}: <code>ak79</code> <code>gy1</code> <code>gy23</code> <code>yh</code> · <code>analoga</code> <code>digitala</code> <code>alla</code> · <code>ansi</code> <code>iec</code> <code>bada</code> · <code>sv</code> <code>en</code> <code>de</code><br>
   ${t3('Exempel','Example','Beispiel')}: <code>#grindkretsar-ak79-iec</code>, <code>#tavling-en</code>. ${t3('På en egen webbplats fungerar även','On your own website you can also use','Auf einer eigenen Website geht auch')} <code>?lage=tavling&amp;lang=de</code> ${t3('eller','or','oder')} <code>?lage=symboler&amp;niva=gy1&amp;komp=digitala</code>.</p>
   <button class="linkbtn" id="copyLink">${t3('Kopiera länk till Tävling','Copy link to Competition','Link zum Wettbewerb kopieren')}</button> <span id="copyMsg" style="font-size:13px;color:var(--muted)"></span>`;
-  $('copyLink').onclick=async()=>{ const url=base+'#tavling'+(LANG!=='sv'?'-'+LANG:''); try{ await navigator.clipboard.writeText(url); $('copyMsg').textContent=t3('Kopierad!','Copied!','Kopiert!'); }catch(e){ $('copyMsg').textContent=url; } };
+  $('copyLink').onclick=async()=>{ const url=base+'#'+routeFor('comp'); try{ await navigator.clipboard.writeText(url); $('copyMsg').textContent=t3('Kopierad!','Copied!','Kopiert!'); }catch(e){ $('copyMsg').textContent=url; } };
 }
 
 /* färgkodstabell */
