@@ -130,6 +130,29 @@
   .seg.lang .short{display:none}
   @media (max-width:520px){ .seg.lang .full{display:none} .seg.lang .short{display:inline} }
   footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
+  .lvbadge.l4{color:#c9a7ff;background:rgba(160,120,255,.12);border-color:rgba(160,120,255,.45)}
+  .ctx{display:block;color:var(--muted);font-size:15px;line-height:1.5;margin-bottom:8px;font-weight:400}
+  .ctx b{color:var(--text)}
+  .prompt .act{color:var(--copper)}
+  .figure.col{flex-direction:column}
+  .figcol{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}
+  .figcol>svg{max-width:440px !important}
+  .figrow{display:flex;gap:6px;justify-content:center;align-items:center;width:100%;flex-wrap:wrap}
+  .figure .figrow svg{flex:1 1 150px;max-width:240px}
+  .opts.two{grid-template-columns:1fr 1fr}
+  .opts.three{grid-template-columns:1fr 1fr 1fr}
+  .opt.bigopt{flex-direction:column;justify-content:center;text-align:center;gap:4px;padding:16px 8px}
+  .opt.bigopt .bi{font-size:26px;line-height:1}
+  .opt.bigopt small{font-size:12px;color:var(--muted)}
+  .opt .ins{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--copper);border:1.5px solid var(--copper);border-radius:99px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-right:8px}
+  .opt.partial{border-color:var(--copper);background:rgba(224,164,88,.13)}
+  .feedback.part{background:rgba(224,164,88,.1);border:1px solid rgba(224,164,88,.45)}
+  .ml{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:14px}
+  .ml li{display:flex;gap:8px}
+  .ml .g{flex:none;width:18px;text-align:center;font-weight:700}
+  .ml .g.best{color:var(--green)} .ml .g.ok{color:var(--copper)} .ml .g.bad{color:var(--red)}
+  .ml span.m{color:var(--muted)}
+  .calc{font-family:'JetBrains Mono',monospace;font-size:13px;background:rgba(0,0,0,.2);border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -150,7 +173,7 @@
       <div class="set"><span data-i="lblComp">Komponenter</span>
         <div class="seg" id="segCat"><button data-v="a" data-i="catA">Analoga</button><button data-v="d" data-i="catD">Digitala</button><button data-v="all" data-i="catAll">Alla</button></div></div>
       <div class="set"><span data-i="lblLv">Nivå</span>
-        <div class="seg" id="segLv"><button data-v="1">Åk 7–9</button><button data-v="2">Gy 1</button><button data-v="3">Gy 2–3</button></div></div>
+        <div class="seg" id="segLv"><button data-v="1">Åk 7–9</button><button data-v="2">Gy 1</button><button data-v="3">Gy 2–3</button><button data-v="4">YRGO</button></div></div>
       <div class="lvinfo" id="lvInfo"></div>
       <div class="set" id="styleRow"><span data-i="lblStyle">Grindsymboler</span>
         <div class="seg" id="segStyle"><button data-v="ansi">ANSI</button><button data-v="iec">IEC</button><button data-v="mix" data-i="both">Båda</button></div></div>
@@ -192,11 +215,11 @@
   <section id="goal" class="card hidden" style="text-align:center">
     <div class="result-big">🏁🏆</div>
     <div class="rating" style="font-size:24px;font-weight:700;margin-bottom:6px" data-i="goalTitle">I mål!</div>
-    <p class="lead" style="margin:0 0 8px" data-i="goalLead">Du har klarat alla nivåer från Åk 7–9 till Gy 2–3.</p>
+    <p class="lead" style="margin:0 0 8px" data-i="goalLead">Du har klarat alla nivåer från Åk 7–9 till YRGO.</p>
     <div class="result-sub" id="goalSub"></div>
     <div class="result-big" id="goalScore" style="font-size:40px"></div>
     <div class="rating" id="goalRec"></div>
-    <p class="lead" style="font-size:14px" data-i="goalMore">Fortsätt i extrarundor på Gy 2–3 och samla mer poäng tills missarna tar slut – eller avsluta här.</p>
+    <p class="lead" style="font-size:14px" data-i="goalMore">Fortsätt i extrarundor på YRGO-nivå och samla mer poäng tills missarna tar slut – eller avsluta här.</p>
     <div class="row"><button class="btn" id="goalGo" data-i="goalGo">Extrarunda →</button><button class="btn ghost" id="goalEnd" data-i="goalEnd">Avsluta</button></div>
   </section>
 
@@ -496,7 +519,7 @@ const pick = a => a[Math.floor(Math.random()*a.length)];
 /* ---------- Inställningar ---------- */
 const SET = {cat:'all', style:'ansi', lv:3};
 try{ Object.assign(SET, JSON.parse(localStorage.getItem('kk-set')||'{}')); }catch(e){}
-SET.lv = [1,2,3].includes(+SET.lv) ? +SET.lv : 3;
+SET.lv = [1,2,3,4].includes(+SET.lv) ? +SET.lv : 3;
 const saveSet = () => { try{ localStorage.setItem('kk-set',JSON.stringify(SET)); }catch(e){} };
 const pool = () => C.filter(c=>(SET.cat==='all'||c.cat===SET.cat) && lvOK(c));
 const factPool = () => FACTS.filter(f=>(SET.cat==='all'||f.cat===SET.cat) && lvOK(f));
@@ -815,7 +838,7 @@ const ARQ = {
       r,fill3(r,ops.filter(o=>o!==op).map(o=>f[o]),()=>rint(0,15)),`${binN(r,4)} = ${r}`,
       `<span class="mono" style="letter-spacing:1px">A = ${binN(A,4)}<br>B = ${binN(B,4)}<br>F = ${binN(r,4)}</span><br>${e}`,lab); },
 };
-function qArith(){ return ARQ[pick(['ha','fa','add4','add4','ctr','ctr','freq','bits','alu','alu','alu'])](); }
+function qArith(){ const k=pick(['ha','fa','add4','add4','ctr','ctr','freq','bits',...(SET.lv>=4?['alu','alu','alu','alu']:[])]); const q=ARQ[k](); if(k==='alu') q.lv=4; return q; }
 
 /* ---------- Verkliga komponenter (fotolika illustrationer) ---------- */
 const PT=(x,y,t,size,fill,extra='')=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-family="Arial,Helvetica,sans-serif" font-weight="700" fill="${fill}" ${extra}>${t}</text>`;
@@ -968,7 +991,8 @@ const picOf = c => PICS.find(p=>p.c===c).svg;
 const LEVELS = {
   1:{short:'Åk 7–9',info:'Högstadiet: grundläggande komponenter, enkla kretsar, Ohms lag, AND/OR/NOT och binära tal med 4 bitar.'},
   2:{short:'Gy 1',info:'Gymnasiet år 1: fler komponenter, alla grindar, färgkoder, effekt, 8-bitars binärt och hex samt blandade kopplingar.'},
-  3:{short:'Gy 2–3',info:'Gymnasiet år 2–3: allt – vippor, tvåkomplement, skiftregister, adderare, räknare, ALU och svårare kretsar.'},
+  3:{short:'Gy 2–3',info:'Gymnasiet år 2–3: vippor, tvåkomplement, skiftregister, adderare, räknare, op-amp, felsökning i transistor- och zenerkretsar och svårare kopplingar.'},
+  4:{short:'YRGO',info:'Yrkeshögskola: ALU, aritmetiskt skift, mättade op-ampar, felsökning i op-amp- och transistorkretsar och verkliga batterier med inre resistans – plus allt från nivåerna under.'},
 };
 const LV = {resistor:1,battery:1,lamp:1,switch:1,button:1,led:1,diode:1,motor:1,speaker:1,fuse:1,pot:1,and:1,or:1,not:1,
   cap:2,elcap:2,ind:2,ldr:2,ground:2,npn:2,pnp:2,zener:2,transformer:2,nand:2,nor:2,xor:2,xnor:2,buf:2};
@@ -995,6 +1019,7 @@ const lvOK = x => (x.lv||1) <= SET.lv;
 const FLV = [
  [1,['Hur lyder Ohms lag','Vilket ben på en ny lysdiod','förkopplingsmotstånd','100 Ω och 220 Ω','talet 10 binärt','4 bitar representera','Vilket ben på lysdioden']],
  [3,['benen på en MOSFET','triangeln','JK-vippa','SR-latch','De Morgan','T-vippor','lagra en byte','vänsterskift','talområde','tvåkomplementtal','TO-220','halvadderare','ALU','carry-flaggan','heladderare','subtraherar','74HC00']],
+ [4,['ALU-flagga','subtraherar','carry-flaggan']],
 ];
 FACTS.forEach(f=>{ if(f.lv) return; f.lv=2; FLV.forEach(([l,keys])=>{ if(keys.some(k=>f.q.includes(k))) f.lv=l; }); });
 
@@ -1031,8 +1056,8 @@ function qOhm(){
     fill3(fO(R),[fO(U*I),fO(rnd(I/U)),fO(U+I),fO(R*2)],()=>fO(rint(1,60))),fO(R),`R = U / I = ${nf(U)} / ${nf(I)} = ${fO(R)}.`);
 }
 function qCalc(kind){
-  const pOhm = {1:.5,2:.3,3:.2}[SET.lv];
-  if(!kind && SET.lv>=2 && Math.random()<.25) return qOpAmp();
+  const pOhm = {1:.5,2:.3,3:.2,4:.2}[SET.lv];
+  if(!kind && SET.lv>=3 && Math.random()<.25) return qOpAmp();
   return (!kind && Math.random()<pOhm) ? qOhm() : qNet(kind);
 }
 
@@ -1068,7 +1093,7 @@ function qNumLv(){
   if(nf_.length && Math.random()<.1) return {...qFact(pick(nf_)),type:t3('Talsystem','Number systems','Zahlensysteme')};
   const k = SET.lv===1 ? pick(['b2d4','d2b4'])
     : SET.lv===2 ? pick(['b2d4','b2d','d2b','d2b','h2d','b2h','b2d'])
-    : pick(['b2d','d2b','h2d','b2h','tc2d','tc2d','d2tc','d2tc','shift','shift','shift','sar']);
+    : pick(['b2d','d2b','h2d','b2h','tc2d','tc2d','d2tc','d2tc','shift','shift','shift',...(SET.lv>=4?['sar','sar']:[])]);
   return NUMQ[k]();
 }
 /* ---------- Grindkretsar ---------- */
@@ -1160,7 +1185,7 @@ function ttHTMLn(vars,tt){
     tt.split('').map((y,i)=>`<tr>${vars.map((v,k)=>`<td>${(i>>(vars.length-1-k))&1}</td>`).join('')}<td>${y}</td></tr>`).join('')+`</table>`;
 }
 function qCircuit(){
-  const lvC = Math.random()<.7 ? SET.lv : rint(1,SET.lv);
+  const L3=Math.min(SET.lv,3), lvC = Math.random()<.7 ? L3 : rint(1,L3);
   const s=qStyle(), {tree,vars,tt}=cMake(lvC), fig=cDraw(tree,s), ops=C_OPS[lvC];
   const note = ` <span style="color:var(--muted)">(${styleName(s)}${t3('-symboler',' symbols','-Symbole')})</span>`;
   const combos=[...Array(1<<vars.length).keys()];
@@ -1217,9 +1242,9 @@ C.push({id:'opamp',g:'T',cat:'a',lv:2,name:'Operationsförstärkare (op-amp)',
   svg:S(`<polygon points="30,8 30,72 96,40"/><path d="M0 26H30M0 54H30M96 40H120"/>`+TXT(40,32,'−',18)+TXT(40,60,'+',18))});
 const kO=x=>fmtOhm(x*1000), fV2=x=>nf(x)+' V', UIN=()=>t3('Uin','Vin','Ue'), UUT=()=>t3('Uut','Vout','Ua');
 function qOpAmp(){
-  const kinds = SET.lv>=3 ? ['invOut','invGain','nonOut','nonGain','fol','cmp','id','sat','sat'] : ['invOut','invGain','nonOut','nonGain','fol','cmp','id'];
+  const kinds = SET.lv>=4 ? ['invOut','invGain','nonOut','nonGain','fol','cmp','id','sat','sat','sat'] : ['invOut','invGain','nonOut','nonGain','fol','cmp','id'];
   const k=pick(kinds), R1=pick([1,2,5,10]);
-  const mk=(prompt,fig,right,cands,gen,expl,lv=2)=>({...mcq(t3('Op-amp','Op-amp','OPV'),prompt,fig,right,fill3(right,cands,gen),right,expl),wide:true,lv});
+  const mk=(prompt,fig,right,cands,gen,expl,lv=3)=>({...mcq(t3('Op-amp','Op-amp','OPV'),prompt,fig,right,fill3(right,cands,gen),right,expl),wide:true,lv});
   if(k==='invGain'||k==='invOut'||k==='sat'){
     let g=pick([2,3,4,5,10]), Uin;
     if(k==='sat'){ g=pick([10,20]); Uin=pick([1,1.5,2]); }
@@ -1230,7 +1255,7 @@ function qOpAmp(){
     if(k==='invOut') return mk(t3('Vilken spänning får utgången?','What is the output voltage?','Welche Spannung hat der Ausgang?'),sch,fV2(-g*Uin),[fV2(g*Uin),fV2(-(g+1)*Uin),fV2(-Uin/g),fV2(-g*Uin*10)],()=>fV2(-rint(1,10)),
       `A = −Rf / R1 = ${nf(-g)}. ${UUT()} = A · ${UIN()} = ${nf(-g)} · ${nf(Uin)} = ${fV2(-g*Uin)}.`);
     return mk(t3('Op-ampen matas med ±12 V. Vilken spänning får utgången?','The op-amp is supplied with ±12 V. What is the output voltage?','Der OPV wird mit ±12 V versorgt. Welche Spannung hat der Ausgang?'),sch,'≈ −12 V',[fV2(-g*Uin),'≈ +12 V',fV2(-Uin),'0 V'],()=>fV2(-rint(1,12)),
-      t3(`Enligt formeln skulle Uut bli −${nf(g)} · ${nf(Uin)} = ${fV2(-g*Uin)}, men utgången kan inte gå längre än matningen. Den mättas (bottnar) nära −12 V.`,`By the formula Vout would be −${nf(g)} · ${nf(Uin)} = ${fV2(-g*Uin)}, but the output cannot go beyond the supply. It saturates near −12 V.`,`Nach der Formel wäre Ua = −${nf(g)} · ${nf(Uin)} = ${fV2(-g*Uin)}, aber der Ausgang kann die Versorgung nicht überschreiten. Er geht in die Sättigung nahe −12 V.`),3);
+      t3(`Enligt formeln skulle Uut bli −${nf(g)} · ${nf(Uin)} = ${fV2(-g*Uin)}, men utgången kan inte gå längre än matningen. Den mättas (bottnar) nära −12 V.`,`By the formula Vout would be −${nf(g)} · ${nf(Uin)} = ${fV2(-g*Uin)}, but the output cannot go beyond the supply. It saturates near −12 V.`,`Nach der Formel wäre Ua = −${nf(g)} · ${nf(Uin)} = ${fV2(-g*Uin)}, aber der Ausgang kann die Versorgung nicht überschreiten. Er geht in die Sättigung nahe −12 V.`),4);
   }
   if(k==='nonGain'||k==='nonOut'){
     let g=pick([2,3,5,6,11]), Uin; do{ Uin=pick([0.1,0.2,0.25,0.5,1]); }while(g*Uin>10);
@@ -1255,7 +1280,7 @@ function qOpAmp(){
     [TN.non]:t3('Signalen går in på plusingången och R1/Rf bildar en spänningsdelare i återkopplingen. A = 1 + Rf/R1.','The signal goes into the plus input and R1/Rf form a voltage divider in the feedback. A = 1 + Rf/R1.','Das Signal geht an den Pluseingang, R1/Rf bilden einen Spannungsteiler in der Rückkopplung. A = 1 + Rf/R1.'),
     [TN.fol]:t3('Utgången är kopplad direkt till minusingången. A = 1.','The output is connected directly to the minus input. A = 1.','Der Ausgang ist direkt mit dem Minuseingang verbunden. A = 1.'),
     [TN.cmp]:t3('Ingen återkoppling – utgången slår om till plus- eller minusmatningen beroende på vilken ingång som är störst.','No feedback – the output switches to the positive or negative supply depending on which input is larger.','Keine Rückkopplung – der Ausgang schaltet je nach größerem Eingang auf die positive oder negative Versorgung.')}[t[0]];
-  return {type:t3('Op-amp','Op-amp','OPV'),prompt:t3('Vilken typ av koppling är detta?','What type of circuit is this?','Was für eine Schaltung ist das?'),fig:t[1](),wide:true,lv:2,
+  return {type:t3('Op-amp','Op-amp','OPV'),prompt:t3('Vilken typ av koppling är detta?','What type of circuit is this?','Was für eine Schaltung ist das?'),fig:t[1](),wide:true,lv:3,
     opts:shuffle(types.map(x=>x[0])).map(n=>({label:n,ok:n===t[0]})),answer:t[0],expl:ex};
 }
 [
@@ -1263,7 +1288,7 @@ function qOpAmp(){
  {q:'En op-amp med negativ återkoppling försöker hålla spänningen mellan + och − ingången på…',a:'0 V',w:['Matningsspänningen','Halva matningen','Samma som utgången'],e:'Det är den viktigaste räkneregeln: med negativ återkoppling är U+ = U−.'},
  {q:'Vad händer om en op-amp ska förstärka mer än matningen räcker till?',a:'Utgången mättas nära matningsspänningen',w:['Den går sönder','Utgången blir 0 V','Förstärkningen ökar'],e:'Utgången kan aldrig gå utanför matningsspänningen – den klipper (mättas).'},
  {q:'Vilken op-amp-ingång ger en utsignal med motsatt tecken?',a:'Den inverterande (−)',w:['Den icke-inverterande (+)','Båda','Ingen av dem'],e:'Signal in på minusingången vänds, därav namnet inverterande förstärkare.'},
-].forEach(f=>{ f.cat='a'; f.lv=2; FACTS.push(f); });
+].forEach(f=>{ f.cat='a'; f.lv=3; FACTS.push(f); });
 
 /* ---------- Nivåmärkning per fråga ---------- */
 (function(){
@@ -1272,7 +1297,7 @@ function qOpAmp(){
   qFact=set(qFact,(q,f)=>f.lv||1); qColor=set(qColor,()=>2); qArith=set(qArith,()=>3);
   qOhm=set(qOhm,q=>q.type==='Effekt'?2:1); qTableToGate=set(qTableToGate,()=>2);
   qGateToTable=set(qGateToTable,q=>{ const g=GATES2.find(x=>q.answer.startsWith(x.name)); return g?g.lv:2; });
-  const NL={b2d4:1,d2b4:1,b2d:2,d2b:2,h2d:2,b2h:2};
+  const NL={b2d4:1,d2b4:1,b2d:2,d2b:2,h2d:2,b2h:2,sar:4};
   Object.keys(NUMQ).forEach(k=>{ NUMQ[k]=set(NUMQ[k],()=>NL[k]||3); });
 })();
 function netLv(tree,kind){
@@ -1288,7 +1313,7 @@ const MODES = {
   mix:{title:'Blandat',desc:'Lite av allt – 12 frågor',icon:()=>C[0].svg,build(){
     const gens=[qSymbolToName,qNameToSymbol,qFuncToName];
     const ex=[];
-    if(SET.cat!=='d'){ if(SET.lv>=2) ex.push(qColor()); ex.push(qCalc()); }
+    if(SET.cat!=='d'){ if(SET.lv>=2) ex.push(qColor()); ex.push(qCalc()); ex.push(qSkruva()); if(Math.random()<.6) ex.push(qFel()); }
     if(SET.cat!=='a'){ ex.push(qTruth(),qNum(),qCircuit()); if(SET.lv>=3) ex.push(qArith()); }
     if(picPool().length) ex.push(qPic());
     const qs=shuffle(pool()).slice(0,Math.max(3,10-ex.length)).map((c,i)=>gens[i%3](c));
@@ -1314,7 +1339,7 @@ const MODES = {
   net:{title:'Kretsberäkning',desc:'Ohms lag, effekt och ersättningsvärden – 8 frågor',descLv:{1:'Ohms lag och enkla kopplingar – 8 frågor'},need:'a',icon:()=>S(`<path d="M0 40H20M100 40H120M20 22V58M100 22V58M20 22H40M80 22H100M20 58H40M80 58H100"/><rect x="40" y="15" width="40" height="14"/><rect x="40" y="51" width="40" height="14"/>`),build(){
     return Array.from({length:8},(_,i)=>qCalc(i%4===3?'C':null));
   }},
-  arith:{title:'Räknekretsar',desc:'Adderare, räknare och ALU – 10 frågor',need:'d',lv:3,icon:()=>ALUSVG,build(){
+  arith:{title:'Räknekretsar',desc:'Adderare, räknare och ALU – 10 frågor',descLv:{3:'Adderare och räknare – 10 frågor'},need:'d',lv:3,icon:()=>ALUSVG,build(){
     return Array.from({length:10},qArith);
   }},
   pic:{title:'Verkliga komponenter',desc:'Från riktig komponent till symbol',avail:()=>picPool().length>0,offText:'Bilderna visar analoga komponenter – välj Analoga eller Alla',icon:()=>PICS[3].svg,build(){
@@ -1332,29 +1357,509 @@ const MODES = {
 
 /* ---------- Nya lägen: grindkretsar, op-amp, missade, tävling ---------- */
 MODES.circ={title:'Grindkretsar',desc:'Räkna på kretsar med flera grindar – 8 frågor',need:'d',icon:()=>gate('or',SET.style==='iec'?'iec':'ansi'),build(){ return Array.from({length:8},qCircuit); }};
-MODES.opamp={title:'Op-amp',desc:'Förstärkare, spänningsföljare och komparator – 8 frågor',need:'a',lv:2,icon:()=>byId('opamp').svg,build(){
+MODES.opamp={title:'Op-amp',desc:'Förstärkare, spänningsföljare och komparator – 8 frågor',need:'a',lv:3,icon:()=>byId('opamp').svg,build(){
   const qs=Array.from({length:7},qOpAmp); const f=FACTS.filter(f=>(f._sv||f).q.includes('op-amp')); qs.push(qFact(pick(f))); return shuffle(qs); }};
 MODES.missed={title:'Missade',desc:'Öva på frågor du svarat fel på',always:true,
   icon:()=>S(`<path d="M86 46A27 27 0 1 1 78 22"/><path d="M80 8V24H64"/><path d="M52 32L68 48M68 32L52 48" stroke-width="3.4"/>`),
-  build(){ return shuffle(loadMissed()).slice(0,12).map(x=>{ const q=JSON.parse(JSON.stringify(x.q)); q._mk=x.k; q.opts=shuffle(q.opts);
+  build(){ return shuffle(loadMissed()).slice(0,12).map(x=>{ if(x.q.spec){ const r=KK2.rebuild(x.q.spec); r._mk=x.k; return r; } const q=JSON.parse(JSON.stringify(x.q)); q._mk=x.k; q.opts=shuffle(q.opts);
     if(q.fig) q.fig=q.fig.replace(/ph\d+/g,'ph'+(++_pu)); return q; }); }};
-MODES.comp={title:'Tävling',desc:'6 steg à 5 frågor från Åk 7–9 till Gy 2–3 – max 10 missar',always:true,
+MODES.comp={title:'Tävling',desc:'8 steg à 5 frågor från Åk 7–9 till YRGO – max 10 missar',always:true,
   icon:()=>S(`<path d="M42 8H78V26A18 18 0 0 1 42 26Z"/><path d="M42 13H30A10 10 0 0 0 42 32M78 13H90A10 10 0 0 1 78 32M60 44V58M46 70H74M50 58H70V70H50Z"/>`),build(){ return compStage(0); }};
 const ORDER=['comp','mix','missed','sym','func','pic','truth','circ','num','arith','net','opamp','color','fact'];
+
+
+/* ===================== SKRUVA RÄTT och FELSÖKNING ===================== */
+const KK2=(function(){
+const CU='#e0a458', BG='#0b1411', MU='#9db3a8', GR='#4cc38a', RD='#ef6b5b', GLOW='#ffd27a';
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const nd=(x,d=1)=>(Math.round(x*10**d)/10**d).toFixed(d).replace('.',DEC());
+const rd=s=>LANG==='en'?s.replace(/(\d),(\d)/g,'$1.$2'):s;
+const svg=(vb,inner,max=440)=>`<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="max-width:${max}px">${inner}</svg>`;
+const P=d=>`<path d="${d}"/>`, PC=d=>`<path d="${d}" stroke="${CU}"/>`;
+const rH=(x,y,len)=>`<rect x="${x}" y="${y-6}" width="${len}" height="12" style="fill:${BG}" stroke-width="2.2"/>`;
+const rV=(x,y,len)=>`<rect x="${x-6}" y="${y}" width="12" height="${len}" style="fill:${BG}" stroke-width="2.2"/>`;
+const gnd=(x,y)=>`<path d="M${x} ${y}V${y+5}M${x-10} ${y+5}H${x+10}M${x-6} ${y+10}H${x+6}M${x-2} ${y+15}H${x+2}"/>`;
+const term=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.5" style="fill:${BG}"/>`;
+const openEnd=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.6" style="fill:${BG}" stroke-width="1.6"/>`;
+const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.8" fill="currentColor" stroke="none"/>`;
+const T=(x,y,t,a='start',c='currentColor',s=11)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${s}" font-family="Space Grotesk,sans-serif" font-weight="500" fill="${c}" stroke="none">${t}</text>`;
+const sb=(a,b)=>`${a}<tspan baseline-shift="sub" font-size="8">${b}</tspan>`;
+function hd(x,y,ang,len=7,w=3.8,c=CU){ const bx=x-len*Math.cos(ang), by=y-len*Math.sin(ang), px=-Math.sin(ang)*w, py=Math.cos(ang)*w;
+  return `<polygon points="${x},${y} ${bx+px},${by+py} ${bx-px},${by-py}" fill="${c}" stroke="none"/>`; }
+const glow=(x,y,r0,b)=>`<circle cx="${x}" cy="${y}" r="${(r0+16*b).toFixed(1)}" fill="${GLOW}" fill-opacity="${(0.05+0.5*b).toFixed(2)}" stroke="none"/>`;
+const ledV=(x,y)=>`<polygon points="${x-8},${y} ${x+8},${y} ${x},${y+15}" style="fill:${BG}" stroke-width="2"/>`+P(`M${x-8} ${y+15}H${x+8}`)+`<path d="M${x+10} ${y+6}L${x+17} ${y-1}M${x+13} ${y+11}L${x+20} ${y+4}" stroke-width="1.4"/>`;
+const ledH=(x,y)=>`<polygon points="${x},${y-8} ${x},${y+8} ${x+15},${y}" style="fill:${BG}" stroke-width="2"/>`+P(`M${x+15} ${y-8}V${y+8}`)+`<path d="M${x+4} ${y-11}L${x+11} ${y-18}M${x+10} ${y-10}L${x+17} ${y-17}" stroke-width="1.4"/>`;
+const zenV=(x,y)=>`<polygon points="${x-8},${y+15} ${x+8},${y+15} ${x},${y}" style="fill:${BG}" stroke-width="2"/>`+P(`M${x-11} ${y-3}L${x-8} ${y}H${x+8}L${x+11} ${y+3}`);
+const lampC=(x,y,b=0)=>(b?glow(x,y,15,b):'')+`<circle cx="${x}" cy="${y}" r="15" style="fill:${BG}"/>`+P(`M${x-10.6} ${y-10.6}L${x+10.6} ${y+10.6}M${x+10.6} ${y-10.6}L${x-10.6} ${y+10.6}`);
+function npnS(cx,cy){ return `<circle cx="${cx}" cy="${cy}" r="20" stroke-width="1.8" style="fill:${BG}"/>`+P(`M${cx-28} ${cy}H${cx-8}M${cx-8} ${cy-12}V${cy+12}`)
+  +P(`M${cx-8} ${cy-6}L${cx+8} ${cy-16}V${cy-34}M${cx-8} ${cy+6}L${cx+8} ${cy+16}V${cy+34}`)+hd(cx+6,cy+14.8,Math.atan2(10,16),7,3.8,'currentColor'); }
+const TRI=`<polygon points="110,40 110,110 170,75" stroke-width="2.2" style="fill:${BG}"/>`+T(117,62,'−','start','currentColor',16)+T(117,99,'+','start','currentColor',16);
+const tp=(x,y,name,dx=6,dy=-6,a='start')=>`<circle cx="${x}" cy="${y}" r="3.2" fill="${CU}" stroke="none"/>`+T(x+dx,y+dy,name,a,CU,10);
+const Uin=()=>`${t3('U','V','U')}<tspan baseline-shift="sub" font-size="8">${t3('in','in','e')}</tspan>`, Uut=()=>`${t3('U','V','U')}<tspan baseline-shift="sub" font-size="8">${t3('ut','out','a')}</tspan>`;
+const UinH=()=>`U<sub>${t3('in','in','e')}</sub>`, UutH=()=>`U<sub>${t3('ut','out','a')}</sub>`;
+let GID=0;
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+/* ---------- Gemensamt: visare och vridratt ---------- */
+function niceMax(x){ const e=10**Math.floor(Math.log10(x)); for(const k of [1,1.2,1.5,2,2.5,3,4,5,6,8,10]) if(k*e>=x) return k*e; return 10*e; }
+function gauge(m,val,win){
+  const cx=110, cy=92, r=72, mx=m.max, fr=v=>Math.max(0,Math.min(1,v/mx));
+  const pt=(f,rr)=>[cx-rr*Math.cos(Math.PI*f), cy-rr*Math.sin(Math.PI*f)];
+  const arc=(f1,f2,rr)=>{const [x1,y1]=pt(f1,rr),[x2,y2]=pt(f2,rr); return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${rr} ${rr} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;};
+  let s=`<path d="${arc(0,1,r)}" stroke="${MU}" stroke-width="1.6"/>`;
+  for(let i=0;i<=10;i++){ const [x1,y1]=pt(i/10,r),[x2,y2]=pt(i/10,r-(i%5?5:9)); s+=`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${MU}" stroke-width="1.2"/>`; }
+  if(win) s+=`<path d="${arc(fr(win[0]),fr(win[1]),r-4)}" stroke="${GR}" stroke-width="10" stroke-linecap="butt" opacity=".75"/>`;
+  s+=T(cx-r,cy+13,'0','middle',MU,9)+T(cx+r,cy+13,m.fmt(mx),'middle',MU,9);
+  const inside=win && val>=win[0] && val<=win[1];
+  s+=`<g transform="rotate(${(fr(val)*180).toFixed(2)} ${cx} ${cy})"><path d="M${cx} ${cy}H${cx-r+8}" stroke="${CU}" stroke-width="2.8"/></g><circle cx="${cx}" cy="${cy}" r="5" fill="${CU}" stroke="none"/>`;
+  s+=`<text x="${cx}" y="${cy+26}" text-anchor="middle" font-size="15" font-family="JetBrains Mono,monospace" fill="${inside?GR:'#e8efe9'}" stroke="none">${m.fmt(val)}</text>`+T(cx,cy+42,m.title(),'middle',MU,10);
+  return svg('0 6 220 142',s,240);
+}
+function knob(p,spec,mv){
+  const cx=75, cy=70, r=44, rad=t=>t*Math.PI/180, pt=(t,rr)=>[cx+rr*Math.cos(rad(t)), cy+rr*Math.sin(rad(t))];
+  const arc=(t1,t2,rr)=>{const [x1,y1]=pt(t1,rr),[x2,y2]=pt(t2,rr); return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${rr} ${rr} 0 ${t2-t1>180?1:0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;};
+  const tA=135, tB=405, tq=tA+270*p;
+  let s=`<path d="${arc(tA,tB,r)}" stroke="#2c4339" stroke-width="9" stroke-linecap="butt"/>`;
+  if(spec.used){ const [t1,t2]=spec.used==='A'?[tA,tq]:[tq,tB]; if(t2-t1>0.5) s+=`<path d="${arc(t1,t2,r)}" stroke="${CU}" stroke-opacity=".75" stroke-width="9" stroke-linecap="butt"/>`; }
+  if(spec.zero){ for(let t=tA;t<tB;t+=10){ const f=(t+5-tA)/270, k=spec.zero==='A'?f:1-f; s+=`<path d="${arc(t,Math.min(t+10.5,tB),r)}" stroke="${CU}" stroke-opacity="${(0.08+0.8*k).toFixed(2)}" stroke-width="9" stroke-linecap="butt"/>`; } }
+  const [ax,ay]=pt(tA,r+15),[bx,by]=pt(tB,r+15);
+  s+=T(ax,ay+4,'A','middle',CU,12)+T(bx,by+4,'B','middle',CU,12);
+  if(spec.zero){ const [zx,zy]=pt(spec.zero==='A'?tA:tB,r),[px,py]=pt(spec.zero==='A'?tB:tA,r); s+=T(zx,zy+24,'0 V','middle',MU,9)+T(px,py+24,spec.plus,'middle',MU,9); }
+  s+=`<circle cx="${cx}" cy="${cy}" r="27" fill="#1d2f29" stroke="${MU}" stroke-width="1.5"/>`;
+  const [ex,ey]=pt(tq,23),[wx,wy]=pt(tq,r);
+  s+=`<path d="M${cx} ${cy}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="#e8efe9" stroke-width="3.5"/><circle cx="${wx.toFixed(1)}" cy="${wy.toFixed(1)}" r="4.5" fill="#e8efe9" stroke="${BG}" stroke-width="1.5"/>`;
+  if(mv){ const t1=tq+(mv>0?8:-8), t2=tq+(mv>0?62:-62), rr=r+17, [hx,hy]=pt(t2,rr);
+    s+=`<path d="${arc(Math.min(t1,t2),Math.max(t1,t2),rr)}" stroke="${CU}" stroke-width="2.6"/>`+hd(hx,hy,rad(t2+(mv>0?90:-90)),8,4.5); }
+  s+=T(cx,136,t3('Vridratten (P)','Control knob (P)','Drehknopf (P)'),'middle',MU,10);
+  return svg('-12 -6 174 148',s,190);
+}
+function trackH(x,y,w,p,flip,hl){
+  const wx=x+(flip?1-p:p)*w; let s=`<rect x="${x}" y="${y-6}" width="${w}" height="12" rx="2" style="fill:${BG}"/>`;
+  if(hl==='left') s+=`<rect x="${x+1}" y="${y-4.8}" width="${Math.max(0,wx-x-1).toFixed(1)}" height="9.6" fill="${CU}" fill-opacity=".45" stroke="none"/>`;
+  if(hl&&hl.grad){ const id='kg'+(++GID); s+=`<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x}" y1="0" x2="${x+w}" y2="0"><stop offset="0" stop-color="${hl.grad==='LR'?'#1d2f29':CU}"/><stop offset="1" stop-color="${hl.grad==='LR'?CU:'#1d2f29'}"/></linearGradient></defs><rect x="${x+1}" y="${y-4.8}" width="${w-2}" height="9.6" fill="url(#${id})" fill-opacity=".8" stroke="none"/>`; }
+  s+=T(x,y+21,flip?'B':'A','middle',CU,11)+T(x+w,y+21,flip?'A':'B','middle',CU,11);
+  return {s,wx};
+}
+const moveH=(wx,y,dx)=>`<path d="M${wx} ${y}H${wx+dx}" stroke="${CU}" stroke-width="2.4" stroke-dasharray="4 3"/>`+hd(wx+dx+(dx>0?6:-6),y,dx>0?0:Math.PI);
+const moveV=(x,wy,dy)=>`<path d="M${x} ${wy}V${wy+dy}" stroke="${CU}" stroke-width="2.4" stroke-dasharray="4 3"/>`+hd(x,wy+dy+(dy>0?6:-6),dy>0?Math.PI/2:-Math.PI/2);
+function mcirc(m){ const [cx,cy]=m.box; return m.pts.map(([x,y])=>`<path d="M${cx} ${cy}L${x} ${y}" stroke="${CU}" stroke-width="1.3" stroke-dasharray="3 3"/>`).join('')
+  +`<circle cx="${cx}" cy="${cy}" r="11" stroke="${CU}" stroke-width="1.8" style="fill:${BG}"/>`+T(cx,cy+4.5,m.instr,'middle',CU,13); }
+function mbox(m,val){ const [cx,cy]=m.box;
+  return m.pts.map(([x,y])=>`<path d="M${cx} ${cy}L${x} ${y}" stroke="${CU}" stroke-width="1.3" stroke-dasharray="3 3"/>`).join('')
+    +`<rect x="${cx-42}" y="${cy-11}" width="84" height="22" rx="5" style="fill:${BG}" stroke="${CU}" stroke-width="1.5"/><circle cx="${cx-30}" cy="${cy}" r="7.5" stroke="${CU}" stroke-width="1.4" style="fill:${BG}"/>`
+    +T(cx-30,cy+3.8,m.instr,'middle',CU,10)+`<text x="${cx+8}" y="${cy+4.5}" text-anchor="middle" font-size="12" font-family="JetBrains Mono,monospace" fill="#e8efe9" stroke="none">${val}</text>`; }
+
+/* ===================== SKRUVA RÄTT ===================== */
+const rotHead=d=>d>0?t3('↻ Medurs → släparen går mot B','↻ Clockwise → the wiper moves towards B','↻ Im Uhrzeigersinn → der Schleifer wandert zu B')
+                    :t3('↺ Moturs → släparen går mot A','↺ Anticlockwise → the wiper moves towards A','↺ Gegen den Uhrzeigersinn → der Schleifer wandert zu A');
+const rotAct=d=>`<span class="act">${d>0?t3('↻ medurs','↻ clockwise','↻ im Uhrzeigersinn'):t3('↺ moturs','↺ anticlockwise','↺ gegen den Uhrzeigersinn')}</span>`;
+const ROT=()=>({plus:{big:'↻',txt:t3('Medurs','Clockwise','Im Uhrzeigersinn'),sub:t3('släparen mot B','wiper towards B','Schleifer zu B')},minus:{big:'↺',txt:t3('Moturs','Anticlockwise','Gegen den Uhrzeigersinn'),sub:t3('släparen mot A','wiper towards A','Schleifer zu A')}});
+const mk=m=>{ const v=[...Array(41)].map((_,i)=>m.fn(i/40)); m.max=niceMax(Math.max(...v)*1.05); m.span=Math.max(...v)-Math.min(...v); return m; };
+const MORE=(up)=>up?t3('mer','more','mehr'):t3('mindre','less','weniger');
+
+const CIRC={
+ lamp:{lv:1,make(v){
+   v=v||{flip:Math.random()<.5,load:pick(['lamp','lamp','motor']),real:false};
+   const {flip,load,real}=v, u=p=>flip?1-p:p, Ri=real?2:0, I=p=>9/(5+u(p)*95+15+Ri);
+   const LN=load==='lamp'?t3('lampan','the lamp','der Lampe'):t3('motorn','the motor','dem Motor');
+   let meters=[
+     mk({id:'I',instr:'A',label:()=>t3('amperemetern','the ammeter','Amperemeter'),title:()=>t3('Amperemeter (mA)','Ammeter (mA)','Amperemeter (mA)'),fn:p=>I(p)*1000,fmt:x=>Math.round(x)+' mA',box:[155,178],pts:[[155,160]]}),
+     mk({id:'VL',instr:'V',label:()=>t3(`voltmetern över ${LN}`,`the voltmeter across ${LN}`,`Voltmeter an ${LN}`),title:()=>t3('Voltmeter över lasten (V)','Voltmeter across load (V)','Voltmeter an der Last (V)'),fn:p=>I(p)*15,fmt:x=>nd(x,1)+' V',box:[218,130],pts:[[270,84],[270,114]]}),
+     real ? mk({id:'VB',instr:'V',label:()=>t3('voltmetern över batteriet','the voltmeter across the battery','Voltmeter an der Batterie'),title:()=>t3('Voltmeter över batteriet (V)','Voltmeter across battery (V)','Voltmeter an der Batterie (V)'),fn:p=>9-I(p)*Ri,fmt:x=>nd(x,2)+' V',box:[96,124],pts:[[40,70],[40,120]]})
+          : mk({id:'VB',instr:'V',label:()=>t3('voltmetern över nätaggregatet','the voltmeter across the power supply','Voltmeter am Netzgerät'),title:()=>t3('Voltmeter över nätaggregatet (V)','Voltmeter across supply (V)','Voltmeter am Netzgerät (V)'),fn:()=>9,still:true,fmt:x=>nd(x,1)+' V',box:[96,124],pts:[[40,70],[40,120]]}),
+   ];
+   if(real) meters=meters.slice(2);
+   return {key:real?'batt':'lamp',v,lv:real?4:1,meters,rot:true,knob:{used:flip?'B':'A'},onlyWhat:real,
+     render(p,mv,m){
+       const {s:tr,wx}=trackH(90,40,120,p,flip,'left'), b=Math.min(1,(I(p)/0.45)**1.3);
+       let s=(real ? P('M40 40V88')+P('M26 88H54')+`<path d="M33 98H47" stroke-width="5"/>`+P('M40 98V160')+T(60,92,t3('Batteri','Battery','Batterie'))+T(60,105,'9 V')+T(24,84,'+','end',MU,12)
+                   : P('M40 40V80')+`<rect x="20" y="80" width="40" height="38" rx="5" style="fill:${BG}"/>`+T(40,96,'9 V','middle')+T(40,110,'stab.','middle',MU,9)+P('M40 118V160')+T(16,78,'+','end',MU,12)+T(66,102,t3('Nätaggregat','Power supply','Netzgerät'),'start',MU,9))
+         +P('M40 40H90')+tr+openEnd(214,40)+PC(`M${wx} 12V30`)+hd(wx,34,Math.PI/2)+P(`M${wx} 12H270V82`)+T(150,72,'P','middle')+(mv?moveH(wx,52,mv*(flip?-1:1)*22):'');
+       s+= load==='lamp' ? lampC(270,98,b) : `<circle cx="270" cy="98" r="16" style="fill:${BG}"/>`+T(270,104,'M','middle','currentColor',16);
+       return svg('0 0 330 196',s+P('M270 114V160H40')+(m?mcirc(m):''));
+     },
+     chain(d,m){
+       const du=flip?-d:d, up=du<0;
+       if(m.still) return t3('Nätaggregatet är stabiliserat och håller 9 V vad strömmen än blir – visaren står still.','The power supply is regulated and holds 9 V whatever the current – the needle stays still.','Das Netzgerät ist stabilisiert und hält 9 V, egal wie groß der Strom ist – der Zeiger bleibt stehen.');
+       if(m.id==='VB') return `${rotHead(d)} → `+t3(`${du>0?'större':'mindre'} resistans → ${du>0?'mindre':'mer'} ström → ${du>0?'mindre':'större'} spänningsfall över batteriets inre resistans (≈ 2 Ω) → polspänningen ${du>0?'ökar':'minskar'} lite.`,
+         `${du>0?'more':'less'} resistance → ${du>0?'less':'more'} current → ${du>0?'smaller':'larger'} voltage drop across the battery's internal resistance (≈ 2 Ω) → the terminal voltage ${du>0?'rises':'falls'} slightly.`,
+         `${du>0?'größerer':'kleinerer'} Widerstand → ${du>0?'weniger':'mehr'} Strom → ${du>0?'kleinerer':'größerer'} Spannungsfall am Innenwiderstand der Batterie (≈ 2 Ω) → die Klemmenspannung ${du>0?'steigt':'sinkt'} etwas.`);
+       const base=`${rotHead(d)} → `+t3(`${du>0?'en längre':'en kortare'} del av banan är inkopplad → ${du>0?'större':'mindre'} resistans → ${du>0?'mindre':'mer'} ström → `,
+         `${du>0?'a longer':'a shorter'} part of the track is in the circuit → ${du>0?'more':'less'} resistance → ${du>0?'less':'more'} current → `,
+         `${du>0?'ein längerer':'ein kürzerer'} Teil der Bahn ist eingeschaltet → ${du>0?'größerer':'kleinerer'} Widerstand → ${du>0?'weniger':'mehr'} Strom → `);
+       if(m.id==='I') return base+t3(`amperemetern visar ${up?'mer':'mindre'}.`,`the ammeter shows ${up?'more':'less'}.`,`das Amperemeter zeigt ${up?'mehr':'weniger'} an.`);
+       return base+(load==='lamp'
+         ? t3(`${up?'mer':'mindre'} spänning över lampan – lampan lyser ${up?'starkare':'svagare'}.`,`${up?'more':'less'} voltage across the lamp – it glows ${up?'brighter':'dimmer'}.`,`${up?'mehr':'weniger'} Spannung an der Lampe – sie leuchtet ${up?'heller':'schwächer'}.`)
+         : t3(`${up?'mer':'mindre'} spänning över motorn – motorn går ${up?'snabbare':'långsammare'}.`,`${up?'more':'less'} voltage across the motor – it runs ${up?'faster':'slower'}.`,`${up?'mehr':'weniger'} Spannung am Motor – er läuft ${up?'schneller':'langsamer'}.`));
+     }};
+ }},
+ batt:{lv:4,make(v){ return CIRC.lamp.make(v||{flip:Math.random()<.5,load:'lamp',real:true}); }},
+ div:{lv:2,make(v){
+   v=v||{flip:Math.random()<.5,plusLeft:Math.random()<.5};
+   const {flip,plusLeft}=v, xL=p=>flip?1-p:p, U=p=>plusLeft?12*(1-xL(p)):12*xL(p);
+   const meters=[
+     mk({id:'Vo',instr:'V',label:()=>t3('voltmetern mellan släparen och 0 V','the voltmeter between the wiper and 0 V','Voltmeter zwischen Schleifer und 0 V'),title:()=>t3('Voltmeter släpare–0 V (V)','Voltmeter wiper–0 V (V)','Voltmeter Schleifer–0 V (V)'),fn:U,fmt:x=>nd(x,1)+' V',box:[286,156],pts:[[284,124]]}),
+     mk({id:'Vt',instr:'V',label:()=>t3('voltmetern mellan +12 V och släparen','the voltmeter between +12 V and the wiper','Voltmeter zwischen +12 V und Schleifer'),title:()=>t3('Voltmeter +12 V–släpare (V)','Voltmeter +12 V–wiper (V)','Voltmeter +12 V–Schleifer (V)'),fn:p=>12-U(p),fmt:x=>nd(x,1)+' V',box:[150,40],pts:[[plusLeft?60:150,24],[284,120]]}),
+     mk({id:'Vp',instr:'V',label:()=>t3('voltmetern över hela potentiometern','the voltmeter across the whole potentiometer','Voltmeter am ganzen Potentiometer'),title:()=>t3('Voltmeter över hela P (V)','Voltmeter across all of P (V)','Voltmeter am ganzen P (V)'),fn:()=>12,still:true,fmt:x=>nd(x,1)+' V',box:[150,146],pts:[[80,80],[220,80]]}),
+   ];
+   return {key:'div',v,lv:2,meters,rot:true,knob:{zero:plusLeft?(flip?'A':'B'):(flip?'B':'A'),plus:'12 V'},
+     render(p,mv,m){
+       const {s:tr,wx}=trackH(80,80,140,p,flip,{grad:plusLeft?'RL':'LR'});
+       const s=term(50,24)+T(42,28,'+12 V','end')+term(50,160)+T(42,164,'0 V','end')
+         +(plusLeft?P('M80 80H64V24H54')+P('M220 80H240V160H54'):P('M80 80H64V160H54')+P('M220 80H240V24H54'))
+         +tr+T(80,66,plusLeft?'12 V':'0 V','middle',MU,9)+T(220,66,plusLeft?'0 V':'12 V','middle',MU,9)
+         +PC(`M${wx} 120V90`)+hd(wx,86,-Math.PI/2)+P(`M${wx} 120H280`)+term(284,120)+T(284,108,Uut(),'middle')
+         +(mv?moveH(wx,58,mv*(flip?-1:1)*22):'')+(m?mcirc(m):'');
+       return svg('0 0 330 180',s);
+     },
+     chain(d,m){
+       const right=(d>0)!==flip, toPlus=right!==plusLeft;
+       if(m.still) return t3('Över hela potentiometern ligger alltid hela matningen, 12 V – var släparen står spelar ingen roll.','The whole supply, 12 V, is always across the whole potentiometer – where the wiper is does not matter.','Am ganzen Potentiometer liegt immer die volle Versorgung, 12 V – die Schleiferstellung spielt keine Rolle.');
+       const base=`${rotHead(d)} – `+t3(`här åt ${right?'höger':'vänster'} → släparen kommer närmare ${toPlus?'+12 V':'0 V'}-änden`,`here to the ${right?'right':'left'} → the wiper gets closer to the ${toPlus?'+12 V':'0 V'} end`,`hier nach ${right?'rechts':'links'} → der Schleifer kommt näher an das ${toPlus?'+12-V':'0-V'}-Ende`);
+       return m.id==='Vo' ? base+t3(` → spänningen mellan släparen och 0 V ${toPlus?'ökar':'minskar'}.`,` → the voltage between the wiper and 0 V ${toPlus?'rises':'falls'}.`,` → die Spannung zwischen Schleifer und 0 V ${toPlus?'steigt':'sinkt'}.`)
+                          : base+t3(` → spänningen mellan +12 V och släparen ${toPlus?'minskar':'ökar'} (den är det som blir kvar av 12 V).`,` → the voltage between +12 V and the wiper ${toPlus?'falls':'rises'} (it is what is left of the 12 V).`,` → die Spannung zwischen +12 V und Schleifer ${toPlus?'sinkt':'steigt'} (sie ist der Rest der 12 V).`);
+     }};
+ }},
+ sens:{lv:2,make(v){
+   v=v||{type:pick(['ldr','ntc']),top:Math.random()<.5};
+   const {type,top}=v, Rs=s=>20*(1-0.9*s), Rf=10, Uo=s=>top?5*Rf/(Rs(s)+Rf):5*Rs(s)/(Rs(s)+Rf);
+   const SN=type==='ldr'?t3('LDR:n','the LDR','der LDR'):t3('NTC:n','the NTC','der NTC');
+   const meters=[
+     mk({id:'Vo',instr:'V',label:()=>t3('voltmetern på U<sub>ut</sub>','the voltmeter at V<sub>out</sub>','Voltmeter an U<sub>a</sub>'),title:()=>t3('Voltmeter U-ut (V)','Voltmeter V-out (V)','Voltmeter U-a (V)'),fn:Uo,fmt:x=>nd(x,2)+' V',box:[296,124],pts:[[300,94]]}),
+     mk({id:'Vf',instr:'V',label:()=>t3('voltmetern över det fasta motståndet','the voltmeter across the fixed resistor','Voltmeter am festen Widerstand'),title:()=>t3('Voltmeter över R (V)','Voltmeter across R (V)','Voltmeter an R (V)'),fn:s=>top?Uo(s):5-Uo(s),fmt:x=>nd(x,2)+' V',box:top?[222,150]:[222,48],pts:top?[[150,110],[150,152]]:[[150,30],[150,70]]}),
+     mk({id:'Vs',instr:'V',label:()=>t3('voltmetern över matningen','the voltmeter across the supply','Voltmeter an der Versorgung'),title:()=>t3('Voltmeter över matningen (V)','Voltmeter across supply (V)','Voltmeter an der Versorgung (V)'),fn:()=>5,still:true,fmt:x=>nd(x,2)+' V',box:[230,30],pts:[[154,14]]}),
+   ];
+   const W=()=>type==='ldr'?{plus:{big:'☀',txt:t3('Ljusare','Brighter','Heller'),sub:t3('mer ljus på LDR:n','more light on the LDR','mehr Licht auf den LDR')},minus:{big:'☾',txt:t3('Mörkare','Darker','Dunkler'),sub:t3('mindre ljus','less light','weniger Licht')}}
+                           :{plus:{big:'▲',txt:t3('Varmare','Warmer','Wärmer'),sub:t3('NTC:n värms','the NTC heats up','der NTC wird wärmer')},minus:{big:'▼',txt:t3('Kallare','Colder','Kälter'),sub:t3('NTC:n kyls','the NTC cools','der NTC kühlt ab')}};
+   const word=d=>type==='ldr'?(d>0?t3('ljusare','brighter','heller'):t3('mörkare','darker','dunkler')):(d>0?t3('varmare','warmer','wärmer'):t3('kallare','colder','kälter'));
+   return {key:'sens',v,lv:2,meters,rot:false,W,
+     act:d=>`<span class="act">${t3('Det blir','It gets','Es wird')} ${word(d)}</span>`,
+     render(s,mv,m){
+       const sy=top?28:112, fy=top?112:28;
+       const sens=rV(150,sy,40)+(type==='ldr' ? `<g stroke="${MU}">`+P(`M118 ${sy+2}L136 ${sy+14}M118 ${sy+18}L136 ${sy+30}`)+`</g>`+hd(140,sy+16.7,Math.atan2(12,18),6,3,MU)+hd(140,sy+32.7,Math.atan2(12,18),6,3,MU)
+                                              : P(`M140 ${sy+34}L160 ${sy+6}H166`)+T(170,sy+38,'t°','start',MU,10));
+       let ic;
+       if(type==='ldr'){ ic=`<circle cx="88" cy="${sy+20}" r="9" fill="${GLOW}" fill-opacity="${(0.1+0.85*s).toFixed(2)}" stroke="${GLOW}" stroke-opacity="${(0.3+0.7*s).toFixed(2)}"/>`;
+         for(let k=0;k<8;k++){ const a=k*Math.PI/4; ic+=`<path d="M${(88+13*Math.cos(a)).toFixed(1)} ${(sy+20+13*Math.sin(a)).toFixed(1)}L${(88+18*Math.cos(a)).toFixed(1)} ${(sy+20+18*Math.sin(a)).toFixed(1)}" stroke="${GLOW}" stroke-opacity="${(0.15+0.85*s).toFixed(2)}" stroke-width="2"/>`; } }
+       else { const h=30*s; ic=`<rect x="84" y="${sy+2}" width="8" height="32" rx="4" style="fill:${BG}" stroke="${MU}" stroke-width="1.5"/><rect x="85.5" y="${(sy+33-h).toFixed(1)}" width="5" height="${h.toFixed(1)}" fill="${RD}" stroke="none"/><circle cx="88" cy="${sy+38}" r="6" fill="${RD}" stroke="${MU}" stroke-width="1.5"/>`; }
+       return svg('0 0 340 190',term(150,14)+T(160,18,'+5 V')+P('M150 18V28')+(top?sens:rV(150,28,40))+P('M150 68V112')+dot(150,90)+P('M150 90H296')+term(300,90)+T(300,78,Uut(),'middle')
+         +(top?rV(150,112,40):sens)+P('M150 152V168')+gnd(150,168)+ic+T(166,fy+24,'R 10 kΩ')+T(type==='ntc'?186:166,sy+24,type.toUpperCase())
+         +(mv?T(88,sy+62,word(mv),'middle',CU,10):'')+(m?mcirc(m):''));
+     },
+     chain(d,m){
+       if(m.still) return t3(`Matningen är 5 V hela tiden – den påverkas inte av ${type==='ldr'?'ljuset':'temperaturen'}.`,`The supply is 5 V all the time – it is not affected by the ${type==='ldr'?'light':'temperature'}.`,`Die Versorgung ist immer 5 V – ${type==='ldr'?'das Licht':'die Temperatur'} beeinflusst sie nicht.`);
+       const first=`${cap(word(d))} → `+t3(`${SN}s resistans ${d>0?'minskar':'ökar'} → ${SN} får ${d>0?'en mindre':'en större'} del av de 5 V`,`${SN}'s resistance ${d>0?'falls':'rises'} → ${SN} gets ${d>0?'a smaller':'a larger'} share of the 5 V`,`der Widerstand ${type==='ldr'?'des LDR':'des NTC'} ${d>0?'sinkt':'steigt'} → ${SN} bekommt ${d>0?'einen kleineren':'einen größeren'} Teil der 5 V`);
+       const fu=d>0;
+       if(m.id==='Vf') return first+t3(` → det fasta motståndet får ${fu?'mer':'mindre'}.`,` → the fixed resistor gets ${fu?'more':'less'}.`,` → der feste Widerstand bekommt ${fu?'mehr':'weniger'}.`);
+       return top ? first+t3(` → U<sub>ut</sub> ligger över det fasta motståndet (nederst), som får ${fu?'mer':'mindre'} → U<sub>ut</sub> ${fu?'ökar':'minskar'}.`,` → V<sub>out</sub> is across the fixed resistor (at the bottom), which gets ${fu?'more':'less'} → V<sub>out</sub> ${fu?'rises':'falls'}.`,` → U<sub>a</sub> liegt am festen Widerstand (unten), der ${fu?'mehr':'weniger'} bekommt → U<sub>a</sub> ${fu?'steigt':'sinkt'}.`)
+                  : first+t3(` → U<sub>ut</sub> ligger över ${SN} (nederst) → U<sub>ut</sub> ${d>0?'minskar':'ökar'}.`,` → V<sub>out</sub> is across ${SN} (at the bottom) → V<sub>out</sub> ${d>0?'falls':'rises'}.`,` → U<sub>a</sub> liegt an ${type==='ldr'?'dem LDR':'dem NTC'} (unten) → U<sub>a</sub> ${d>0?'sinkt':'steigt'}.`);
+     }};
+ }},
+ opamp:{lv:3,make(v){
+   v=v||{flip:Math.random()<.5,pos:pick(['Rf','R1'])};
+   const {flip,pos}=v, u=p=>flip?1-p:p, Uo=p=>pos==='Rf'?0.5*(1+20*u(p)/2):0.5*(1+10/(1+9*u(p)));
+   const meters=[
+     mk({id:'Vo',instr:'V',label:()=>t3('voltmetern på utgången','the voltmeter at the output','Voltmeter am Ausgang'),title:()=>t3('Voltmeter U-ut (V)','Voltmeter V-out (V)','Voltmeter U-a (V)'),fn:Uo,fmt:x=>nd(x,1)+' V',box:[232,122],pts:[[215,75]]}),
+     mk({id:'Vm',instr:'V',label:()=>t3('voltmetern på minusingången','the voltmeter at the minus input','Voltmeter am Minuseingang'),title:()=>t3('Voltmeter U− (V)','Voltmeter V− (V)','Voltmeter U− (V)'),fn:()=>0.5,still:true,fmt:x=>nd(x,2)+' V',box:[60,146],pts:[[90,57]]}),
+     mk({id:'Vp',instr:'V',label:()=>t3('voltmetern på plusingången','the voltmeter at the plus input','Voltmeter am Pluseingang'),title:()=>t3('Voltmeter U+ (V)','Voltmeter V+ (V)','Voltmeter U+ (V)'),fn:()=>0.5,still:true,fmt:x=>nd(x,2)+' V',box:[60,146],pts:[[100,106]]}),
+   ];
+   return {key:'opamp',v,lv:3,meters,rot:true,knob:{used:flip?'B':'A'},
+     render(p,mv,m){
+       let s=TRI+P('M110 57H90M170 75H231M16 120H100V93H110')+dot(90,57)+dot(215,75)+term(12,120)+term(235,75)
+         +T(4,112,Uin()+' = '+rd('0,5 V'))+T(250,94,Uut(),'end')+T(272,-12,t3('Matning ±12 V','Supply ±12 V','Versorgung ±12 V'),'end',MU,10);
+       if(pos==='Rf'){ const {s:tr,wx}=trackH(120,22,70,p,flip,'left');
+         s+=P('M90 57H74M36 57H24V66')+rH(36,57,38)+gnd(24,66)+T(55,46,'R1 2 kΩ','middle')+P('M90 57V22H120')+tr+openEnd(196,22)+PC(`M${wx} -8V12`)+hd(wx,16,Math.PI/2)+P(`M${wx} -8H215V75`)
+           +T(108,4,'P = '+sb('R','f'),'end')+(mv?moveH(wx,2,mv*(flip?-1:1)*20):''); }
+       else { const {s:tr,wx}=trackH(26,57,46,p,flip,'left');
+         s+=P('M26 57H12V66')+gnd(12,66)+tr+openEnd(77,57)+PC(`M${wx} 34V47`)+hd(wx,51,Math.PI/2)+P(`M${wx} 34H90V57`)+P('M90 57V18H130M170 18H215V75')+rH(130,18,40)
+           +T(150,8,sb('R','f')+' 10 kΩ','middle')+T(49,96,'P = R1','middle')+(mv?moveH(wx,26,mv*(flip?-1:1)*18):''); }
+       return svg('0 -24 275 190',s+(m?mcirc(m):''),460);
+     },
+     chain(d,m){
+       if(m.id==='Vm') return t3('Med negativ återkoppling håller op-ampen U<sub>−</sub> = U<sub>+</sub> = U<sub>in</sub> = 0,5 V – den ändras inte när du skruvar.','With negative feedback the op-amp keeps V<sub>−</sub> = V<sub>+</sub> = V<sub>in</sub> = 0.5 V – it does not change when you turn the knob.','Mit Gegenkopplung hält der OPV U<sub>−</sub> = U<sub>+</sub> = U<sub>e</sub> = 0,5 V – sie ändert sich beim Drehen nicht.');
+       if(m.id==='Vp') return t3('Plusingången får insignalen direkt – potentiometern påverkar den inte.','The plus input gets the input signal directly – the potentiometer does not affect it.','Der Pluseingang bekommt das Eingangssignal direkt – das Potentiometer beeinflusst ihn nicht.');
+       const big=(flip?-d:d)>0, up= pos==='Rf'?big:!big;
+       const R= pos==='Rf'?'R<sub>f</sub>':'R1';
+       return `${rotHead(d)} → `+t3(`${big?'längre':'kortare'} del av banan inkopplad → ${R} ${big?'större':'mindre'} → förstärkningen A = 1 + R<sub>f</sub>/R1 ${up?'ökar':'minskar'} → U<sub>ut</sub> ${up?'ökar':'minskar'}.`,
+         `${big?'longer':'shorter'} part of the track in use → ${R} ${big?'larger':'smaller'} → the gain A = 1 + R<sub>f</sub>/R1 ${up?'rises':'falls'} → V<sub>out</sub> ${up?'rises':'falls'}.`,
+         `${big?'längerer':'kürzerer'} Teil der Bahn eingeschaltet → ${R} ${big?'größer':'kleiner'} → die Verstärkung A = 1 + R<sub>f</sub>/R1 ${up?'steigt':'sinkt'} → U<sub>a</sub> ${up?'steigt':'sinkt'}.`);
+     }};
+ }},
+ trans:{lv:3,make(v){
+   v=v||{flip:Math.random()<.5};
+   const {flip}=v, fu=p=>flip?1-p:p, I=p=>Math.max(0,5*fu(p)-0.7)/150*1000;
+   const meters=[
+     mk({id:'I',instr:'A',label:()=>t3('amperemetern i serie med lysdioden','the ammeter in series with the LED','Amperemeter in Reihe mit der LED'),title:()=>t3('Amperemeter lysdiod (mA)','Ammeter LED (mA)','Amperemeter LED (mA)'),fn:I,fmt:x=>nd(x,1)+' mA',box:[268,90],pts:[[200,90]]}),
+     mk({id:'VE',instr:'V',label:()=>t3('voltmetern över R<sub>E</sub>','the voltmeter across R<sub>E</sub>','Voltmeter an R<sub>E</sub>'),title:()=>t3('Voltmeter över R-E (V)','Voltmeter across R-E (V)','Voltmeter an R-E (V)'),fn:p=>I(p)*0.15,fmt:x=>nd(x,2)+' V',box:[268,205],pts:[[200,190],[200,220]]}),
+     mk({id:'V12',instr:'V',label:()=>t3('voltmetern över +12 V-matningen','the voltmeter across the +12 V supply','Voltmeter an der +12-V-Versorgung'),title:()=>t3('Voltmeter över +12 V (V)','Voltmeter across +12 V (V)','Voltmeter an +12 V (V)'),fn:()=>12,still:true,fmt:x=>nd(x,1)+' V',box:[268,36],pts:[[204,16]]}),
+   ];
+   return {key:'trans',v,lv:3,meters,rot:true,knob:{zero:flip?'B':'A',plus:'5 V'},
+     render(p,mv,m){
+       const wy=170-fu(p)*130, b=Math.min(1,I(p)/28), id='kg'+(++GID);
+       return svg('0 0 330 246',term(60,16)+T(70,20,'+5 V')+P('M60 20V40M60 170V226')
+         +`<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="170" x2="0" y2="40"><stop offset="0" stop-color="#1d2f29"/><stop offset="1" stop-color="${CU}"/></linearGradient></defs>`
+         +`<rect x="52" y="40" width="16" height="130" rx="2" style="fill:${BG}"/><rect x="53.2" y="41" width="13.6" height="128" fill="url(#${id})" fill-opacity=".8" stroke="none"/>`
+         +T(44,44,flip?'A':'B','end',CU,11)+T(44,172,flip?'B':'A','end',CU,11)+T(44,108,'P','end')
+         +PC(`M96 ${wy}H74`)+hd(70,wy,Math.PI)+P(`M96 ${wy}H120V150H164`)+(mv?moveV(82,wy-10,-mv*(flip?-1:1)*20):'')
+         +term(200,16)+T(210,20,'+12 V')+P('M200 20V50')+glow(200,58,8,b)+ledV(200,50)+P('M200 65V116')+npnS(192,150)+P('M200 184V190')+rV(200,190,30)+P('M200 220V226')
+         +P('M60 226H200')+dot(130,226)+gnd(130,226)+T(212,208,sb('R','E'))+T(226,61,'LED')+T(216,174,'Q1')+(m?mcirc(m):''));
+     },
+     chain(d,m){
+       if(m.still) return t3('Matningen är 12 V hela tiden – potentiometern påverkar den inte.','The supply is 12 V all the time – the potentiometer does not affect it.','Die Versorgung ist immer 12 V – das Potentiometer beeinflusst sie nicht.');
+       const up=(d>0)!==flip;
+       return `${rotHead(d)} – `+t3(`här ${up?'uppåt':'nedåt'} → närmare ${up?'+5 V':'0 V'} → basspänningen ${up?'ökar':'minskar'} → emitterspänningen ${up?'ökar':'minskar'} → ${m.id==='I'?`strömmen genom lysdioden ${up?'ökar':'minskar'}`:`spänningen över R<sub>E</sub> ${up?'ökar':'minskar'}`} – lysdioden lyser ${up?'starkare':'svagare'}.`,
+         `here ${up?'upwards':'downwards'} → closer to ${up?'+5 V':'0 V'} → the base voltage ${up?'rises':'falls'} → the emitter voltage ${up?'rises':'falls'} → ${m.id==='I'?`the LED current ${up?'rises':'falls'}`:`the voltage across R<sub>E</sub> ${up?'rises':'falls'}`} – the LED glows ${up?'brighter':'dimmer'}.`,
+         `hier nach ${up?'oben':'unten'} → näher an ${up?'+5 V':'0 V'} → die Basisspannung ${up?'steigt':'sinkt'} → die Emitterspannung ${up?'steigt':'sinkt'} → ${m.id==='I'?`der LED-Strom ${up?'steigt':'sinkt'}`:`die Spannung an R<sub>E</sub> ${up?'steigt':'sinkt'}`} – die LED leuchtet ${up?'heller':'schwächer'}.`);
+     }};
+ }},
+};
+const skFig=(inst,p,mv,m,win)=>`<div class="figcol">`+inst.render(p,mv,m)+`<div class="figrow">${inst.knob?knob(p,inst.knob,mv):''}${gauge(m,m.fn(p),win)}</div></div>`;
+const WHAT=()=>[{k:'up',big:'▲',txt:t3('Upp','Up','Hoch')},{k:'down',big:'▼',txt:t3('Ned','Down','Runter')},{k:'still',big:'●',txt:t3('Står still','Stays still','Bleibt stehen')}];
+const TYPE_SK=()=>t3('Skruva rätt','Turn it right','Richtig drehen');
+function skBuild(sp){
+  const inst=CIRC[sp.key].make(sp.v), m=inst.meters.find(x=>x.id===sp.m)||inst.meters[0];
+  const L=m.label(), base={spec:sp,lv:inst.lv,draw:null,wide:true};
+  if(sp.kind==='what'){
+    const d=sp.d, p0=sp.p0, p1=p0+d*.28, dv=m.fn(p1)-m.fn(p0), ans=m.still?'still':dv>0?'up':'down', W=WHAT();
+    const act=inst.rot?`${t3('Du vrider potentiometern','You turn the potentiometer','Du drehst das Potentiometer')} ${rotAct(d)}`:inst.act(d);
+    return {...base,type:`${TYPE_SK()} · ${t3('Vad gör visaren?','What does the needle do?','Was macht der Zeiger?')}`,
+      prompt:t3(`${act}. Vad händer med visaren på ${L}?`,`${act}. What happens to the needle of ${L}?`,`${act}. Was passiert mit dem Zeiger: ${L}?`),
+      draw:(p,mv)=>skFig(inst,p,mv,m,null),p0,mv:d,big:'three',
+      opts:W.map(o=>({...o,label:`${o.big} ${o.txt}`,ok:o.k===ans})),answer:W.find(o=>o.k===ans).txt,expl:inst.chain(d,m),
+      after(){ skAnim(this,p0,p1); }};
+  }
+  const p0=sp.p0, pt=sp.pt, w=sp.w, v0=m.fn(p0), d=pt>p0?1:-1, Wd=inst.W?inst.W():ROT(), low=v0<w[0];
+  const opts=[{dir:1,...Wd.plus},{dir:-1,...Wd.minus}].map(o=>({...o,label:`${o.big} ${o.txt}`,ok:o.dir===d}));
+  const q2=inst.rot?t3('Åt vilket håll ska du vrida för att få in visaren i fältet?','Which way should you turn to bring the needle into the zone?','In welche Richtung musst du drehen, damit der Zeiger ins Feld kommt?')
+                   :t3('Vad behöver hända för att få in visaren i fältet?','What needs to happen to bring the needle into the zone?','Was muss passieren, damit der Zeiger ins Feld kommt?');
+  return {...base,type:`${TYPE_SK()} · ${t3('Åt vilket håll?','Which way?','Welche Richtung?')}`,
+    prompt:t3(`${cap(L)} visar för ${low?'lite':'mycket'} – visaren ligger till ${low?'vänster':'höger'} om det gröna fältet. ${q2}`,
+              `${cap(L)} reads too ${low?'low':'high'} – the needle is to the ${low?'left':'right'} of the green zone. ${q2}`,
+              `Anzeige „${L}“ ist zu ${low?'niedrig':'hoch'} – der Zeiger steht ${low?'links':'rechts'} vom grünen Feld. ${q2}`),
+    draw:(p)=>skFig(inst,p,0,m,w),p0,mv:0,big:'two',opts,answer:opts.find(o=>o.ok).label,expl:inst.chain(d,m),
+    after(j){ skAnim(this,p0,opts[j].dir===d?pt:Math.max(0,Math.min(1,p0+opts[j].dir*.3))); }};
+}
+let ANIM=null;
+function skAnim(q,from,to){
+  if(ANIM) cancelAnimationFrame(ANIM);
+  const t0=performance.now(), fig=document.getElementById('figure');
+  const step=t=>{ const k=Math.min(1,(t-t0)/900), e=k<.5?2*k*k:1-(-2*k+2)**2/2;
+    if(!fig.isConnected || q!==window.__curQ) return; fig.innerHTML=q.draw(from+(to-from)*e,0); if(k<1) ANIM=requestAnimationFrame(step); else ANIM=null; };
+  ANIM=requestAnimationFrame(step);
+}
+function qSkruva(lvWant){
+  const L=lvWant||SET.lv, keys=Object.keys(CIRC).filter(k=>CIRC[k].lv<=L), exact=keys.filter(k=>CIRC[k].lv===L), others=keys.filter(k=>!exact.includes(k));
+  const key=(exact.length&&(!others.length||Math.random()<(L===4?.3:.7)))?pick(exact):pick(others);
+  for(let g=0;g<50;g++){
+    const inst=CIRC[key].make(), moving=inst.meters.filter(m=>!m.still), still=inst.meters.filter(m=>m.still);
+    if(inst.onlyWhat||Math.random()<.5){
+      for(let k=0;k<200;k++){ const m=(still.length&&Math.random()<.33)?pick(still):pick(moving), p0=rnd(.3,.7), d=pick([1,-1]), dv=m.fn(p0+d*.28)-m.fn(p0);
+        if(!m.still && Math.abs(dv)<m.span*.12) continue;
+        return skBuild({g:'sk',key:inst.key,v:inst.v,kind:'what',m:m.id,p0,d}); }
+    } else {
+      for(let k=0;k<300;k++){ const m=pick(moving), pt=rnd(.15,.85), p0=pt+pick([1,-1])*rnd(.3,.5); if(p0<.05||p0>.95) continue;
+        const vt=m.fn(pt), w=[vt-m.span*.07,vt+m.span*.07], v0=m.fn(p0); if(w[0]<0 || (v0>=w[0]-m.span*.1 && v0<=w[1]+m.span*.1)) continue;
+        return skBuild({g:'sk',key:inst.key,v:inst.v,kind:'dir',m:m.id,p0,pt,w}); }
+    }
+  }
+}
+
+/* ===================== FELSÖKNING ===================== */
+const GRADE=()=>({best:t3('skiljer åt flest av de möjliga felen','tells the most possible faults apart','unterscheidet die meisten möglichen Fehler'),ok:t3('skiljer bara åt en del av de möjliga felen','tells only some of the possible faults apart','unterscheidet nur einen Teil der möglichen Fehler'),bad:t3('ger samma värde vad felet än är – ingen ny information','gives the same value whatever the fault – no new information','zeigt bei jedem Fehler denselben Wert – keine neue Information')});
+const GI={best:'✓',ok:'~',bad:'✗'};
+const FS={
+ series:()=>({id:'series',
+  intro:t3('Batteriet, strömbrytaren, säkringen och lampan sitter i en seriekrets.','The battery, switch, fuse and lamp are connected in series.','Batterie, Schalter, Sicherung und Lampe sind in Reihe geschaltet.'),
+  symptoms:{off:{lv:1,text:t3('Strömbrytaren är tillslagen, men <b>lampan lyser inte</b>.','The switch is on, but <b>the lamp does not light</b>.','Der Schalter ist eingeschaltet, aber <b>die Lampe leuchtet nicht</b>.')},
+            weak:{lv:1,text:t3('Strömbrytaren är tillslagen, men <b>lampan lyser bara svagt</b>.','The switch is on, but <b>the lamp only glows dimly</b>.','Der Schalter ist eingeschaltet, aber <b>die Lampe leuchtet nur schwach</b>.')}},
+  fig:(ov='')=>svg('0 0 330 200',P('M50 40V82')+P('M36 82H64')+`<path d="M43 92H57" stroke-width="5"/>`+P('M50 92V160')+T(70,90,'4,5 V'.replace(',',DEC()))+T(32,78,'+','end',MU,12)
+    +P('M50 40H118')+dot(120,40)+P('M122 39L158 24')+dot(160,40)+P('M160 40H270V82')+lampC(270,98)+P('M270 113V160H186')+rH(126,160,60)+P('M126 160H50')+P('M140 160H172')
+    +T(140,18,t3('Strömbrytare','Switch','Schalter'),'middle',MU,10)+T(156,182,t3('Säkring','Fuse','Sicherung'),'middle',MU,10)+T(292,102,t3('Lampa','Lamp','Lampe'),'start',MU,10)+ov,420),
+  faults:[
+   {id:'lamp',sym:'off',label:t3('Lampan är trasig (glödtråden av)','The lamp is broken (filament gone)','Die Lampe ist kaputt (Glühdraht durch)'),expl:t3('Ingen ström går. Då blir det inget spänningsfall över de hela delarna, så <b>hela batterispänningen hamnar över avbrottet</b> – här över lampan.','No current flows, so there is no voltage drop across the intact parts. <b>The whole battery voltage appears across the break</b> – here across the lamp.','Es fließt kein Strom, also fällt an den intakten Teilen keine Spannung ab. <b>Die ganze Batteriespannung liegt an der Unterbrechung</b> – hier an der Lampe.')},
+   {id:'fuse',sym:'off',label:t3('Säkringen har gått','The fuse has blown','Die Sicherung ist durchgebrannt'),expl:t3('Ingen ström går, så <b>hela batterispänningen hamnar över avbrottet</b> – här över säkringen. Över lampan blir det 0 V.','No current flows, so <b>the whole battery voltage appears across the break</b> – here across the fuse. The lamp gets 0 V.','Es fließt kein Strom, also <b>liegt die ganze Batteriespannung an der Unterbrechung</b> – hier an der Sicherung. An der Lampe sind 0 V.')},
+   {id:'sw',sym:'off',label:t3('Strömbrytaren är trasig (sluter inte)','The switch is faulty (does not close)','Der Schalter ist defekt (schließt nicht)'),expl:t3('Ingen ström går, så <b>hela batterispänningen hamnar över avbrottet</b> – här över strömbrytaren.','No current flows, so <b>the whole battery voltage appears across the break</b> – here across the switch.','Es fließt kein Strom, also <b>liegt die ganze Batteriespannung an der Unterbrechung</b> – hier am Schalter.')},
+   {id:'dead',sym:'off',label:t3('Batteriet är helt urladdat','The battery is completely flat','Die Batterie ist völlig leer'),expl:t3('Batteriet ger ingen spänning alls, så alla mätningar visar 0 V – även över batteriet.','The battery gives no voltage at all, so every measurement shows 0 V – even across the battery.','Die Batterie liefert keine Spannung, also zeigen alle Messungen 0 V – auch an der Batterie.')},
+   {id:'low',sym:'weak',label:t3('Batteriet är nästan urladdat','The battery is almost flat','Die Batterie ist fast leer'),expl:t3('Batteriet ger bara ≈ 1,5 V i stället för 4,5 V. Lampan får för lite spänning och lyser svagt.','The battery only gives ≈ 1.5 V instead of 4.5 V. The lamp gets too little voltage and glows dimly.','Die Batterie liefert nur ≈ 1,5 V statt 4,5 V. Die Lampe bekommt zu wenig Spannung und leuchtet schwach.')},
+   {id:'bulb',sym:'weak',label:t3('Fel lampa (gjord för 12 V)','Wrong lamp (made for 12 V)','Falsche Lampe (für 12 V gebaut)'),expl:t3('Batteriet är bra och lampan får hela 4,5 V – men en 12 V-lampa behöver mer spänning för att lysa ordentligt.','The battery is fine and the lamp gets the full 4.5 V – but a 12 V lamp needs more voltage to light properly.','Die Batterie ist in Ordnung und die Lampe bekommt volle 4,5 V – aber eine 12-V-Lampe braucht mehr Spannung, um richtig zu leuchten.')},
+  ],
+  meas:[
+   {id:'mBat',instr:'V',label:t3('Voltmeter över batteriet','Voltmeter across the battery','Voltmeter an der Batterie'),short:t3('Voltmetern över batteriet','The voltmeter across the battery','Das Voltmeter an der Batterie'),normal:'4,5 V',box:[100,124],pts:[[50,70],[50,120]],
+    read:{lamp:['4,5 V','ok'],fuse:['4,5 V','ok'],sw:['4,5 V','ok'],dead:['0,0 V','0'],low:['1,5 V','lo'],bulb:['4,5 V','ok']}},
+   {id:'mLamp',instr:'V',label:t3('Voltmeter över lampan','Voltmeter across the lamp','Voltmeter an der Lampe'),short:t3('Voltmetern över lampan','The voltmeter across the lamp','Das Voltmeter an der Lampe'),normal:'4,5 V',box:[214,124],pts:[[270,82],[270,114]],
+    read:{lamp:['4,5 V','full'],fuse:['0,0 V','0'],sw:['0,0 V','0'],dead:['0,0 V','0'],low:['1,5 V','lo'],bulb:['4,5 V','ok']}},
+   {id:'mFuse',instr:'V',label:t3('Voltmeter över säkringen','Voltmeter across the fuse','Voltmeter an der Sicherung'),short:t3('Voltmetern över säkringen','The voltmeter across the fuse','Das Voltmeter an der Sicherung'),normal:'0,0 V',box:[156,128],pts:[[126,160],[186,160]],
+    read:{lamp:['0,0 V','0'],fuse:['4,5 V','full'],sw:['0,0 V','0'],dead:['0,0 V','0'],low:['0,0 V','0'],bulb:['0,0 V','0']}},
+   {id:'mSw',instr:'V',label:t3('Voltmeter över strömbrytaren','Voltmeter across the switch','Voltmeter am Schalter'),short:t3('Voltmetern över strömbrytaren','The voltmeter across the switch','Das Voltmeter am Schalter'),normal:'0,0 V',box:[200,72],pts:[[120,40],[160,40]],
+    read:{lamp:['0,0 V','0'],fuse:['0,0 V','0'],sw:['4,5 V','full'],dead:['0,0 V','0'],low:['0,0 V','0'],bulb:['0,0 V','0']}},
+   {id:'mI',instr:'A',label:t3('Amperemeter i kretsen','Ammeter in the circuit','Amperemeter im Stromkreis'),short:t3('Amperemetern i kretsen','The ammeter in the circuit','Das Amperemeter im Stromkreis'),normal:'≈ 300 mA',box:[96,184],pts:[[90,160]],
+    read:{lamp:['0 mA','0'],fuse:['0 mA','0'],sw:['0 mA','0'],dead:['0 mA','0'],low:['≈ 170 mA','low'],bulb:['≈ 110 mA','low']}},
+  ]}),
+ led:()=>({id:'led',
+  intro:t3('En lysdiod med förkopplingsmotstånd R = 470 Ω matas från ett 9 V-batteri. Den ska lysa med ≈ 15 mA.','An LED with a series resistor R = 470 Ω is fed from a 9 V battery. It should light with ≈ 15 mA.','Eine LED mit Vorwiderstand R = 470 Ω wird aus einer 9-V-Batterie gespeist. Sie soll mit ≈ 15 mA leuchten.'),
+  symptoms:{off:{lv:2,text:t3('Men <b>lysdioden lyser inte</b>.','But <b>the LED does not light</b>.','Aber <b>die LED leuchtet nicht</b>.')},weak:{lv:2,text:t3('Men <b>lysdioden lyser bara svagt</b>.','But <b>the LED only glows faintly</b>.','Aber <b>die LED leuchtet nur schwach</b>.')}},
+  fig:(ov='')=>svg('0 0 330 190',P('M50 40V82')+P('M36 82H64')+`<path d="M43 92H57" stroke-width="5"/>`+P('M50 92V150')+T(70,90,'9 V')+T(32,78,'+','end',MU,12)
+    +P('M50 40H110')+rH(110,40,60)+P('M170 40H270V80')+`<g transform="rotate(90 270 88)">`+ledH(262,88)+`</g>`+P('M270 103V150H50')
+    +T(140,24,'R 470 Ω','middle')+T(290,94,'LED','start')+ov,420),
+  faults:[
+   {id:'rev',sym:'off',label:t3('Lysdioden sitter bakvänd','The LED is reversed','Die LED ist verpolt'),expl:t3('Bakvänd spärrar lysdioden. Ingen ström går, så det blir inget spänningsfall över R – <b>hela 9 V ligger över lysdioden</b>.','Reversed, the LED blocks. No current flows, so there is no drop across R – <b>the full 9 V is across the LED</b>.','Verpolt sperrt die LED. Es fließt kein Strom, also fällt an R nichts ab – <b>die vollen 9 V liegen an der LED</b>.')},
+   {id:'ropen',sym:'off',label:t3('R har avbrott','R is open (broken)','R ist unterbrochen'),expl:t3('Avbrottet i R stoppar strömmen. Nästan hela matningen hamnar över avbrottet (≈ 7,5 V – lite stannar över lysdioden när voltmetern drar en liten ström), och lysdioden får 0 V.','The break in R stops the current. Almost the whole supply appears across the break (≈ 7.5 V – a little stays across the LED as the voltmeter draws a tiny current), and the LED gets 0 V.','Die Unterbrechung in R stoppt den Strom. Fast die ganze Versorgung liegt an der Unterbrechung (≈ 7,5 V – etwas bleibt an der LED, weil das Voltmeter einen winzigen Strom zieht), die LED bekommt 0 V.')},
+   {id:'short',sym:'off',label:t3('Lysdioden är kortsluten','The LED is short-circuited','Die LED ist kurzgeschlossen'),expl:t3('Strömmen går förbi lysdioden. Hela 9 V ligger över R och strömmen blir 9 V / 470 Ω ≈ 19 mA – men lysdioden får 0 V och lyser inte.','The current bypasses the LED. The full 9 V is across R and the current is 9 V / 470 Ω ≈ 19 mA – but the LED gets 0 V and stays dark.','Der Strom fließt an der LED vorbei. Die vollen 9 V liegen an R, der Strom ist 9 V / 470 Ω ≈ 19 mA – aber die LED bekommt 0 V und bleibt dunkel.')},
+   {id:'rbig',sym:'weak',label:t3('R är för stor (fel dimensionerad)','R is too large (wrong value)','R ist zu groß (falsch dimensioniert)'),expl:t3('Med t.ex. 4,7 kΩ i stället för 470 Ω blir strömmen bara ≈ 1,5 mA. Batteriet ger fulla 9 V, och nästan allt (≈ 7,2 V) ligger över R.','With e.g. 4.7 kΩ instead of 470 Ω the current is only ≈ 1.5 mA. The battery gives the full 9 V, and almost all of it (≈ 7.2 V) is across R.','Mit z. B. 4,7 kΩ statt 470 Ω ist der Strom nur ≈ 1,5 mA. Die Batterie liefert volle 9 V, fast alles (≈ 7,2 V) liegt an R.')},
+   {id:'blow',sym:'weak',label:t3('Batteriet är nästan urladdat','The battery is almost flat','Die Batterie ist fast leer'),expl:t3('Batteriet ger bara ≈ 3 V. Lysdioden tar sina ≈ 2 V och bara ≈ 1 V blir kvar över R, så strömmen blir liten (≈ 2 mA).','The battery only gives ≈ 3 V. The LED takes its ≈ 2 V and only ≈ 1 V is left across R, so the current is small (≈ 2 mA).','Die Batterie liefert nur ≈ 3 V. Die LED nimmt ihre ≈ 2 V, an R bleibt nur ≈ 1 V, also ist der Strom klein (≈ 2 mA).')},
+  ],
+  meas:[
+   {id:'mLED',instr:'V',label:t3('Voltmeter över lysdioden','Voltmeter across the LED','Voltmeter an der LED'),short:t3('Voltmetern över lysdioden','The voltmeter across the LED','Das Voltmeter an der LED'),normal:'≈ 2,0 V',box:[222,120],pts:[[270,80],[270,103]],
+    read:{rev:['9,0 V','full'],ropen:['0,0 V','0'],short:['0,0 V','0'],rbig:['1,8 V','fw'],blow:['2,0 V','fw']}},
+   {id:'mR',instr:'V',label:t3('Voltmeter över R','Voltmeter across R','Voltmeter an R'),short:t3('Voltmetern över R','The voltmeter across R','Das Voltmeter an R'),normal:'≈ 7,0 V',box:[140,76],pts:[[110,40],[170,40]],
+    read:{rev:['0,0 V','0'],ropen:['≈ 7,5 V','big'],short:['9,0 V','big'],rbig:['7,2 V','big'],blow:['1,0 V','small']}},
+   {id:'mI',instr:'A',label:t3('Amperemeter i kretsen','Ammeter in the circuit','Amperemeter im Stromkreis'),short:t3('Amperemetern i kretsen','The ammeter in the circuit','Das Amperemeter im Stromkreis'),normal:'≈ 15 mA',box:[160,176],pts:[[160,150]],
+    read:{rev:['0 mA','0'],ropen:['0 mA','0'],short:['19 mA','n'],rbig:['1,5 mA','low'],blow:['2,1 mA','low']}},
+   {id:'mBat',instr:'V',label:t3('Voltmeter över batteriet','Voltmeter across the battery','Voltmeter an der Batterie'),short:t3('Voltmetern över batteriet','The voltmeter across the battery','Das Voltmeter an der Batterie'),normal:'9,0 V',box:[100,124],pts:[[50,70],[50,120]],
+    read:{rev:['9,0 V','ok'],ropen:['9,0 V','ok'],short:['9,0 V','ok'],rbig:['9,0 V','ok'],blow:['3,0 V','lo']}},
+  ]}),
+ trans:()=>({id:'trans',
+  intro:t3('Transistorn Q1 ska fungera som brytare: när U<sub>in</sub> = 5 V ska den leda och tända lysdioden (≈ 18 mA).','Transistor Q1 should work as a switch: when V<sub>in</sub> = 5 V it should conduct and light the LED (≈ 18 mA).','Der Transistor Q1 soll als Schalter arbeiten: Bei U<sub>e</sub> = 5 V soll er leiten und die LED einschalten (≈ 18 mA).'),
+  symptoms:{off:{lv:3,text:t3('U<sub>in</sub> är 5 V, men <b>lysdioden lyser inte alls</b>.','V<sub>in</sub> is 5 V, but <b>the LED does not light at all</b>.','U<sub>e</sub> ist 5 V, aber <b>die LED leuchtet gar nicht</b>.')},weak:{lv:4,text:t3('U<sub>in</sub> är 5 V, men <b>lysdioden lyser bara svagt</b>.','V<sub>in</sub> is 5 V, but <b>the LED only glows faintly</b>.','U<sub>e</sub> ist 5 V, aber <b>die LED leuchtet nur schwach</b>.')}},
+  fig:(ov='')=>svg('0 0 330 230',term(200,12)+T(208,16,'+12 V')+P('M200 16V32')+rV(200,32,40)+P('M200 72V92')+ledV(200,92)+P('M200 107V124')+npnS(192,158)+gnd(200,192)
+    +term(18,158)+T(6,180,Uin()+' = 5 V')+P('M22 158H50')+rH(50,158,44)+P('M94 158H164')+T(72,144,sb('R','B')+' 4,7 kΩ'.replace(',',DEC()),'middle')+T(212,56,sb('R','C')+' 560 Ω')+T(226,103,'LED')+T(166,128,'Q1','end')
+    +tp(130,158,'TP1',0,-9,'middle')+tp(200,84,'TP3',-8,4,'end')+tp(200,124,'TP2',-8,4,'end')+ov,440),
+  faults:[
+   {id:'rbopen',sym:'off',label:t3('R<sub>B</sub> har avbrott','R<sub>B</sub> is open','R<sub>B</sub> ist unterbrochen'),expl:t3('Utan basström leder transistorn inte. Basen ligger på 0 V och ingen ström går genom R<sub>C</sub> och lysdioden. Kollektorn ligger därför högt (≈ 10 V).','Without base current the transistor does not conduct. The base is at 0 V and no current flows through R<sub>C</sub> and the LED, so the collector sits high (≈ 10 V).','Ohne Basisstrom leitet der Transistor nicht. Die Basis liegt auf 0 V, durch R<sub>C</sub> und die LED fließt kein Strom, daher liegt der Kollektor hoch (≈ 10 V).')},
+   {id:'ledrev',sym:'off',label:t3('Lysdioden sitter bakvänd','The LED is reversed','Die LED ist verpolt'),expl:t3('Basen får ström (0,7 V) och transistorn leder, men den bakvända lysdioden spärrar. Utan ström blir det inget spänningsfall över R<sub>C</sub>: hela 12 V ligger över lysdioden, och kollektorn ligger på ≈ 0 V.','The base gets current (0.7 V) and the transistor conducts, but the reversed LED blocks. With no current there is no drop across R<sub>C</sub>: the full 12 V is across the LED and the collector sits at ≈ 0 V.','Die Basis bekommt Strom (0,7 V) und der Transistor leitet, aber die verpolte LED sperrt. Ohne Strom fällt an R<sub>C</sub> nichts ab: die vollen 12 V liegen an der LED, der Kollektor liegt bei ≈ 0 V.')},
+   {id:'beopen',sym:'off',label:t3('Transistorn är trasig (avbrott bas–emitter)','The transistor is faulty (base–emitter open)','Der Transistor ist defekt (Basis–Emitter unterbrochen)'),expl:t3('Ingen basström kan gå, så det blir inget spänningsfall över R<sub>B</sub>: basen ligger på hela 5 V i stället för 0,7 V. Transistorn leder inte, så kollektorn ligger högt (≈ 10 V).','No base current can flow, so there is no drop across R<sub>B</sub>: the base sits at the full 5 V instead of 0.7 V. The transistor does not conduct, so the collector sits high (≈ 10 V).','Es kann kein Basisstrom fließen, also fällt an R<sub>B</sub> nichts ab: die Basis liegt auf vollen 5 V statt 0,7 V. Der Transistor leitet nicht, der Kollektor liegt hoch (≈ 10 V).')},
+   {id:'rcopen',sym:'off',label:t3('R<sub>C</sub> har avbrott','R<sub>C</sub> is open','R<sub>C</sub> ist unterbrochen'),expl:t3('Transistorn får basström och leder, så kollektorn ligger på ≈ 0 V – men ingen ström kommer igenom det trasiga motståndet. Över avbrottet i R<sub>C</sub> mäter man nästan hela matningen (≈ 10 V).','The transistor gets base current and conducts, so the collector sits at ≈ 0 V – but no current gets through the broken resistor. Across the break in R<sub>C</sub> you measure almost the whole supply (≈ 10 V).','Der Transistor bekommt Basisstrom und leitet, der Kollektor liegt bei ≈ 0 V – aber durch den defekten Widerstand kommt kein Strom. An der Unterbrechung in R<sub>C</sub> misst man fast die ganze Versorgung (≈ 10 V).')},
+   {id:'rbbig',sym:'weak',label:t3('R<sub>B</sub> är för stor (fel dimensionerad)','R<sub>B</sub> is too large (wrong value)','R<sub>B</sub> ist zu groß (falsch dimensioniert)'),expl:t3('Med t.ex. 470 kΩ i stället för 4,7 kΩ blir basströmmen bara ≈ 9 µA. Transistorn leder lite (I<sub>C</sub> ≈ β · I<sub>B</sub> ≈ 0,9 mA) men bottnar inte, så kollektorn ligger högt (≈ 9,5 V).','With e.g. 470 kΩ instead of 4.7 kΩ the base current is only ≈ 9 µA. The transistor conducts a little (I<sub>C</sub> ≈ β · I<sub>B</sub> ≈ 0.9 mA) but does not saturate, so the collector sits high (≈ 9.5 V).','Mit z. B. 470 kΩ statt 4,7 kΩ ist der Basisstrom nur ≈ 9 µA. Der Transistor leitet etwas (I<sub>C</sub> ≈ β · I<sub>B</sub> ≈ 0,9 mA), geht aber nicht in Sättigung, der Kollektor liegt hoch (≈ 9,5 V).')},
+   {id:'rcbig',sym:'weak',label:t3('R<sub>C</sub> är för stor (fel dimensionerad)','R<sub>C</sub> is too large (wrong value)','R<sub>C</sub> ist zu groß (falsch dimensioniert)'),expl:t3('Transistorn bottnar (U<sub>CE</sub> ≈ 0,1 V), men med t.ex. 5,6 kΩ i stället för 560 Ω begränsas strömmen till ≈ 1,8 mA. Över R<sub>C</sub> ligger lika mycket som vanligt (≈ 9,9 V) – det är strömmen som är för liten.','The transistor saturates (V<sub>CE</sub> ≈ 0.1 V), but with e.g. 5.6 kΩ instead of 560 Ω the current is limited to ≈ 1.8 mA. R<sub>C</sub> has as much voltage as usual (≈ 9.9 V) – it is the current that is too small.','Der Transistor geht in Sättigung (U<sub>CE</sub> ≈ 0,1 V), aber mit z. B. 5,6 kΩ statt 560 Ω wird der Strom auf ≈ 1,8 mA begrenzt. An R<sub>C</sub> liegt so viel wie sonst (≈ 9,9 V) – zu klein ist der Strom.')},
+   {id:'trev',sym:'weak',label:t3('Transistorn sitter bakvänd (kollektor och emitter förväxlade)','The transistor is reversed (collector and emitter swapped)','Der Transistor ist verdreht (Kollektor und Emitter vertauscht)'),expl:t3('En bakvänd bipolär transistor har mycket låg strömförstärkning (≈ 5 i stället för ≈ 100). Basströmmen är normal (≈ 0,9 mA), men kollektorströmmen blir bara ≈ 4,6 mA och U<sub>CE</sub> ligger på flera volt (≈ 7,4 V).','A reversed bipolar transistor has a very low current gain (≈ 5 instead of ≈ 100). The base current is normal (≈ 0.9 mA), but the collector current is only ≈ 4.6 mA and V<sub>CE</sub> is several volts (≈ 7.4 V).','Ein verdrehter Bipolartransistor hat eine sehr kleine Stromverstärkung (≈ 5 statt ≈ 100). Der Basisstrom ist normal (≈ 0,9 mA), der Kollektorstrom aber nur ≈ 4,6 mA, und U<sub>CE</sub> liegt bei mehreren Volt (≈ 7,4 V).')},
+  ],
+  meas:[
+   {id:'mB',instr:'V',label:t3('Voltmeter mellan basen (TP1) och jord','Voltmeter between the base (TP1) and ground','Voltmeter zwischen Basis (TP1) und Masse'),short:t3('Voltmetern mellan basen och jord','The voltmeter between base and ground','Das Voltmeter zwischen Basis und Masse'),normal:'≈ 0,7 V',box:[96,208],pts:[[130,158]],
+    read:{rbopen:['0,0 V','0'],ledrev:['0,7 V','on'],beopen:['5,0 V','5'],rcopen:['0,7 V','on'],rbbig:['0,6 V','on'],rcbig:['0,7 V','on'],trev:['0,7 V','on']}},
+   {id:'mCE',instr:'V',label:t3('Voltmeter mellan kollektorn (TP2) och jord','Voltmeter between the collector (TP2) and ground','Voltmeter zwischen Kollektor (TP2) und Masse'),short:t3('Voltmetern mellan kollektorn och jord','The voltmeter between collector and ground','Das Voltmeter zwischen Kollektor und Masse'),normal:t3('≈ 0,1 V (transistorn bottnar)','≈ 0.1 V (the transistor saturates)','≈ 0,1 V (Transistor in Sättigung)'),box:[274,128],pts:[[200,124]],
+    read:{rbopen:['≈ 10 V','hi'],ledrev:['0,1 V','lo'],beopen:['≈ 10 V','hi'],rcopen:['0,0 V','lo'],rbbig:['9,5 V','act'],rcbig:['0,1 V','lo'],trev:['7,4 V','act']}},
+   {id:'mRC',instr:'V',label:t3('Voltmeter över R<sub>C</sub> (mellan +12 V och TP3)','Voltmeter across R<sub>C</sub> (between +12 V and TP3)','Voltmeter an R<sub>C</sub> (zwischen +12 V und TP3)'),short:t3('Voltmetern över R<sub>C</sub>','The voltmeter across R<sub>C</sub>','Das Voltmeter an R<sub>C</sub>'),normal:'≈ 9,9 V',box:[274,50],pts:[[200,30],[200,84]],
+    read:{rbopen:['0,0 V','0'],ledrev:['0,0 V','0'],beopen:['0,0 V','0'],rcopen:['≈ 10 V','big'],rbbig:['0,5 V','small'],rcbig:['9,9 V','big'],trev:['2,6 V','small']}},
+   {id:'mLED',instr:'V',label:t3('Voltmeter över lysdioden (mellan TP3 och TP2)','Voltmeter across the LED (between TP3 and TP2)','Voltmeter an der LED (zwischen TP3 und TP2)'),short:t3('Voltmetern över lysdioden','The voltmeter across the LED','Das Voltmeter an der LED'),normal:'≈ 2,0 V',box:[274,92],pts:[[200,84],[200,124]],
+    read:{rbopen:['0,0 V','0'],ledrev:['12 V','12'],beopen:['0,0 V','0'],rcopen:['0,0 V','0'],rbbig:['1,8 V','fw'],rcbig:['1,9 V','fw'],trev:['2,0 V','fw']}},
+   {id:'mI',instr:'A',label:t3('Amperemeter i serie med lysdioden','Ammeter in series with the LED','Amperemeter in Reihe mit der LED'),short:t3('Amperemetern i serie med lysdioden','The ammeter in series with the LED','Das Amperemeter in Reihe mit der LED'),normal:'≈ 18 mA',box:[140,100],pts:[[200,116]],
+    read:{rbopen:['0 mA','0'],ledrev:['0 mA','0'],beopen:['0 mA','0'],rcopen:['0 mA','0'],rbbig:['0,9 mA','low'],rcbig:['1,8 mA','low'],trev:['4,6 mA','low']}},
+   {id:'mIB',instr:'A',label:t3('Amperemeter i serie med R<sub>B</sub> (basströmmen)','Ammeter in series with R<sub>B</sub> (base current)','Amperemeter in Reihe mit R<sub>B</sub> (Basisstrom)'),short:t3('Amperemetern i serie med R<sub>B</sub>','The ammeter in series with R<sub>B</sub>','Das Amperemeter in Reihe mit R<sub>B</sub>'),normal:'≈ 0,91 mA',box:[60,122],pts:[[112,158]],
+    read:{rbopen:['0 mA','0'],ledrev:['0,91 mA','n'],beopen:['0 mA','0'],rcopen:['0,91 mA','n'],rbbig:['0,009 mA','tiny'],rcbig:['0,91 mA','n'],trev:['0,91 mA','n']}},
+  ]}),
+ zener:()=>({id:'zener',
+  intro:t3('Zenerdioden ska hålla spänningen till sensorn (R<sub>L</sub>) stabil på 5,1 V.','The Zener diode should keep the voltage to the sensor (R<sub>L</sub>) stable at 5.1 V.','Die Z-Diode soll die Spannung am Sensor (R<sub>L</sub>) stabil auf 5,1 V halten.'),
+  symptoms:{bad:{lv:3,text:t3('Men <b>sensorn fungerar inte</b> – något är fel med matningen till den.','But <b>the sensor does not work</b> – something is wrong with its supply.','Aber <b>der Sensor funktioniert nicht</b> – mit seiner Versorgung stimmt etwas nicht.')}},
+  fig:(ov='')=>svg('0 0 330 195',term(20,30)+T(8,18,'+12 V')+P('M24 30H60')+rH(60,30,50)+P('M110 30H260')+dot(180,30)+P('M180 30V78')+zenV(180,78)+P('M180 93V150')+P('M260 30V70')+rV(260,70,40)+P('M260 110V150')
+    +P('M24 150H260')+term(20,150)+T(8,168,'0 V')+dot(180,150)+dot(140,150)+gnd(140,150)+T(85,18,sb('R','S')+' 220 Ω','middle')+T(194,90,'Z '+rd('5,1 V'))+T(272,86,sb('R','L')+' 1 kΩ')+T(272,100,'(sensor)')+tp(140,30,'TP1',0,-8,'middle')+ov,440),
+  faults:[
+   {id:'zrev',sym:'bad',label:t3('Zenerdioden sitter bakvänd','The Zener diode is reversed','Die Z-Diode ist verpolt'),expl:t3('Bakvänd leder zenerdioden i framriktningen som en vanlig diod, så utspänningen blir bara ≈ 0,7 V. Nästan hela matningen (11,3 V) ligger över R<sub>S</sub>.','Reversed, the Zener conducts forwards like an ordinary diode, so the output is only ≈ 0.7 V. Almost the whole supply (11.3 V) is across R<sub>S</sub>.','Verpolt leitet die Z-Diode in Durchlassrichtung wie eine normale Diode, der Ausgang ist nur ≈ 0,7 V. Fast die ganze Versorgung (11,3 V) liegt an R<sub>S</sub>.')},
+   {id:'zopen',sym:'bad',label:t3('Zenerdioden har avbrott','The Zener diode is open','Die Z-Diode ist unterbrochen'),expl:t3('Utan zenerdiod blir R<sub>S</sub> och R<sub>L</sub> en vanlig spänningsdelare: U = 12 · 1000 / 1220 ≈ 9,8 V – för högt för sensorn.','Without the Zener, R<sub>S</sub> and R<sub>L</sub> form an ordinary voltage divider: V = 12 · 1000 / 1220 ≈ 9.8 V – too high for the sensor.','Ohne Z-Diode bilden R<sub>S</sub> und R<sub>L</sub> einen normalen Spannungsteiler: U = 12 · 1000 / 1220 ≈ 9,8 V – zu hoch für den Sensor.')},
+   {id:'rsbig',sym:'bad',label:t3('R<sub>S</sub> är för stor (fel dimensionerad)','R<sub>S</sub> is too large (wrong value)','R<sub>S</sub> ist zu groß (falsch dimensioniert)'),expl:t3('Med t.ex. 2,2 kΩ räcker strömmen inte till både sensorn och zenerdioden. Zenerdioden slutar leda och spänningsdelaren ger U = 12 · 1000 / 3200 ≈ 3,8 V.','With e.g. 2.2 kΩ there is not enough current for both the sensor and the Zener. The Zener stops conducting and the divider gives V = 12 · 1000 / 3200 ≈ 3.8 V.','Mit z. B. 2,2 kΩ reicht der Strom nicht für Sensor und Z-Diode. Die Z-Diode hört auf zu leiten, der Teiler ergibt U = 12 · 1000 / 3200 ≈ 3,8 V.')},
+   {id:'zshort',sym:'bad',label:t3('Zenerdioden är kortsluten','The Zener diode is short-circuited','Die Z-Diode ist kurzgeschlossen'),expl:t3('En kortsluten zenerdiod drar utgången till 0 V. Hela matningen ligger över R<sub>S</sub>, och strömmen blir 12 V / 220 Ω ≈ 55 mA.','A shorted Zener pulls the output to 0 V. The whole supply is across R<sub>S</sub> and the current is 12 V / 220 Ω ≈ 55 mA.','Eine kurzgeschlossene Z-Diode zieht den Ausgang auf 0 V. Die ganze Versorgung liegt an R<sub>S</sub>, der Strom ist 12 V / 220 Ω ≈ 55 mA.')},
+  ],
+  meas:[
+   {id:'mU',instr:'V',label:t3('Voltmeter över sensorn (TP1 och jord)','Voltmeter across the sensor (TP1 and ground)','Voltmeter am Sensor (TP1 und Masse)'),short:t3('Voltmetern över sensorn','The voltmeter across the sensor','Das Voltmeter am Sensor'),normal:'5,1 V',box:[116,80],pts:[[140,30]],read:{zrev:['0,7 V','a'],zopen:['9,8 V','b'],rsbig:['3,8 V','c'],zshort:['0,0 V','d']}},
+   {id:'mRS',instr:'V',label:t3('Voltmeter över R<sub>S</sub>','Voltmeter across R<sub>S</sub>','Voltmeter an R<sub>S</sub>'),short:t3('Voltmetern över R<sub>S</sub>','The voltmeter across R<sub>S</sub>','Das Voltmeter an R<sub>S</sub>'),normal:'6,9 V',box:[85,62],pts:[[60,30],[110,30]],read:{zrev:['11,3 V','hi'],zopen:['2,2 V','lo'],rsbig:['8,2 V','mid'],zshort:['12,0 V','hi']}},
+   {id:'mIL',instr:'A',label:t3('Amperemeter i serie med sensorn','Ammeter in series with the sensor','Amperemeter in Reihe mit dem Sensor'),short:t3('Amperemetern i serie med sensorn','The ammeter in series with the sensor','Das Amperemeter in Reihe mit dem Sensor'),normal:'5,1 mA',box:[212,176],pts:[[260,128]],read:{zrev:['0,7 mA','a'],zopen:['9,8 mA','b'],rsbig:['3,8 mA','c'],zshort:['0 mA','d']}},
+   {id:'mIS',instr:'A',label:t3('Amperemeter mellan +12 V och R<sub>S</sub>','Ammeter between +12 V and R<sub>S</sub>','Amperemeter zwischen +12 V und R<sub>S</sub>'),short:t3('Amperemetern före R<sub>S</sub>','The ammeter before R<sub>S</sub>','Das Amperemeter vor R<sub>S</sub>'),normal:'31 mA',box:[46,62],pts:[[40,30]],read:{zrev:['51 mA','big'],zopen:['9,8 mA','small'],rsbig:['3,8 mA','small'],zshort:['55 mA','big']}},
+   {id:'mBat',instr:'V',label:t3('Voltmeter över matningen (+12 V och 0 V)','Voltmeter across the supply (+12 V and 0 V)','Voltmeter an der Versorgung (+12 V und 0 V)'),short:t3('Voltmetern över matningen','The voltmeter across the supply','Das Voltmeter an der Versorgung'),normal:'12 V',box:[62,114],pts:[[20,30],[20,150]],read:{zrev:['12,0 V','x'],zopen:['12,0 V','x'],rsbig:['12,0 V','x'],zshort:['12,0 V','x']}},
+  ]}),
+ opamp:()=>({id:'opamp',
+  intro:t3('Den icke-inverterande förstärkaren ska förstärka U<sub>in</sub> = 0,50 V elva gånger, så U<sub>ut</sub> ska bli 5,5 V. Matning ±12 V.','The non-inverting amplifier should amplify V<sub>in</sub> = 0.50 V eleven times, so V<sub>out</sub> should be 5.5 V. Supply ±12 V.','Der nichtinvertierende Verstärker soll U<sub>e</sub> = 0,50 V elffach verstärken, also soll U<sub>a</sub> 5,5 V sein. Versorgung ±12 V.'),
+  symptoms:{sat:{lv:4,text:t3('Men <b>U<sub>ut</sub> ligger fast på ≈ +11 V</b>.','But <b>V<sub>out</sub> is stuck at ≈ +11 V</b>.','Aber <b>U<sub>a</sub> hängt bei ≈ +11 V fest</b>.')},low:{lv:4,text:t3('Men <b>U<sub>ut</sub> blir bara ≈ 0,5 V</b> – ungefär samma som U<sub>in</sub>.','But <b>V<sub>out</sub> is only ≈ 0.5 V</b> – about the same as V<sub>in</sub>.','Aber <b>U<sub>a</sub> ist nur ≈ 0,5 V</b> – etwa gleich U<sub>e</sub>.')}},
+  fig:(ov='')=>svg('0 -4 275 182',TRI+P('M110 57H74M36 57H24V66M90 57V18H130M170 18H200V75M170 75H231M16 120H100V93H110')+rH(36,57,38)+rH(130,18,40)+dot(90,57)+dot(200,75)+gnd(24,66)+term(12,120)+term(235,75)
+    +T(55,46,'R1 1 kΩ','middle')+T(150,8,sb('R','f')+' 10 kΩ','middle')+T(4,112,Uin()+' = '+rd('0,50 V'))+T(250,92,Uut(),'end')+T(272,174,t3('Matning ±12 V','Supply ±12 V','Versorgung ±12 V'),'end',MU,10)
+    +tp(90,57,'TP1',6,14)+tp(100,106,'TP2',-6,4,'end')+tp(215,75,'TP3',0,-8,'middle')+ov,460),
+  faults:[
+   {id:'rfopen',sym:'sat',label:t3('R<sub>f</sub> har avbrott','R<sub>f</sub> is open','R<sub>f</sub> ist unterbrochen'),expl:t3('Utan R<sub>f</sub> finns ingen återkoppling. R1 drar minusingången till 0 V och op-ampen förstärker skillnaden 0,5 V så mycket att utgången mättas vid ≈ +11 V. Ingen ström går genom R1.','Without R<sub>f</sub> there is no feedback. R1 pulls the minus input to 0 V and the op-amp amplifies the 0.5 V difference so much that the output saturates at ≈ +11 V. No current flows through R1.','Ohne R<sub>f</sub> gibt es keine Rückkopplung. R1 zieht den Minuseingang auf 0 V, der OPV verstärkt die 0,5 V Differenz so stark, dass der Ausgang bei ≈ +11 V in Sättigung geht. Durch R1 fließt kein Strom.')},
+   {id:'r1short',sym:'sat',label:t3('R1 är kortsluten','R1 is short-circuited','R1 ist kurzgeschlossen'),expl:t3('Minusingången ligger direkt på jord, så återkopplingen kan inte höja den. Utgången mättas vid ≈ +11 V och driver 11 V / 10 kΩ ≈ 1,1 mA genom R<sub>f</sub> och kortslutningen.','The minus input is tied straight to ground, so the feedback cannot raise it. The output saturates at ≈ +11 V and drives 11 V / 10 kΩ ≈ 1.1 mA through R<sub>f</sub> and the short.','Der Minuseingang liegt direkt an Masse, die Rückkopplung kann ihn nicht anheben. Der Ausgang geht bei ≈ +11 V in Sättigung und treibt 11 V / 10 kΩ ≈ 1,1 mA durch R<sub>f</sub> und den Kurzschluss.')},
+   {id:'rfbig',sym:'sat',label:t3('R<sub>f</sub> är för stor (fel dimensionerad)','R<sub>f</sub> is too large (wrong value)','R<sub>f</sub> ist zu groß (falsch dimensioniert)'),expl:t3('Med t.ex. 100 kΩ blir A = 1 + 100/1 = 101, och 101 · 0,5 V går inte – utgången mättas. Återkopplingen finns kvar: U<sub>−</sub> = 11 · 1/101 ≈ 0,11 V och strömmen genom R1 ≈ 0,11 mA.','With e.g. 100 kΩ, A = 1 + 100/1 = 101, and 101 · 0.5 V is impossible – the output saturates. The feedback is still there: V<sub>−</sub> = 11 · 1/101 ≈ 0.11 V and the current through R1 ≈ 0.11 mA.','Mit z. B. 100 kΩ wird A = 1 + 100/1 = 101, und 101 · 0,5 V geht nicht – der Ausgang geht in Sättigung. Die Rückkopplung bleibt: U<sub>−</sub> = 11 · 1/101 ≈ 0,11 V, Strom durch R1 ≈ 0,11 mA.')},
+   {id:'r1open',sym:'low',label:t3('R1 har avbrott','R1 is open','R1 ist unterbrochen'),expl:t3('Utan R1 till jord går ingen ström genom R<sub>f</sub>, så det blir inget spänningsfall över den: U<sub>ut</sub> = U<sub>−</sub> = U<sub>+</sub> = 0,5 V. Kretsen har blivit en spänningsföljare (A = 1).','Without R1 to ground no current flows through R<sub>f</sub>, so there is no drop across it: V<sub>out</sub> = V<sub>−</sub> = V<sub>+</sub> = 0.5 V. The circuit has become a voltage follower (A = 1).','Ohne R1 nach Masse fließt kein Strom durch R<sub>f</sub>, also fällt an ihm nichts ab: U<sub>a</sub> = U<sub>−</sub> = U<sub>+</sub> = 0,5 V. Die Schaltung ist ein Spannungsfolger geworden (A = 1).')},
+   {id:'rfshort',sym:'low',label:t3('R<sub>f</sub> är kortsluten','R<sub>f</sub> is short-circuited','R<sub>f</sub> ist kurzgeschlossen'),expl:t3('Utgången är kopplad direkt till minusingången – en spänningsföljare med A = 1. Genom R1 går som vanligt 0,5 V / 1 kΩ = 0,5 mA, men över den kortslutna R<sub>f</sub> blir det 0 V.','The output is connected directly to the minus input – a voltage follower with A = 1. R1 carries the usual 0.5 V / 1 kΩ = 0.5 mA, but the shorted R<sub>f</sub> has 0 V across it.','Der Ausgang ist direkt mit dem Minuseingang verbunden – ein Spannungsfolger mit A = 1. Durch R1 fließen wie üblich 0,5 V / 1 kΩ = 0,5 mA, am kurzgeschlossenen R<sub>f</sub> liegen 0 V.')},
+   {id:'rfsmall',sym:'low',label:t3('R<sub>f</sub> är för liten (fel dimensionerad)','R<sub>f</sub> is too small (wrong value)','R<sub>f</sub> ist zu klein (falsch dimensioniert)'),expl:t3('Med t.ex. 100 Ω blir A = 1 + 0,1/1 = 1,1, så U<sub>ut</sub> ≈ 0,55 V. Över R<sub>f</sub> blir det bara ett litet spänningsfall (≈ 0,05 V).','With e.g. 100 Ω, A = 1 + 0.1/1 = 1.1, so V<sub>out</sub> ≈ 0.55 V. There is only a small drop across R<sub>f</sub> (≈ 0.05 V).','Mit z. B. 100 Ω wird A = 1 + 0,1/1 = 1,1, also U<sub>a</sub> ≈ 0,55 V. An R<sub>f</sub> fällt nur wenig ab (≈ 0,05 V).')},
+  ],
+  meas:[
+   {id:'mUm',instr:'V',label:t3('Voltmeter på minusingången (TP1) mot jord','Voltmeter at the minus input (TP1) to ground','Voltmeter am Minuseingang (TP1) gegen Masse'),short:t3('Voltmetern på minusingången','The voltmeter at the minus input','Das Voltmeter am Minuseingang'),normal:t3('0,50 V (= U<sub>+</sub>)','0.50 V (= V<sub>+</sub>)','0,50 V (= U<sub>+</sub>)'),box:[55,142],pts:[[90,57]],
+    read:{rfopen:['0,0 V','0'],r1short:['0,0 V','0'],rfbig:['0,11 V','low'],r1open:['0,50 V','u'],rfshort:['0,50 V','u'],rfsmall:['0,50 V','u']}},
+   {id:'mRf',instr:'V',label:t3('Voltmeter över R<sub>f</sub>','Voltmeter across R<sub>f</sub>','Voltmeter an R<sub>f</sub>'),short:t3('Voltmetern över R<sub>f</sub>','The voltmeter across R<sub>f</sub>','Das Voltmeter an R<sub>f</sub>'),normal:'5,0 V',box:[228,150],pts:[[130,18],[170,18]],
+    read:{rfopen:['11 V','hi'],r1short:['11 V','hi'],rfbig:['10,9 V','hi'],r1open:['0,0 V','0'],rfshort:['0,0 V','0'],rfsmall:['0,05 V','small']}},
+   {id:'mIR1',instr:'A',label:t3('Amperemeter i serie med R1','Ammeter in series with R1','Amperemeter in Reihe mit R1'),short:t3('Amperemetern i serie med R1','The ammeter in series with R1','Das Amperemeter in Reihe mit R1'),normal:'0,50 mA',box:[142,152],pts:[[30,57]],
+    read:{rfopen:['0 mA','0'],r1short:['1,1 mA','big'],rfbig:['0,11 mA','low'],r1open:['0 mA','0'],rfshort:['0,50 mA','n'],rfsmall:['0,50 mA','n']}},
+   {id:'mUp',instr:'V',label:t3('Voltmeter på plusingången (TP2) mot jord','Voltmeter at the plus input (TP2) to ground','Voltmeter am Pluseingang (TP2) gegen Masse'),short:t3('Voltmetern på plusingången','The voltmeter at the plus input','Das Voltmeter am Pluseingang'),normal:'0,50 V',box:[55,142],pts:[[100,106]],
+    read:{rfopen:['0,50 V','u'],r1short:['0,50 V','u'],rfbig:['0,50 V','u'],r1open:['0,50 V','u'],rfshort:['0,50 V','u'],rfsmall:['0,50 V','u']}},
+   {id:'mOut',instr:'V',label:t3('Voltmeter på utgången (TP3) mot jord','Voltmeter at the output (TP3) to ground','Voltmeter am Ausgang (TP3) gegen Masse'),short:t3('Voltmetern på utgången','The voltmeter at the output','Das Voltmeter am Ausgang'),normal:'5,5 V',box:[228,114],pts:[[215,75]],
+    read:{rfopen:['≈ 11 V','hi'],r1short:['≈ 11 V','hi'],rfbig:['≈ 11 V','hi'],r1open:['0,50 V','u'],rfshort:['0,50 V','u'],rfsmall:['0,55 V','u']}},
+  ]}),
+};
+const TYPE_FE=()=>t3('Felsökning','Troubleshooting','Fehlersuche');
+const insL=m=>`<span class="ins">${m.instr}</span><span>${m.label}</span>`;
+function feGroup(scn,fault){ return scn.faults.filter(f=>f.sym===fault.sym); }
+function feGrades(scn,fault){ const grp=feGroup(scn,fault), n=m=>new Set(grp.map(f=>m.read[f.id][1])).size, mx=Math.max(...scn.meas.map(n));
+  return Object.fromEntries(scn.meas.map(m=>[m.id,n(m)===mx?'best':n(m)>1?'ok':'bad'])); }
+function feStep1(sp){
+  const scn=FS[sp.scn](), fault=scn.faults.find(f=>f.id===sp.fault), G=feGrades(scn,fault), sym=scn.symptoms[fault.sym];
+  const offer=sp.offer.map(id=>scn.meas.find(m=>m.id===id)), GT=GRADE();
+  const bestM=offer.find(m=>G[m.id]==='best');
+  return {spec:sp,lv:sym.lv,type:`${TYPE_FE()} · ${t3('steg 1: välj mätning','step 1: choose a measurement','Schritt 1: Messung wählen')}`,
+    ctx:`${scn.intro} ${sym.text}`,prompt:t3('Du får göra en mätning. Vilken mätning hjälper dig mest att hitta felet?','You may make one measurement. Which measurement helps you most to find the fault?','Du darfst eine Messung machen. Welche Messung hilft dir am meisten, den Fehler zu finden?'),
+    fig:scn.fig(),wide:true,opts:offer.map(m=>({label:insL(m),name:m.label,ok:G[m.id]!=='bad',grade:G[m.id]})),answer:bestM.label,
+    expl:`<ul class="ml">${offer.map(m=>`<li><span class="g ${G[m.id]}">${GI[G[m.id]]}</span><span>${m.label} <span class="m">– ${GT[G[m.id]]}.</span></span></li>`).join('')}</ul>`,
+    then(j){ return feStep2({g:'fe2',scn:sp.scn,fault:sp.fault,m:offer[j].id,best:bestM.id}); }};
+}
+function feStep2(sp){
+  const scn=FS[sp.scn](), fault=scn.faults.find(f=>f.id===sp.fault), G=feGrades(scn,fault), sym=scn.symptoms[fault.sym];
+  const m=scn.meas.find(x=>x.id===sp.m), v=rd(m.read[fault.id][0]);
+  let use=m, ov=mbox(m,v), ctx=`${scn.intro} ${sym.text} `+t3(`${m.short} visar <b>${v}</b>.`,`${m.short} shows <b>${v}</b>.`,`${m.short} zeigt <b>${v}</b>.`);
+  if(G[m.id]==='bad'){ use=scn.meas.find(x=>x.id===sp.best)||scn.meas.find(x=>G[x.id]==='best'); const vb=rd(use.read[fault.id][0]);
+    ctx=`${scn.intro} ${sym.text} `+t3(`${m.short} visar ${v} – det skulle den visa vad felet än är. Du mäter därför också: ${use.label.charAt(0).toLowerCase()+use.label.slice(1)} visar <b>${vb}</b>.`,
+      `${m.short} shows ${v} – it would show that whatever the fault. So you also measure: ${use.label.charAt(0).toLowerCase()+use.label.slice(1)} shows <b>${vb}</b>.`,
+      `${m.short} zeigt ${v} – das würde es bei jedem Fehler zeigen. Deshalb misst du zusätzlich: ${use.label} zeigt <b>${vb}</b>.`); ov+=mbox(use,vb); }
+  const my=use.read[fault.id][1], grp=feGroup(scn,fault);
+  let opts=[fault,...grp.filter(f=>f!==fault && use.read[f.id][1]!==my)];
+  opts.push(...shuffle(scn.faults.filter(f=>f.sym!==fault.sym)).slice(0,Math.max(0,4-opts.length)));
+  opts=shuffle(opts.slice(0,4));
+  return {spec:sp,lv:sym.lv,type:`${TYPE_FE()} · ${t3('steg 2: hitta felet','step 2: find the fault','Schritt 2: Fehler finden')}`,ctx,
+    prompt:t3('Vilket fel stämmer med mätvärdet?','Which fault matches the reading?','Welcher Fehler passt zum Messwert?'),fig:scn.fig(ov),wide:true,
+    opts:opts.map(f=>({label:f.label,ok:f===fault})),answer:fault.label,
+    expl:`${fault.expl}<div class="calc">${t3(`${use.short} i en fungerande krets: ${rd(use.normal)}`,`${use.short} in a working circuit: ${rd(use.normal)}`,`${use.short} in einer intakten Schaltung: ${rd(use.normal)}`)}</div>`};
+}
+function qFel(lvWant){
+  const L=lvWant||SET.lv, pairs=[];
+  Object.keys(FS).forEach(k=>{ const s=FS[k](); Object.entries(s.symptoms).forEach(([sym,o])=>{ if(o.lv<=L) pairs.push({k,sym,lv:o.lv}); }); });
+  const ex=pairs.filter(p=>p.lv===L), oth=pairs.filter(p=>p.lv<L);
+  const pr=(ex.length&&(!oth.length||Math.random()<.7))?pick(ex):pick(oth);
+  const scn=FS[pr.k](), fault=pick(scn.faults.filter(f=>f.sym===pr.sym)), G=feGrades(scn,fault);
+  const best=shuffle(scn.meas.filter(m=>G[m.id]==='best')), bad=shuffle(scn.meas.filter(m=>G[m.id]==='bad'));
+  let offer=[best[0]]; if(bad.length) offer.push(bad[0]);
+  offer.push(...shuffle(scn.meas.filter(m=>!offer.includes(m))).slice(0,4-offer.length));
+  return feStep1({g:'fe',scn:pr.k,fault:fault.id,offer:shuffle(offer).map(m=>m.id)});
+}
+function rebuild(sp){ return sp.g==='sk'?skBuild(sp):sp.g==='fe'?feStep1(sp):feStep2(sp); }
+return {qSkruva,qFel,rebuild,CIRC,FS,feGrades};
+})();
+const qSkruva=KK2.qSkruva, qFel=KK2.qFel;
+MODES.skruva={title:'Skruva rätt',desc:'Vrid rätt och förutse mätaren – 10 snabba frågor',need:'a',
+  icon:()=>S(`<path d="M18 66A44 44 0 1 1 102 66"/><path d="M60 40L80 22" stroke-width="3.4"/><circle cx="60" cy="40" r="5" fill="currentColor"/><path d="M84 10A30 30 0 0 1 100 30" stroke-width="2.4"/>`),
+  build(){ return Array.from({length:10},()=>qSkruva()); }};
+MODES.fel={title:'Felsökning',desc:'Mät på rätt ställe och hitta felet – 5 kretsar i två steg',need:'a',
+  icon:()=>S(`<path d="M0 40H30M90 40H120"/><rect x="30" y="30" width="60" height="20"/><path d="M52 20L68 60" stroke-width="3.4"/>`),
+  build(){ return Array.from({length:5},()=>qFel()); }};
+ORDER.splice(ORDER.indexOf('net')+1,0,'skruva','fel');
 
 /* Missade-lagring */
 const MKEY='kk-missed'; let MEM_MISSED=[];
 function hashStr(s){ let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return (h>>>0).toString(36); }
-const qKey=q=>hashStr([q.type,q.prompt,q.answer,(q.fig||'').replace(/ph\d+/g,'')].join('|'));
+const qKey=q=>q.spec?hashStr(JSON.stringify(q.spec)):hashStr([q.type,q.prompt,q.answer,(q.fig||'').replace(/ph\d+/g,'')].join('|'));
 function loadMissed(){ try{ const v=localStorage.getItem(MKEY); return v?JSON.parse(v):MEM_MISSED.slice(); }catch(e){ return MEM_MISSED.slice(); } }
 function saveMissed(a){ MEM_MISSED=a.slice(); try{ localStorage.setItem(MKEY,JSON.stringify(a)); }catch(e){} }
-function addMissed(q){ const k=q._mk||qKey(q); const c=JSON.parse(JSON.stringify(q)); delete c._mk;
+function addMissed(q){ const k=q._mk||qKey(q); const c=q.spec?{spec:q.spec,type:q.type,prompt:q.prompt,answer:q.answer,expl:q.expl,lv:q.lv}:JSON.parse(JSON.stringify(q)); delete c._mk;
   const a=loadMissed().filter(x=>x.k!==k); a.push({k,q:c}); while(a.length>60) a.shift(); saveMissed(a); }
 function removeMissed(q){ const k=q._mk||qKey(q); saveMissed(loadMissed().filter(x=>x.k!==k)); }
 
 /* Tävling */
-const STAGES=[[1,'d'],[1,'a'],[2,'d'],[2,'a'],[3,'d'],[3,'a']], STAGE_LEN=5, MAX_MISS=10, GOAL_BONUS=50;
-const stageOf=k=> k<STAGES.length ? STAGES[k] : STAGES[4+(k%2)];
+const STAGES=[[1,'d'],[1,'a'],[2,'d'],[2,'a'],[3,'d'],[3,'a'],[4,'d'],[4,'a']], STAGE_LEN=5, MAX_MISS=10, GOAL_BONUS=50;
+const stageOf=k=> k<STAGES.length ? STAGES[k] : STAGES[6+(k%2)];
 const XR=()=>t3('Extrarunda','Extra round','Extrarunde');
 const stageName=k=>{ const [l,c]=stageOf(k); return `${k>=STAGES.length?XR()+' · ':''}${LEVELS[l].short} · ${c==='d'?t3('Digitalt','Digital','Digital'):t3('Analogt','Analogue','Analog')}`; };
 const stageTitle=k=> k>=STAGES.length ? `${XR()} ${k-STAGES.length+1}: ${stageName(k).replace(XR()+' · ','')}` : `${t3('Steg','Stage','Stufe')} ${k+1} ${t3('av','of','von')} ${STAGES.length}: ${stageName(k)}`;
@@ -1425,33 +1930,39 @@ function renderQ(){
   $('qtype').textContent=q.type;
   const ql=q.lv||SET.lv; $('lvbadge').className='lvbadge l'+ql; $('lvbadge').textContent=LEVELS[ql].short;
   $('prompt').innerHTML = q.preface ? `<span style="color:var(--muted);font-size:15px;display:block;margin-bottom:6px">${q.preface}</span>”${q.prompt}”` : q.prompt;
-  $('figure').classList.toggle('hidden',!q.fig);
-  $('figure').innerHTML=q.fig||'';
+  window.__curQ=q;
+  if(q.ctx) $('prompt').innerHTML=`<span class="ctx">${q.ctx}</span>`+$('prompt').innerHTML;
+  $('figure').classList.toggle('hidden',!q.fig&&!q.draw);
+  $('figure').classList.toggle('col',!!q.draw);
+  $('figure').innerHTML=q.draw?q.draw(q.p0,q.mv):(q.fig||'');
   $('figure').classList.toggle('wide',!!q.wide);
   $('cctable').classList.toggle('hidden',!q.cc);
   $('cctable').open=false;
   const opts=$('opts');
   opts.className='opts'+(q.sym?' grid':'');
   opts.innerHTML=q.opts.map((o,j)=>`<button class="opt${q.sym?' sym':''}" data-j="${j}"><span class="k">${'ABCD'[j]}</span>${q.sym?o.label:`<span>${o.label}</span>`}</button>`).join('');
+  if(q.big){ opts.className='opts '+q.big; opts.innerHTML=q.opts.map((o,j)=>`<button class="opt bigopt" data-j="${j}"><span class="bi">${o.big}</span><span>${o.txt}</span>${o.sub?`<small>${o.sub}</small>`:''}</button>`).join(''); }
   opts.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.j));
   $('feedback').className='feedback'; $('feedback').innerHTML='';
   $('next').classList.add('hidden');
 }
 function answer(j){
-  const q=st.qs[st.i], chosen=q.opts[j], ok=chosen.ok;
+  const q=st.qs[st.i], chosen=q.opts[j], ok=chosen.ok, grade=chosen.grade||(ok?'best':'bad');
   document.querySelectorAll('.opt').forEach((b,idx)=>{
-    b.disabled=true;
-    if(q.opts[idx].ok) b.classList.add('right');
-    else if(idx===j) b.classList.add('wrong');
+    b.disabled=true; const g=q.opts[idx].grade||(q.opts[idx].ok?'best':'bad');
+    if(g==='best') b.classList.add('right');
+    else if(idx===j) b.classList.add(grade==='ok'?'partial':'wrong');
     else b.classList.add('dim');
   });
-  if(ok){ st.streak++; st.bestStreak=Math.max(st.bestStreak,st.streak); st.score+=10+Math.min(st.streak-1,5)*2+(st.comp?(stageOf(st.comp.stage)[0]-1)*5:0);
+  if(q.then){ try{ st.qs.splice(st.i+1,0,q.then(j)); }catch(e){} }
+  if(q.after){ try{ q.after(j); }catch(e){} }
+  if(ok){ st.streak++; st.bestStreak=Math.max(st.bestStreak,st.streak); st.score+=Math.round((10+Math.min(st.streak-1,5)*2+(st.comp?(stageOf(st.comp.stage)[0]-1)*5:0))*(grade==='ok'?.5:1));
     if(st.k==='missed') removeMissed(q); }
-  else { st.streak=0; st.missed.push({q, your: q.sym?chosen.name:chosen.label}); addMissed(q); if(st.comp) st.comp.misses++; }
+  else { st.streak=0; st.missed.push({q, your: q.sym||chosen.name?chosen.name:chosen.label}); addMissed(q); if(st.comp) st.comp.misses++; }
   if(st.comp) st.comp.n++;
   const fb=$('feedback');
-  fb.className='feedback show '+(ok?'ok':'bad');
-  fb.innerHTML=`<b>${ok?pick(t3(['Rätt!','Snyggt!','Helt rätt!','Precis!'],['Correct!','Nice!','Spot on!','Exactly!'],['Richtig!','Super!','Genau richtig!','Exakt!'])):t3('Inte riktigt – rätt svar: ','Not quite – correct answer: ','Nicht ganz – richtige Antwort: ')+q.answer}</b>${q.expl}${!ok&&st.k!=='missed'?'<div style="margin-top:6px;font-size:13px;color:var(--muted)">'+t3('Frågan är sparad under Missade.','The question has been saved under Missed.','Die Frage wurde unter Fehler gespeichert.')+'</div>':''}`;
+  fb.className='feedback show '+(grade==='best'?'ok':grade==='ok'?'part':'bad');
+  fb.innerHTML=`<b>${grade==='ok'?t3('Godtagbart (halva poängen) – men bästa valet är: ','Acceptable (half points) – but the best choice is: ','Brauchbar (halbe Punkte) – aber am besten ist: ')+q.answer:ok?pick(t3(['Rätt!','Snyggt!','Helt rätt!','Precis!'],['Correct!','Nice!','Spot on!','Exactly!'],['Richtig!','Super!','Genau richtig!','Exakt!'])):t3('Inte riktigt – rätt svar: ','Not quite – correct answer: ','Nicht ganz – richtige Antwort: ')+q.answer}</b>${q.expl}${!ok&&st.k!=='missed'?'<div style="margin-top:6px;font-size:13px;color:var(--muted)">'+t3('Frågan är sparad under Missade.','The question has been saved under Missed.','Die Frage wurde unter Fehler gespeichert.')+'</div>':''}`;
   $('score').textContent=`${st.score} ${PTS()}`;
   $('streak').textContent=st.streak>=2?`🔥 ${st.streak} ${t3('i rad','in a row','in Folge')}`:'';
   if(st.comp) $('count').textContent=`${t3('Fråga','Question','Frage')} ${st.comp.n} · ❌ ${st.comp.misses}/${MAX_MISS}`;
@@ -1459,7 +1970,7 @@ function answer(j){
   const SR=t3('Se resultat','See results','Ergebnis ansehen'), NX=t3('Nästa →','Next →','Weiter →');
   nx.textContent = st.comp ? (st.comp.misses>=MAX_MISS ? SR : st.i===st.qs.length-1 ? t3('Nästa steg →','Next stage →','Nächste Stufe →') : NX)
                            : (st.i===st.qs.length-1 ? SR : NX);
-  if(st.comp && ok && st.comp.misses<MAX_MISS){ fb.className='feedback'; fb.innerHTML=''; $('next').onclick(); return; }
+  if(st.comp && grade==='best' && st.comp.misses<MAX_MISS){ fb.className='feedback'; fb.innerHTML=''; if(q.draw){ setTimeout(()=>{ if(st.qs[st.i]===q) $('next').onclick(); },1150); return; } $('next').onclick(); return; }
   nx.classList.remove('hidden');
 }
 $('next').onclick=()=>{
@@ -1794,7 +2305,7 @@ const TRF = {
 };
 
 const TRM = {
- comp:{en:['Competition','6 stages of 5 questions from grade 7–9 to 11–12 – max 10 misses'],de:['Wettbewerb','6 Stufen à 5 Fragen von Klasse 7–9 bis 11–12 – max. 10 Fehler']},
+ comp:{en:['Competition','8 stages of 5 questions from grade 7–9 to YRGO – max 10 misses'],de:['Wettbewerb','8 Stufen à 5 Fragen von Klasse 7–9 bis YRGO – max. 10 Fehler']},
  mix:{en:['Mixed','A bit of everything – 12 questions'],de:['Gemischt','Von allem etwas – 12 Fragen']},
  missed:{en:['Missed','Practise questions you got wrong'],de:['Fehler','Übe Fragen, die du falsch beantwortet hast']},
  sym:{en:['Symbols','Recognise circuit symbols'],de:['Symbole','Schaltzeichen erkennen']},
@@ -1803,7 +2314,9 @@ const TRM = {
  truth:{en:['Truth tables','Match gates to their tables – 8 questions',{1:'AND, OR and truth tables – 8 questions'}],de:['Wahrheitstabellen','Gatter ihren Tabellen zuordnen – 8 Fragen',{1:'UND, ODER und Wahrheitstabellen – 8 Fragen'}]},
  circ:{en:['Gate circuits','Work out circuits with several gates – 8 questions'],de:['Gatterschaltungen','Schaltungen mit mehreren Gattern berechnen – 8 Fragen']},
  num:{en:['Number systems',"Binary, hex, two's complement and shifts – 10 questions",{1:'4-bit binary numbers – 10 questions',2:'Binary and hexadecimal – 10 questions'}],de:['Zahlensysteme','Binär, Hex, Zweierkomplement und Schieben – 10 Fragen',{1:'Binärzahlen mit 4 Bit – 10 Fragen',2:'Binär und hexadezimal – 10 Fragen'}]},
- arith:{en:['Arithmetic circuits','Adders, counters and ALU – 10 questions'],de:['Rechenschaltungen','Addierer, Zähler und ALU – 10 Fragen']},
+ arith:{en:['Arithmetic circuits','Adders, counters and ALU – 10 questions',{3:'Adders and counters – 10 questions'}],de:['Rechenschaltungen','Addierer, Zähler und ALU – 10 Fragen',{3:'Addierer und Zähler – 10 Fragen'}]},
+ skruva:{en:['Turn it right','Turn the right way and predict the meter – 10 quick questions'],de:['Richtig drehen','Richtig drehen und die Anzeige vorhersagen – 10 schnelle Fragen']},
+ fel:{en:['Troubleshooting','Measure in the right place and find the fault – 5 circuits in two steps'],de:['Fehlersuche','An der richtigen Stelle messen und den Fehler finden – 5 Schaltungen in zwei Schritten']},
  net:{en:['Circuit calculation',"Ohm's law, power and equivalent values – 8 questions",{1:"Ohm's law and simple circuits – 8 questions"}],de:['Schaltungsberechnung','Ohmsches Gesetz, Leistung und Ersatzwerte – 8 Fragen',{1:'Ohmsches Gesetz und einfache Schaltungen – 8 Fragen'}]},
  opamp:{en:['Op-amp','Amplifiers, voltage follower and comparator – 8 questions'],de:['Operationsverstärker','Verstärker, Spannungsfolger und Komparator – 8 Fragen']},
  color:{en:['Colour code','Read resistor colour bands – 8 questions'],de:['Farbcode','Farbringe von Widerständen ablesen – 8 Fragen']},
@@ -1812,10 +2325,12 @@ const TRM = {
 const TRL = {
  en:{1:['Gr 7–9',"Lower secondary (grades 7–9): basic components, simple circuits, Ohm's law, AND/OR/NOT and 4-bit binary numbers."],
      2:['Gr 10','Grade 10: more components, all gates, colour codes, power, 8-bit binary and hex, and mixed circuits.'],
-     3:['Gr 11–12',"Grades 11–12: everything – flip-flops, two's complement, shift registers, adders, counters, ALU and harder circuits."]},
+     3:['Gr 11–12',"Grades 11–12: flip-flops, two's complement, shift registers, adders, counters, op-amps, troubleshooting transistor and Zener circuits, and harder circuits."],
+     4:['YRGO','Higher vocational education (YRGO): ALU, arithmetic shift, saturated op-amps, troubleshooting op-amp and transistor circuits, and real batteries with internal resistance – plus everything from the levels below.']},
  de:{1:['Kl. 7–9','Sekundarstufe I (Klasse 7–9): grundlegende Bauteile, einfache Schaltungen, ohmsches Gesetz, UND/ODER/NICHT und 4-Bit-Binärzahlen.'],
      2:['Kl. 10','Klasse 10: weitere Bauteile, alle Gatter, Farbcodes, Leistung, 8-Bit-Binär und Hex sowie gemischte Schaltungen.'],
-     3:['Kl. 11–12','Klasse 11–12: alles – Flipflops, Zweierkomplement, Schieberegister, Addierer, Zähler, ALU und schwierigere Schaltungen.']},
+     3:['Kl. 11–12','Klasse 11–12: Flipflops, Zweierkomplement, Schieberegister, Addierer, Zähler, OPV, Fehlersuche in Transistor- und Z-Dioden-Schaltungen und schwierigere Schaltungen.'],
+     4:['YRGO','Höhere Berufsbildung (YRGO): ALU, arithmetisches Schieben, übersteuerte OPV, Fehlersuche in OPV- und Transistorschaltungen und echte Batterien mit Innenwiderstand – plus alles aus den Stufen darunter.']},
 };
 const TRCOL = {en:['black','brown','red','orange','yellow','green','blue','violet','grey','white','gold'],de:['schwarz','braun','rot','orange','gelb','grün','blau','violett','grau','weiß','gold']};
 function colName(c){ const i = c===GOLD ? 10 : COL.indexOf(c); return LANG==='sv' || i<0 ? c[0] : TRCOL[LANG][i]; }
@@ -1831,7 +2346,7 @@ function installI18n(){
   Object.entries(MODES).forEach(([k,m])=>{ if(m._sv) return; m._sv={title:m.title,desc:m.desc,descLv:m.descLv,offText:m.offText};
     ['title','desc','descLv','offText'].forEach((f,i)=>Object.defineProperty(m,f,{configurable:true,enumerable:true,
       get(){ const o=TRM[k]; const v=(LANG!=='sv'&&o&&o[LANG])?o[LANG][i]:undefined; return v!=null?v:m._sv[f]; }})); });
-  [1,2,3].forEach(l=>{ const L=LEVELS[l]; if(L._sv) return; L._sv={short:L.short,info:L.info};
+  [1,2,3,4].forEach(l=>{ const L=LEVELS[l]; if(L._sv) return; L._sv={short:L.short,info:L.info};
     ['short','info'].forEach((f,i)=>Object.defineProperty(L,f,{configurable:true,enumerable:true,
       get(){ return LANG==='sv'?L._sv[f]:TRL[LANG][l][i]; }})); });
 }
@@ -1845,8 +2360,8 @@ const UI = {
  quit:['← Byt läge','← Change mode','← Modus wechseln'], quitNo:['Fortsätt spela','Keep playing','Weiterspielen'],
  cctable:['Visa färgkodstabell','Show colour code table','Farbcode-Tabelle anzeigen'],
  goalTitle:['I mål!','Finished!','Im Ziel!'],
- goalLead:['Du har klarat alla nivåer från Åk 7–9 till Gy 2–3.','You have completed every level from grade 7–9 to 11–12.','Du hast alle Stufen von Klasse 7–9 bis 11–12 geschafft.'],
- goalMore:['Fortsätt i extrarundor på Gy 2–3 och samla mer poäng tills missarna tar slut – eller avsluta här.','Carry on with extra rounds at grade 11–12 and collect more points until you run out of misses – or finish here.','Mach in Extrarunden auf Klasse 11–12 weiter und sammle Punkte, bis deine Fehler aufgebraucht sind – oder beende hier.'],
+ goalLead:['Du har klarat alla nivåer från Åk 7–9 till YRGO.','You have completed every level from grade 7–9 to YRGO.','Du hast alle Stufen von Klasse 7–9 bis YRGO geschafft.'],
+ goalMore:['Fortsätt i extrarundor på YRGO-nivå och samla mer poäng tills missarna tar slut – eller avsluta här.','Carry on with extra rounds at YRGO level and collect more points until you run out of misses – or finish here.','Mach in Extrarunden auf YRGO-Stufe weiter und sammle Punkte, bis deine Fehler aufgebraucht sind – oder beende hier.'],
  goalGo:['Extrarunda →','Extra round →','Extrarunde →'], goalEnd:['Avsluta','Finish','Beenden'],
  praiseLead:['När du svarar fel på en fråga sparas den här, så att du kan öva på den igen.','When you answer a question wrong, it is saved here so you can practise it again.','Wenn du eine Frage falsch beantwortest, wird sie hier gespeichert, damit du sie noch einmal üben kannst.'],
  back:['Tillbaka','Back','Zurück'], again:['Spela igen','Play again','Nochmal spielen'], menu:['Byt läge','Change mode','Modus wechseln'],
@@ -1885,9 +2400,9 @@ document.querySelectorAll('#segLang button').forEach(b=>b.onclick=()=>setLang(b.
 
 /* ---------- Direktlänkar (#tavling, #symboler-gy1-digitala, ?lage=tavling&niva=gy1) ---------- */
 const SLUG={tavling:'comp',blandat:'mix',missade:'missed',symboler:'sym',funktion:'func',bilder:'pic',sanningstabeller:'truth',grindkretsar:'circ',
-  talsystem:'num',raknekretsar:'arith',kretsberakning:'net',opamp:'opamp',fargkod:'color',fakta:'fact'};
+  talsystem:'num',raknekretsar:'arith',kretsberakning:'net',skruva:'skruva',skruvaratt:'skruva',felsokning:'fel',opamp:'opamp',fargkod:'color',fakta:'fact'};
 const RSLUG=Object.fromEntries(Object.entries(SLUG).map(([a,b])=>[b,a]));
-const LVSLUG={ak79:1,hogstadiet:1,gy1:2,gy23:3}, RLV={1:'ak79',2:'gy1',3:'gy23'};
+const LVSLUG={ak79:1,hogstadiet:1,gy1:2,gy23:3,yrgo:4,yh:4}, RLV={1:'ak79',2:'gy1',3:'gy23',4:'yrgo'};
 const CATSLUG={analoga:'a',analogt:'a',digitala:'d',digitalt:'d',alla:'all'}, RCAT={a:'analoga',d:'digitala',all:'alla'};
 const STYSLUG={ansi:'ansi',iec:'iec',bada:'mix'}, RSTY={ansi:'ansi',iec:'iec',mix:'bada'}, LANGSLUG={sv:'sv',svenska:'sv',swedish:'sv',en:'en',english:'en',engelska:'en',de:'de',deutsch:'de',german:'de',tyska:'de'};
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
@@ -1922,7 +2437,7 @@ function renderLinks(){
   const base=(()=>{ try{ return location.href.split('#')[0].split('?')[0]; }catch(e){ return ''; } })();
   $('links').innerHTML=`<p>${t3('Lägg till ett namn efter <b>#</b> sist i adressen för att öppna ett läge direkt. Nivå, komponenter, grindsymboler och språk kan läggas till med bindestreck.','Add a name after <b>#</b> at the end of the address to open a mode directly. Level, components, gate symbols and language can be added with hyphens.','Hänge einen Namen nach <b>#</b> an das Ende der Adresse, um einen Modus direkt zu öffnen. Stufe, Bauteile, Gattersymbole und Sprache können mit Bindestrichen ergänzt werden.')}</p>
   <div class="linkrows">${ORDER.map(k=>`<div><code>#${routeFor(k)}</code><span>${MODES[k].title}</span></div>`).join('')}</div>
-  <p>${t3('Ord att kombinera','Words to combine','Kombinierbare Wörter')}: <code>ak79</code> <code>gy1</code> <code>gy23</code> · <code>analoga</code> <code>digitala</code> <code>alla</code> · <code>ansi</code> <code>iec</code> <code>bada</code> · <code>sv</code> <code>en</code> <code>de</code><br>
+  <p>${t3('Ord att kombinera','Words to combine','Kombinierbare Wörter')}: <code>ak79</code> <code>gy1</code> <code>gy23</code> <code>yrgo</code> · <code>analoga</code> <code>digitala</code> <code>alla</code> · <code>ansi</code> <code>iec</code> <code>bada</code> · <code>sv</code> <code>en</code> <code>de</code><br>
   ${t3('Exempel','Example','Beispiel')}: <code>#grindkretsar-ak79-iec</code>, <code>#tavling-en</code>. ${t3('På en egen webbplats fungerar även','On your own website you can also use','Auf einer eigenen Website geht auch')} <code>?lage=tavling&amp;lang=de</code> ${t3('eller','or','oder')} <code>?lage=symboler&amp;niva=gy1&amp;komp=digitala</code>.</p>
   <button class="linkbtn" id="copyLink">${t3('Kopiera länk till Tävling','Copy link to Competition','Link zum Wettbewerb kopieren')}</button> <span id="copyMsg" style="font-size:13px;color:var(--muted)"></span>`;
   $('copyLink').onclick=async()=>{ const url=base+'#tavling'+(LANG!=='sv'?'-'+LANG:''); try{ await navigator.clipboard.writeText(url); $('copyMsg').textContent=t3('Kopierad!','Copied!','Kopiert!'); }catch(e){ $('copyMsg').textContent=url; } };
