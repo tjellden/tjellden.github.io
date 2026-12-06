@@ -781,6 +781,14 @@ function blk(center, ins, outs, csize=15){
   outs.forEach(p=>{ s+=`<path d="M86 ${p.y}H120"/>`+TXT(82,p.y+4,p.l,11,'end'); });
   return S(s);
 }
+/* Räknarsymbol för frågor: '0' på CLR och räknriktning (+/−) vid klockingången */
+function ctrQ(dir){
+  let s=`<rect x="34" y="4" width="52" height="72"/>`+TXT(60,22,'CTR4',13)
+    +`<path d="M14 38H34"/>`+`<text x="7" y="42.5" text-anchor="middle" font-size="12" font-family="JetBrains Mono,monospace" fill="#e0a458" stroke="none">0</text>`+TXT(38,42,'CLR',11,'start')
+    +`<path d="M0 64H34"/><path d="M34 58L43 64L34 70" stroke-width="2.2"/>`+TXT(47,69,dir>0?'+':'−',15,'start');
+  [['Q0',32],['Q1',44],['Q2',56],['Q3',68]].forEach(([l,y])=>{ s+=`<path d="M86 ${y}H120"/>`+TXT(82,y+4,l,11,'end'); });
+  return S(s);
+}
 const ALUSVG = S(`<polygon points="14,10 50,10 60,26 70,10 106,10 86,66 34,66"/><path d="M32 0V10M88 0V10M60 66V80M0 50H28"/>`
   +TXT(60,50,'ALU',15)+TXT(32,24,'A',11)+TXT(88,24,'B',11)+TXT(10,44,'OP',9));
 [
@@ -818,13 +826,16 @@ const ARQ = {
       `<div class="bignum" style="font-size:24px;text-align:right;line-height:1.5"><span style="color:var(--muted);font-size:15px">A = </span>${binN(A,4)}<br><span style="color:var(--muted);font-size:15px">B = </span>${binN(B,4)}</div>`,
       s,fill3(s,[A^B,A|B,s&15,s+1,s-1,s^2].filter(x=>x>=0&&x<32),()=>rint(2,30)),`${binN(s,5)} = ${s}`,
       `${A} + ${B} = ${s}. `+t3('Varje heladderare tar hand om en bitposition och skickar sin carry vidare till nästa.','Each full adder handles one bit position and passes its carry on to the next.','Jeder Volladdierer bearbeitet eine Bitstelle und gibt seinen Übertrag an den nächsten weiter.')+(s>15?t3(' Summan är större än 15, så carry ut (den femte biten) blir 1.',' The sum is greater than 15, so carry out (the fifth bit) becomes 1.',' Die Summe ist größer als 15, daher wird der Übertrag (das fünfte Bit) 1.'):''),lab); },
-  ctr(){ const up=Math.random()<.7, v=rint(0,15), n=rint(1,5), r=(v+(up?n:-n)+16)&15, lab=x=>`${monoN(x,4)} = ${x}`;
-    const wrap = up ? v+n>15 : v-n<0;
-    return mcq(t3('Räknare','Counter','Zähler'),t3(`En 4-bitars ${up?'uppräknare':'nedräknare'} står på ${binN(v,4)}. Vad visar den efter ${n} klockpuls${n>1?'er':''}?`,`A 4-bit ${up?'up':'down'} counter shows ${binN(v,4)}. What does it show after ${n} clock pulse${n>1?'s':''}?`,`Ein 4-Bit-${up?'Vorwärts':'Rückwärts'}zähler steht auf ${binN(v,4)}. Was zeigt er nach ${n} Taktimpuls${n>1?'en':''}?`),byId('ctr').svg,
-      r,fill3(r,[(r+1)&15,(r+15)&15,(v+(up?-n:n)+16)&15,(v<<1)&15],()=>rint(0,15)),`${binN(r,4)} = ${r}`,
-      `${v} ${up?'+':'−'} ${n} = ${v+(up?n:-n)}.${wrap?t3(` En 4-bitars räknare kan bara visa 0–15, så den slår runt: ${up?'efter 15 kommer 0':'efter 0 kommer 15'}. Resultatet blir ${r}.`,` A 4-bit counter can only show 0–15, so it wraps around: ${up?'after 15 comes 0':'after 0 comes 15'}. The result is ${r}.`,` Ein 4-Bit-Zähler kann nur 0–15 anzeigen, er läuft also über: ${up?'nach 15 kommt 0':'nach 0 kommt 15'}. Das Ergebnis ist ${r}.`):''}`,lab); },
+  ctr(){ const up=Math.random()<.6, v=rint(0,15), n=rint(1,4), r=(v+(up?n:-n)+16)&15, lab=x=>`${monoN(x,4)} = ${x}`;
+    const seq=[v]; for(let i=0;i<n;i++) seq.push((seq[i]+(up?1:15))&15);
+    const steps=seq.map(x=>binN(x,4)).join(' → ');
+    const note=`<span style="color:var(--muted);font-size:15px;display:block;margin-top:4px">${t3('+ vid klockingången betyder uppräkning, − betyder nedräkning.','+ at the clock input means counting up, − means counting down.','+ am Takteingang bedeutet Vorwärtszählen, − Rückwärtszählen.')}</span>`;
+    return mcq(t3('Räknare','Counter','Zähler'),t3(`En 4-bitars räknare står på ${binN(v,4)}. Vad visar den efter ${n} klockpuls${n>1?'er':''}?`,`A 4-bit counter shows ${binN(v,4)}. What does it show after ${n} clock pulse${n>1?'s':''}?`,`Ein 4-Bit-Zähler steht auf ${binN(v,4)}. Was zeigt er nach ${n} Taktimpuls${n>1?'en':''}?`)+note,ctrQ(up?1:-1),
+      r,fill3(r,[(v+(up?-n:n)+16)&15,(r+1)&15,(r+15)&15,(v<<1)&15],()=>rint(0,15)),`${binN(r,4)} = ${r}`,
+      t3(`CLR = 0, så räknaren nollställs inte. Tecknet ${up?'+':'−'} vid klockingången betyder att den räknar ${up?'upp':'ned'} ett steg per puls:`,`CLR = 0, so the counter is not cleared. The ${up?'+':'−'} sign at the clock input means it counts ${up?'up':'down'} one step per pulse:`,`CLR = 0, der Zähler wird also nicht gelöscht. Das ${up?'+':'−'} am Takteingang bedeutet, dass er pro Impuls einen Schritt ${up?'vorwärts':'rückwärts'} zählt:`)
+      +`<div class="calc">${steps}</div>`+((up?v+n>15:v-n<0)?t3(`En 4-bitars räknare kan bara visa 0–15, så den slår runt: ${up?'efter 1111 (15) kommer 0000':'efter 0000 kommer 1111 (15)'}.`,`A 4-bit counter can only show 0–15, so it wraps around: ${up?'after 1111 (15) comes 0000':'after 0000 comes 1111 (15)'}.`,`Ein 4-Bit-Zähler kann nur 0–15 anzeigen und läuft über: ${up?'nach 1111 (15) kommt 0000':'nach 0000 kommt 1111 (15)'}.`):''),lab); },
   freq(){ const f=pick([1e6,8e6,16e3,32768,4e6]), k=rint(0,3), r=f/Math.pow(2,k+1);
-    return mcq(t3('Räknare','Counter','Zähler'),t3(`En binärräknare klockas med ${fmtHz(f)}. Vilken frekvens har utgången Q${k}?`,`A binary counter is clocked at ${fmtHz(f)}. What is the frequency at output Q${k}?`,`Ein Binärzähler wird mit ${fmtHz(f)} getaktet. Welche Frequenz hat der Ausgang Q${k}?`),byId('ctr').svg,
+    return mcq(t3('Räknare','Counter','Zähler'),t3(`En binärräknare klockas med ${fmtHz(f)}. Vilken frekvens har utgången Q${k}?`,`A binary counter is clocked at ${fmtHz(f)}. What is the frequency at output Q${k}?`,`Ein Binärzähler wird mit ${fmtHz(f)} getaktet. Welche Frequenz hat der Ausgang Q${k}?`),ctrQ(1),
       fmtHz(r),fill3(fmtHz(r),[fmtHz(f/Math.pow(2,k)),fmtHz(f/Math.pow(2,k+2)),fmtHz(f/(k+1)/2),fmtHz(f/Math.pow(2,k+3))],()=>fmtHz(f/Math.pow(2,rint(0,6)))),fmtHz(r),
       t3(`Varje steg i räknaren halverar frekvensen. Q0 får f/2, Q1 f/4 och så vidare. Q${k} får alltså f/${Math.pow(2,k+1)} = ${fmtHz(r)}.`,`Each counter stage halves the frequency. Q0 gets f/2, Q1 f/4 and so on. So Q${k} gets f/${Math.pow(2,k+1)} = ${fmtHz(r)}.`,`Jede Zählerstufe halbiert die Frequenz. Q0 hat f/2, Q1 f/4 und so weiter. Q${k} hat also f/${Math.pow(2,k+1)} = ${fmtHz(r)}.`)); },
   bits(){ const N=pick([7,9,15,31,59,99,255,1000]), b=Math.ceil(Math.log2(N+1));
@@ -1676,7 +1687,7 @@ const FS={
   symptoms:{off:{lv:1,text:t3('Strömbrytaren är tillslagen, men <b>lampan lyser inte</b>.','The switch is on, but <b>the lamp does not light</b>.','Der Schalter ist eingeschaltet, aber <b>die Lampe leuchtet nicht</b>.')},
             weak:{lv:1,text:t3('Strömbrytaren är tillslagen, men <b>lampan lyser bara svagt</b>.','The switch is on, but <b>the lamp only glows dimly</b>.','Der Schalter ist eingeschaltet, aber <b>die Lampe leuchtet nur schwach</b>.')}},
   fig:(ov='')=>svg('0 0 330 200',P('M50 40V82')+P('M36 82H64')+`<path d="M43 92H57" stroke-width="5"/>`+P('M50 92V160')+T(70,90,'4,5 V'.replace(',',DEC()))+T(32,78,'+','end',MU,12)
-    +P('M50 40H118')+dot(120,40)+P('M122 39L158 24')+dot(160,40)+P('M160 40H270V82')+lampC(270,98)+P('M270 113V160H186')+rH(126,160,60)+P('M126 160H50')+P('M140 160H172')
+    +P('M50 40H118')+dot(120,40)+P('M120 40L163 36.5')+dot(160,40)+P('M160 40H270V82')+lampC(270,98)+P('M270 113V160H186')+rH(126,160,60)+P('M126 160H50')+P('M140 160H172')
     +T(140,18,t3('Strömbrytare','Switch','Schalter'),'middle',MU,10)+T(156,182,t3('Säkring','Fuse','Sicherung'),'middle',MU,10)+T(292,102,t3('Lampa','Lamp','Lampe'),'start',MU,10)+ov,420),
   faults:[
    {id:'lamp',sym:'off',label:t3('Lampan är trasig (glödtråden av)','The lamp is broken (filament gone)','Die Lampe ist kaputt (Glühdraht durch)'),expl:t3('Ingen ström går. Då blir det inget spänningsfall över de hela delarna, så <b>hela batterispänningen hamnar över avbrottet</b> – här över lampan.','No current flows, so there is no voltage drop across the intact parts. <b>The whole battery voltage appears across the break</b> – here across the lamp.','Es fließt kein Strom, also fällt an den intakten Teilen keine Spannung ab. <b>Die ganze Batteriespannung liegt an der Unterbrechung</b> – hier an der Lampe.')},
