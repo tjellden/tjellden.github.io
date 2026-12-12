@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Blockflöjt</title>
+<meta name="claude:search" content="En spelbar sopranblockflöjt i C för pekskärm, byggd för iPad. Ljudet kommer från en fysikalisk modell. Flöjten står lodrätt och är ritad i trä. Bakom den rullar en notrulle med en rad per hål och en luftrad, och svarta och vita cirklar visar vilka hål som ska vara öppna eller stängda. Man kan redigera cirklarna, välja färdiga låtar som Blinka lilla stjärna, Broder Jakob och Glädjens hymn eller skriva en egen låt och spela upp den. Påminner om en pianorulle eller en stegsekvenserare.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lugn och varm, som ett instrument som ligger i sitt fodral bredvid ett notställ
+   IDEA: en pianorulle för blockflöjt, där flöjten själv är läshuvudet
+   PICTURE: en lodrät träflöjt, och bakom den rullar rader med svarta och vita grepp förbi
+   COLOUR and TYPE: sammetsgrönt, päronträ, elfenben och svart för grepp, korall för det som låter nu; Figtree
+   LAYOUT: transport överst, flöjt och rulle fyller mitten, tonknappar och reglage nedanför */
+:root{color-scheme:dark;--bg:#1d3a2e;--bg2:#13281f;--ink:#f4ecdf;--mut:#a9c2b4;--acc:#ff8a65;--line:rgba(244,236,223,.14)}
+:root[data-theme=light]{--bg:#24473a;--bg2:#183429}
+*{box-sizing:border-box;min-width:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 30% 45%,var(--bg),var(--bg2));color:var(--ink);font:15px/1.4 Figtree,system-ui,sans-serif;overflow:hidden;touch-action:none}
+button,select{font:600 15px Figtree,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.28);border:1.5px solid rgba(244,236,223,.22);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#2b1209}
+button:disabled{opacity:.45}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:44px;width:clamp(120px,16vw,200px);touch-action:none;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#7fb79c var(--p,50%),rgba(0,0,0,.4) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#f4ecdf;margin-top:-10px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:rgba(0,0,0,.4)}
+input[type=range]::-moz-range-progress{height:10px;border-radius:5px;background:#7fb79c}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#f4ecdf}
+input[type=range]:disabled{opacity:.7}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:8px 12px;padding:10px max(2vw,12px) 8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+h1{margin:0 4px 0 0;font-size:22px;line-height:1.05;font-weight:800}
+.pri{background:var(--acc);border-color:var(--acc);color:#2b1209;display:inline-flex;align-items:center;gap:8px;min-width:112px;justify-content:center}
+.pri svg{width:16px;height:16px}
+.mic{display:inline-flex;align-items:center;gap:6px;padding:0 12px}.mic svg{width:16px;height:16px}
+.lab{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px;font-weight:600}
+.lab output{color:var(--ink);font-variant-numeric:tabular-nums;width:4.3em;white-space:nowrap;display:inline-block}
+.note{margin-left:auto;display:flex;align-items:center;gap:12px;flex:none}
+.nn{font-size:30px;font-weight:800;width:2.9ch;text-align:right;line-height:1;white-space:nowrap;overflow:hidden}
+.ni{color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;width:8.6em;overflow:hidden}
+.tuner{width:80px;flex:none}
+.scale{position:relative;height:18px;border-radius:6px;background:rgba(0,0,0,.3);overflow:hidden}
+.scale::before{content:"";position:absolute;left:50%;top:3px;bottom:3px;width:2px;margin-left:-1px;background:rgba(244,236,223,.5)}
+.needle{position:absolute;top:3px;bottom:3px;width:6px;margin-left:-3px;left:50%;border-radius:3px;background:var(--acc);transition:left .08s linear,opacity .2s}
+</style>
+<header class="top">
+  <h1>Blockflöjt</h1>
+  <select id="song" aria-label="Låt"></select>
+  <button class="pri" id="play"></button>
+  <button id="practice" aria-pressed="false" class="mic"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" fill="currentColor"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>Öva</button>
+  <button id="rew">Till början</button>
+  <label class="lab">Tempo <input type="range" id="tempo" min="40" max="160" step="2" style="width:clamp(72px,6.6vw,120px)"> <output id="tempoo"></output></label>
+  <div class="note" aria-live="polite">
+    <div class="tuner" aria-hidden="true"><div class="scale"><div class="needle" id="needle" style="opacity:0"></div></div></div>
+    <div class="nn" id="nn">–</div>
+    <div class="ni" id="ni">Ingen ton</div>
+  </div>
+</header>
+
+<style>
+.stage{position:relative;flex:1;min-height:0;overflow:hidden}
+#roll{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#flute{position:absolute;top:0;pointer-events:none;overflow:visible;filter:drop-shadow(7px 10px 9px rgba(0,0,0,.5))}
+#flute .hole{pointer-events:all;cursor:pointer}
+.hole .cap,.hole .capS{transition:opacity .04s}
+.hole.open .cap,.hole.open .capS,.hole.half .cap,.hole.half .capS{opacity:0}
+.hole .capH{opacity:0}.hole.half .capH{opacity:1}
+.hole.open .pit,.hole.half .pit{stroke:var(--acc);stroke-width:2.5}
+.pbar{position:absolute;right:12px;top:8px;display:none;align-items:center;gap:12px;background:#0f2019;border:1.5px solid var(--acc);border-radius:14px;padding:6px 8px 6px 14px;z-index:3}
+.pbar.on{display:flex}
+.seg{display:flex;background:rgba(0,0,0,.3);border-radius:10px;padding:3px}
+.seg button{min-height:36px;border:0;background:none;padding:0 12px;font-size:14px;border-radius:8px}
+.seg button[aria-pressed=true]{background:#f4ecdf;color:#14251d}
+.meter{width:70px;height:10px;border-radius:5px;background:rgba(0,0,0,.4);overflow:hidden}.meter i{display:block;height:100%;width:0;background:#7fb79c}
+.heard{font-size:14px;color:var(--mut);white-space:nowrap}.heard b{color:var(--ink);font-size:18px}
+.wait{font-size:14px;font-weight:600;color:#2b1209;background:var(--acc);border-radius:8px;padding:6px 10px;white-space:nowrap}
+.selbar{position:absolute;display:none;gap:6px;z-index:3}
+.selbar.on{display:flex}
+.selbar button{min-height:40px;padding:0 12px;background:#2a1d16;border-color:var(--acc)}
+.toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#0d1c15;border:1px solid var(--line);padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+.toast.on{opacity:1}
+</style>
+<main class="stage" id="stage">
+  <canvas id="roll" aria-label="Notrulle: en rad per hål och en luftrad. Svart cirkel betyder öppet hål, vit cirkel betyder stängt."></canvas>
+  <svg id="flute" xmlns="http://www.w3.org/2000/svg" aria-label="Blockflöjt"></svg>
+  <div class="pbar" id="pbar" aria-live="polite"><span class="lab">Mikrofon</span><div class="meter"><i id="lvl"></i></div><span class="heard">Hör <b id="heard">–</b></span><div class="seg" role="group" aria-label="Takt"><button id="pmFixed" aria-pressed="false">Fast tempo</button><button id="pmWait" aria-pressed="true">Väntar på mig</button></div><span class="wait" id="waitfor">Spela A</span></div>
+  <div class="selbar" id="selbar"><button id="selcopy">Kopiera</button><button id="seldel">Ta bort</button><button id="seldone">Klar</button></div>
+  <div class="toast" id="toast" role="status"></div>
+</main>
+
+<style>
+.bot{padding:8px max(2vw,12px) 10px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;border-top:1px solid var(--line);background:rgba(0,0,0,.14)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.keys{display:flex;gap:4px;flex-wrap:wrap}
+.keys button{min-width:44px;padding:0 8px}
+.mix{display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.legend{flex-basis:100%;margin:0;color:var(--mut);font-size:13px}
+.legend .ver{white-space:nowrap;color:var(--ink);font-weight:600;margin-left:6px}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:4px;border:1px solid rgba(244,236,223,.5)}
+</style>
+<footer class="bot">
+  <div class="tools">
+    <span class="lab">Skriv in ton</span>
+    <div class="keys" id="keys"></div>
+    <select id="len" aria-label="Tonlängd"></select>
+    <button id="erase" aria-pressed="false">Sudda</button>
+    <button id="undo">Ångra</button>
+    <button id="reset"></button>
+  </div>
+  <div class="mix">
+    <label class="lab">Volym <input type="range" id="vol" min="0" max="1000"> <output id="volo"></output></label>
+    <label class="lab">Luftflöde <input type="range" id="air" min="0" max="1000"> <output id="airo"></output></label>
+    <button id="pinch" aria-pressed="false">Nypt tumhål</button>
+    <div class="lab">Grepp <div class="seg" id="grip" role="group" aria-label="Greppsystem"><button data-g="auto">Gissa</button><button data-g="barock">Barock</button><button data-g="tysk">Tyskt</button></div></div>
+  </div>
+  <p class="legend"><i style="background:#151212"></i>öppet hål &nbsp; <i style="background:#f3eadb"></i>stängt hål. Tryck på en cirkel för att byta, dra den för att flytta och dra i högerkanten för att förlänga. Tryck på en tom plats för att lägga till en cirkel. Håll fingret på en ton för att markera hela tonen och ändra längden, flytta, byta, kopiera eller ta bort den. Dra luftbandet uppåt eller nedåt för att blåsa hårdare eller mjukare. <span class="ver">Re-Lab · version 13</span></p>
+</footer>
+
+<style>
+.start{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,25,18,.85);z-index:9}
+.start button{font:800 22px Figtree,system-ui,sans-serif;padding:20px 38px;min-height:64px;border-radius:99px;border:0;background:#d9a96c;color:#2b170a;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.start p{color:var(--mut);text-align:center;margin:14px 0 0;font-size:14px}
+</style>
+<div class="start" id="start"><div><button id="go">Tryck för att börja</button><p id="sp">Ljudet startar när du trycker.<br>Hörs inget? Kontrollera iPadens volym.</p></div></div>
+
+<script type='text/plain' id='wsrc'>// Physical model of a soprano recorder: jet-drive + digital waveguide bore with tone holes.
+// Shared by AudioWorklet, ScriptProcessor fallback and offline Node tests.
+class Delay {
+  constructor(n) { let s = 1; while (s < n + 4) s <<= 1; this.b = new Float32Array(s); this.m = s - 1; this.w = 0; }
+  read(d) { const p = this.w - d, i = Math.floor(p), f = p - i, b = this.b, m = this.m;
+    return b[i & m] + f * (b[(i + 1) & m] - b[i & m]); }
+  write(x) { this.w = (this.w + 1) & this.m; this.b[this.w] = x; }
+}
+class RecorderModel {
+  constructor(fsOut, geo) {
+    this.OS = fsOut < 60000 ? 2 : 1;
+    this.fs = fsOut * this.OS;
+    this.c = 343;
+    this.geo = geo || RecorderModel.GEO;
+    const g = this.geo;
+    // junctions: thumb,1..7 (8 junctions), each with list of sub-holes
+    this.J = g.x.length;
+    const pos = [0, ...g.x, g.L];
+    this.seg = [];
+    for (let i = 0; i < pos.length - 1; i++) {
+      const d = (pos[i + 1] - pos[i]) / this.c * this.fs;
+      this.seg.push({ d, R: new Delay(d + 2), L: new Delay(d + 2), ro: 0, lo: 0 });
+    }
+    // hole cutoff (rad/s) when fully open: c b^2 / (2 a^2 te)
+    this.wc = g.holes.map(hs => hs.map(h => this.c * h.b * h.b / (2 * h.a * h.a * (h.t + 1.5 * h.b))));
+    this.open = g.holes.map(hs => hs.map(() => 0));   // target 0..1
+    this.openS = g.holes.map(hs => hs.map(() => 0));  // smoothed
+    this.hy = new Float32Array(this.J);
+    this.ha = new Float32Array(this.J);
+    // end reflections
+    this.mY = 0; this.eY = 0;
+    this.mA = 1 - Math.exp(-2 * Math.PI * g.mouthLP / this.fs);
+    this.eA = 1 - Math.exp(-2 * Math.PI * g.endLP / this.fs);
+    // jet
+    this.jet = new Delay(Math.ceil(0.004 * this.fs));
+    this.P = 0; this.Pt = 0; this.vol = 0.7;
+    this.jY = 0; this.jY2 = 0; this.jY3 = 0; this.hL1 = 0; this.hL2 = 0; this.jA = 1 - Math.exp(-2 * Math.PI * g.jetLP / this.fs);
+    this.sY = 0; this.sA = 1 - Math.exp(-2 * Math.PI * g.srcLP / this.fs);
+    this.kickN = 0; this.kickL = 1; this.kickA = 0; this.qLP = 0; this.qA = 1 - Math.exp(-2 * Math.PI * 40 / this.fs);
+    this.qPrev = 0; this.out0 = 0; this.vDC = 0; this.vPrev = 0;
+    this.nz = 12345; this.nLP = 0; this.nLP2 = 0;
+    this.radPrev = 0; this.hp = 0; this.rA = 1 - Math.exp(-2 * Math.PI * (g.radHP || 250) / this.fs);
+    this.ps = 1 - Math.exp(-1 / (0.012 * this.fs));   // pressure smoothing
+    this.os = 1 - Math.exp(-1 / (0.006 * this.fs));   // finger smoothing
+    // pitch tracking
+    this.zc = 0; this.lastZ = -1; this.periodAcc = 0; this.periodN = 0; this.prevY = 0; this.env = 0; this.t = 0;
+    this.decY = 0;
+  }
+  kick(a) { this.kickL = this.kickN = Math.round(0.0012 * this.fs); this.kickA = a; }
+  setHoles(arr) { // arr: per junction array of 0..1 open
+    for (let j = 0; j < this.J; j++) for (let k = 0; k < this.open[j].length; k++) this.open[j][k] = arr[j][k];
+  }
+  rnd() { this.nz = (this.nz * 1664525 + 1013904223) >>> 0; return this.nz / 2147483648 - 1; }
+  stepInternal() {
+    const g = this.geo, S = this.seg, n = S.length;
+    for (let i = 0; i < n; i++) { const s = S[i]; s.ro = s.R.read(s.d); s.lo = s.L.read(s.d); }
+    // breath pressure & jet
+    this.P += this.ps * (this.Pt - this.P);
+    const P = this.P > 0 ? this.P : 0;
+    const Uj = Math.sqrt(2 * P / 1.2);
+    // turbulence noise (lowpassed), grows with jet velocity
+    const wn = this.rnd();
+    this.nLP += 0.25 * (wn - this.nLP);
+    const turb = this.nLP * g.noise * Uj / 25;
+    // acoustic velocity at window (outgoing - incoming)
+    const pin = S[0].lo;
+    let v = this.out0 - pin;
+    this.vDC += 0.0005 * (v - this.vDC); v -= this.vDC;
+    this.jet.write(v + turb);
+    const tau = Uj > 0.3 ? Math.min(g.W / (g.conv * Uj) * this.fs, this.jet.m - 3) : this.jet.m - 3;
+    let vd = this.jet.read(tau);
+    this.jA = 1 - Math.exp(-2 * Math.PI * Math.min(g.jetF * Uj + 50, 8000) / this.fs);
+    this.jY += this.jA * (vd - this.jY); this.jY2 += this.jA * (this.jY - this.jY2); this.jY3 += this.jA * (this.jY2 - this.jY3); vd = this.jY3;
+    const hA = 1 - Math.exp(-2 * Math.PI * g.jetH * Uj / this.fs);
+    this.hL1 += hA * (vd - this.hL1); vd -= this.hL1; this.hL2 += hA * (vd - this.hL2); vd -= this.hL2;
+    const ujn = Uj / 25;
+    const ramp = Uj * Uj / (Uj * Uj + g.uj0 * g.uj0);
+    const kb = g.beta ? Math.pow(20 / Math.max(Uj, 4), g.beta) : 1;
+    const q = Math.tanh(g.k * kb * ramp * vd / Math.max(ujn, 0.05) + g.off);
+    const qf = ujn * q; // jet volume flow into the pipe (mean + oscillating part)
+    this.qLP += this.qA * (qf - this.qLP);
+    let src = g.G * ((qf - this.qPrev) * (96000 / this.fs) + (g.lam || 0) * (qf - this.qLP)) + turb * 0.02 * ujn;
+    if (this.kickN > 0) { const ph = 1 - this.kickN / this.kickL; src += this.kickA * Math.sin(Math.PI * ph); this.kickN--; }
+    this.sY += this.sA * (src - this.sY); src = this.sY;
+    this.qPrev = qf;
+    // mouth (window) reflection: open end, inverted lowpass
+    this.mY += this.mA * (pin - this.mY);
+    const out0 = -g.mouthR * this.mY + src;
+    this.out0 = out0;
+    S[0].R.write(out0);
+    // tone hole junctions
+    for (let j = 0; j < this.J; j++) {
+      let wsum = 0, rsum = 0; const os = this.openS[j], o = this.open[j], wc = this.wc[j];
+      for (let k = 0; k < os.length; k++) {
+        const ok = (os[k] += this.os * (o[k] - os[k]));
+        if (ok > 0.01) { const ak = wc[k] * ok * ok; wsum += ak; rsum += ak * (g.rho0 + g.rhoV * (1 - ok) / ok); }
+      }
+      const a = S[j].ro, b = S[j + 1].lo, s = a + b;
+      let w = 0;
+      if (wsum > 1) {
+        const rr = 1 + 2 * rsum / wsum, p = wsum * rr;
+        const al = 1 - Math.exp(-p / this.fs); this.hy[j] += al * (s - this.hy[j]); w = -this.hy[j] / rr;
+      } else this.hy[j] = 0;
+      S[j].L.write(b + w);
+      S[j + 1].R.write(a + w);
+      this.ha[j] = w;
+    }
+    // foot end
+    const e = S[n - 1].ro;
+    this.eY += this.eA * (e - this.eY);
+    S[n - 1].L.write(-g.endR * this.eY);
+    // radiated sound: mostly window flow derivative + foot + holes
+    let rad = v + 0.5 * (e + this.eY * -g.endR);
+    for (let j = 0; j < this.J; j++) rad -= 0.6 * this.ha[j];
+    this.radPrev += this.rA * (rad - this.radPrev); const y = rad - this.radPrev;
+    return { y, v };
+  }
+  process(out, N) {
+    for (let i = 0; i < N; i++) {
+      let acc = 0;
+      for (let o = 0; o < this.OS; o++) { const r = this.stepInternal(); acc += r.y; }
+      let y = acc / this.OS * this.geo.outGain;
+      // breath noise to listener
+      this.nLP2 += 0.5 * (this.rnd() - this.nLP2);
+      y +=this.nLP2 * 0.004 * Math.sqrt(Math.max(this.P, 0)) / 20;
+      // pitch tracker on lowpassed signal
+      this.decY += 0.08 * (y - this.decY);
+      const z = this.decY;
+      this.env = Math.max(Math.abs(z), this.env * 0.9995);
+      if (this.prevY < 0 && z >= 0) {
+        const tz = this.t - z / (z - this.prevY);
+        if (this.lastZ >= 0) { const p = tz - this.lastZ; if (p > 8) { this.periodAcc += p; this.periodN++; } }
+        this.lastZ = tz;
+      }
+      this.prevY = z; this.t++;
+      out[i] = Math.tanh(y * this.vol);
+    }
+  }
+}
+RecorderModel.GEO = null; // set by geometry file
+// Autocorrelation pitch estimate on a buffer (returns {f, rms})
+function analyzePitch(buf, fs) {
+  const N = buf.length; let e = 0; for (let i = 0; i < N; i++) e += buf[i] * buf[i];
+  const rms = Math.sqrt(e / N); if (rms < 0.004) return { f: 0, rms };
+  const minL = Math.floor(fs / 4200), maxL = Math.ceil(fs / 220), r = new Float32Array(maxL + 2);
+  let gmax = 0;
+  for (let L = minL - 1; L <= maxL + 1; L++) { let s = 0; for (let i = 0; i + L < N; i++) s += buf[i] * buf[i + L]; r[L] = s / (N - L); if (L >= minL && L <= maxL && r[L] > gmax) gmax = r[L]; }
+  if (gmax < 0.3 * e / N) return { f: 0, rms };
+  for (let L = minL; L <= maxL; L++) if (r[L] > 0.86 * gmax && r[L] >= r[L - 1] && r[L] >= r[L + 1]) {
+    const a = r[L - 1], b = r[L], c = r[L + 1], d = 0.5 * (a - c) / (a - 2 * b + c || 1);
+    return { f: fs / (L + d), rms };
+  }
+  return { f: 0, rms };
+}
+RecorderModel.GEO = {"x":[0.097,0.10944,0.13464,0.15113,0.17561,0.18996,0.2116,0.23874],"L":0.28439,"holes":[[{"a":0.0059331,"b":0.002,"t":0.0035}],[{"a":0.0058476,"b":0.0018,"t":0.0035}],[{"a":0.0056743,"b":0.0023,"t":0.0035}],[{"a":0.005561,"b":0.0022,"t":0.0035}],[{"a":0.0053927,"b":0.0022,"t":0.0035}],[{"a":0.005294,"b":0.0025,"t":0.0035}],[{"a":0.0051452,"b":0.002,"t":0.0035},{"a":0.0051452,"b":0.0014,"t":0.0035}],[{"a":0.0049587,"b":0.0018,"t":0.0035},{"a":0.0049587,"b":0.0013,"t":0.0035}]],"W":0.0049,"conv":0.5876,"k":8.95,"jetLP":2500,"jetF":66.25,"jetH":11.69,"uj0":0.9556,"off":0.2,"G":0.6457,"noise":0.056,"lam":0,"srcLP":16715,"rho0":0.03,"rhoV":2,"mouthR":0.922,"mouthLP":5996,"endR":0.97,"endLP":2387,"outGain":0.6};
+// Breath with tonguing, score sequencer, pitch analyser, engine (worklet + fallback)
+class Breath {
+  // Tongue: armed after a short silence, fires when breath reaches speaking pressure
+  constructor(m, fs) { this.m = m; this.fs = fs; this.target = 0; this.tongue = 0; this.quiet = fs; }
+  set(P) { this.target = P; }
+  tick(n) {
+    const T = this.target;
+    if (T < 40) this.quiet += n;
+    if (this.quiet > 0.03 * this.fs && T >= 110) {
+      this.quiet = 0; this.tongue = Math.floor(0.02 * this.fs);
+      this.m.P = T; this.m.kick(0.12 * Math.sqrt(T / 300));
+    }
+    if (T >= 40) this.quiet = Math.min(this.quiet, 0);
+    if (this.tongue > 0) { this.m.Pt = T * 1.25; this.tongue -= n; } else this.m.Pt = T;
+  }
+}
+// score: {lanes:[10 arrays of {s,l,v}], air:[{s,l,p}]}; v = open amount (1 open, 0 closed)
+function evalScore(sc, b) {
+  const L = sc.lanes;
+  const v = j => { const a = L[j]; for (let i = 0; i < a.length; i++) { const g = a[i]; if (b >= g.s && b < g.s + g.l) return g.v; } return 0; };
+  let P = 0; const A = sc.air;
+  for (let i = 0; i < A.length; i++) { const g = A[i]; if (b >= g.s && b < g.s + g.l) { P = g.p; break; } }
+  return { holes: [[v(0)], [v(1)], [v(2)], [v(3)], [v(4)], [v(5)], [v(6), v(7)], [v(8), v(9)]], P };
+}
+class Analyser {
+  constructor(fs) { this.fs = fs; this.buf = new Float32Array(2048); this.i = 0; this.cnt = 0; this.dec = 0; this.lp = 0; }
+  push(out, n, cb) {
+    for (let k = 0; k < n; k++) {
+      this.lp += 0.5 * (out[k] - this.lp);
+      if ((this.dec++ & 1) === 0) { this.buf[this.i] = this.lp; this.i = (this.i + 1) & 2047; }
+    }
+    this.cnt += n;
+    if (this.cnt >= this.fs * 0.08) {
+      this.cnt = 0;
+      const lin = new Float32Array(2048);
+      for (let k = 0; k < 2048; k++) lin[k] = this.buf[(this.i + k) & 2047];
+      cb(analyzePitch(lin, this.fs / 2));
+    }
+  }
+}
+class Engine {
+  constructor(fs) {
+    this.m = new RecorderModel(fs, RecorderModel.GEO);
+    this.br = new Breath(this.m, fs); this.an = new Analyser(fs);
+    this.score = null; this.play = null;
+    this.manH = [[0], [0], [0], [0], [0], [0], [0, 0], [0, 0]]; this.manP = 0;
+  }
+  msg(d) {
+    if (d.holes) this.manH = d.holes;
+    if (d.P !== undefined) this.manP = d.P;
+    if (d.vol !== undefined) this.m.vol = d.vol;
+    if (d.score) this.score = d.score;
+    if (d.play) this.play = d.play;
+    if (d.stop) this.play = null;
+  }
+  render(o, n, t, cb) {
+    if (this.play && this.score) {
+      const p = this.play, st = evalScore(this.score, p.beat0 + (t - p.t0) * p.bpm / 60);
+      this.m.setHoles(st.holes); this.br.set(st.P);
+    } else { this.m.setHoles(this.manH); this.br.set(this.manP); }
+    this.br.tick(n);
+    this.m.process(o, n);
+    this.an.push(o, n, cb);
+  }
+}
+if (typeof AudioWorkletProcessor !== 'undefined') {
+  class RecorderProcessor extends AudioWorkletProcessor {
+    constructor() {
+      super();
+      this.e = new Engine(sampleRate);
+      this.port.onmessage = ev => this.e.msg(ev.data);
+    }
+    process(inputs, outputs) {
+      const out = outputs[0], o = out[0];
+      this.e.render(o, o.length, currentTime, r => this.port.postMessage(r));
+      for (let c = 1; c < out.length; c++) out[c].set(o);
+      return true;
+    }
+  }
+  registerProcessor('recorder', RecorderProcessor);
+}
+</script>
+<script>
+// Physical model of a soprano recorder: jet-drive + digital waveguide bore with tone holes.
+// Shared by AudioWorklet, ScriptProcessor fallback and offline Node tests.
+class Delay {
+  constructor(n) { let s = 1; while (s < n + 4) s <<= 1; this.b = new Float32Array(s); this.m = s - 1; this.w = 0; }
+  read(d) { const p = this.w - d, i = Math.floor(p), f = p - i, b = this.b, m = this.m;
+    return b[i & m] + f * (b[(i + 1) & m] - b[i & m]); }
+  write(x) { this.w = (this.w + 1) & this.m; this.b[this.w] = x; }
+}
+class RecorderModel {
+  constructor(fsOut, geo) {
+    this.OS = fsOut < 60000 ? 2 : 1;
+    this.fs = fsOut * this.OS;
+    this.c = 343;
+    this.geo = geo || RecorderModel.GEO;
+    const g = this.geo;
+    // junctions: thumb,1..7 (8 junctions), each with list of sub-holes
+    this.J = g.x.length;
+    const pos = [0, ...g.x, g.L];
+    this.seg = [];
+    for (let i = 0; i < pos.length - 1; i++) {
+      const d = (pos[i + 1] - pos[i]) / this.c * this.fs;
+      this.seg.push({ d, R: new Delay(d + 2), L: new Delay(d + 2), ro: 0, lo: 0 });
+    }
+    // hole cutoff (rad/s) when fully open: c b^2 / (2 a^2 te)
+    this.wc = g.holes.map(hs => hs.map(h => this.c * h.b * h.b / (2 * h.a * h.a * (h.t + 1.5 * h.b))));
+    this.open = g.holes.map(hs => hs.map(() => 0));   // target 0..1
+    this.openS = g.holes.map(hs => hs.map(() => 0));  // smoothed
+    this.hy = new Float32Array(this.J);
+    this.ha = new Float32Array(this.J);
+    // end reflections
+    this.mY = 0; this.eY = 0;
+    this.mA = 1 - Math.exp(-2 * Math.PI * g.mouthLP / this.fs);
+    this.eA = 1 - Math.exp(-2 * Math.PI * g.endLP / this.fs);
+    // jet
+    this.jet = new Delay(Math.ceil(0.004 * this.fs));
+    this.P = 0; this.Pt = 0; this.vol = 0.7;
+    this.jY = 0; this.jY2 = 0; this.jY3 = 0; this.hL1 = 0; this.hL2 = 0; this.jA = 1 - Math.exp(-2 * Math.PI * g.jetLP / this.fs);
+    this.sY = 0; this.sA = 1 - Math.exp(-2 * Math.PI * g.srcLP / this.fs);
+    this.kickN = 0; this.kickL = 1; this.kickA = 0; this.qLP = 0; this.qA = 1 - Math.exp(-2 * Math.PI * 40 / this.fs);
+    this.qPrev = 0; this.out0 = 0; this.vDC = 0; this.vPrev = 0;
+    this.nz = 12345; this.nLP = 0; this.nLP2 = 0;
+    this.radPrev = 0; this.hp = 0; this.rA = 1 - Math.exp(-2 * Math.PI * (g.radHP || 250) / this.fs);
+    this.ps = 1 - Math.exp(-1 / (0.012 * this.fs));   // pressure smoothing
+    this.os = 1 - Math.exp(-1 / (0.006 * this.fs));   // finger smoothing
+    // pitch tracking
+    this.zc = 0; this.lastZ = -1; this.periodAcc = 0; this.periodN = 0; this.prevY = 0; this.env = 0; this.t = 0;
+    this.decY = 0;
+  }
+  kick(a) { this.kickL = this.kickN = Math.round(0.0012 * this.fs); this.kickA = a; }
+  setHoles(arr) { // arr: per junction array of 0..1 open
+    for (let j = 0; j < this.J; j++) for (let k = 0; k < this.open[j].length; k++) this.open[j][k] = arr[j][k];
+  }
+  rnd() { this.nz = (this.nz * 1664525 + 1013904223) >>> 0; return this.nz / 2147483648 - 1; }
+  stepInternal() {
+    const g = this.geo, S = this.seg, n = S.length;
+    for (let i = 0; i < n; i++) { const s = S[i]; s.ro = s.R.read(s.d); s.lo = s.L.read(s.d); }
+    // breath pressure & jet
+    this.P += this.ps * (this.Pt - this.P);
+    const P = this.P > 0 ? this.P : 0;
+    const Uj = Math.sqrt(2 * P / 1.2);
+    // turbulence noise (lowpassed), grows with jet velocity
+    const wn = this.rnd();
+    this.nLP += 0.25 * (wn - this.nLP);
+    const turb = this.nLP * g.noise * Uj / 25;
+    // acoustic velocity at window (outgoing - incoming)
+    const pin = S[0].lo;
+    let v = this.out0 - pin;
+    this.vDC += 0.0005 * (v - this.vDC); v -= this.vDC;
+    this.jet.write(v + turb);
+    const tau = Uj > 0.3 ? Math.min(g.W / (g.conv * Uj) * this.fs, this.jet.m - 3) : this.jet.m - 3;
+    let vd = this.jet.read(tau);
+    this.jA = 1 - Math.exp(-2 * Math.PI * Math.min(g.jetF * Uj + 50, 8000) / this.fs);
+    this.jY += this.jA * (vd - this.jY); this.jY2 += this.jA * (this.jY - this.jY2); this.jY3 += this.jA * (this.jY2 - this.jY3); vd = this.jY3;
+    const hA = 1 - Math.exp(-2 * Math.PI * g.jetH * Uj / this.fs);
+    this.hL1 += hA * (vd - this.hL1); vd -= this.hL1; this.hL2 += hA * (vd - this.hL2); vd -= this.hL2;
+    const ujn = Uj / 25;
+    const ramp = Uj * Uj / (Uj * Uj + g.uj0 * g.uj0);
+    const kb = g.beta ? Math.pow(20 / Math.max(Uj, 4), g.beta) : 1;
+    const q = Math.tanh(g.k * kb * ramp * vd / Math.max(ujn, 0.05) + g.off);
+    const qf = ujn * q; // jet volume flow into the pipe (mean + oscillating part)
+    this.qLP += this.qA * (qf - this.qLP);
+    let src = g.G * ((qf - this.qPrev) * (96000 / this.fs) + (g.lam || 0) * (qf - this.qLP)) + turb * 0.02 * ujn;
+    if (this.kickN > 0) { const ph = 1 - this.kickN / this.kickL; src += this.kickA * Math.sin(Math.PI * ph); this.kickN--; }
+    this.sY += this.sA * (src - this.sY); src = this.sY;
+    this.qPrev = qf;
+    // mouth (window) reflection: open end, inverted lowpass
+    this.mY += this.mA * (pin - this.mY);
+    const out0 = -g.mouthR * this.mY + src;
+    this.out0 = out0;
+    S[0].R.write(out0);
+    // tone hole junctions
+    for (let j = 0; j < this.J; j++) {
+      let wsum = 0, rsum = 0; const os = this.openS[j], o = this.open[j], wc = this.wc[j];
+      for (let k = 0; k < os.length; k++) {
+        const ok = (os[k] += this.os * (o[k] - os[k]));
+        if (ok > 0.01) { const ak = wc[k] * ok * ok; wsum += ak; rsum += ak * (g.rho0 + g.rhoV * (1 - ok) / ok); }
+      }
+      const a = S[j].ro, b = S[j + 1].lo, s = a + b;
+      let w = 0;
+      if (wsum > 1) {
+        const rr = 1 + 2 * rsum / wsum, p = wsum * rr;
+        const al = 1 - Math.exp(-p / this.fs); this.hy[j] += al * (s - this.hy[j]); w = -this.hy[j] / rr;
+      } else this.hy[j] = 0;
+      S[j].L.write(b + w);
+      S[j + 1].R.write(a + w);
+      this.ha[j] = w;
+    }
+    // foot end
+    const e = S[n - 1].ro;
+    this.eY += this.eA * (e - this.eY);
+    S[n - 1].L.write(-g.endR * this.eY);
+    // radiated sound: mostly window flow derivative + foot + holes
+    let rad = v + 0.5 * (e + this.eY * -g.endR);
+    for (let j = 0; j < this.J; j++) rad -= 0.6 * this.ha[j];
+    this.radPrev += this.rA * (rad - this.radPrev); const y = rad - this.radPrev;
+    return { y, v };
+  }
+  process(out, N) {
+    for (let i = 0; i < N; i++) {
+      let acc = 0;
+      for (let o = 0; o < this.OS; o++) { const r = this.stepInternal(); acc += r.y; }
+      let y = acc / this.OS * this.geo.outGain;
+      // breath noise to listener
+      this.nLP2 += 0.5 * (this.rnd() - this.nLP2);
+      y +=this.nLP2 * 0.004 * Math.sqrt(Math.max(this.P, 0)) / 20;
+      // pitch tracker on lowpassed signal
+      this.decY += 0.08 * (y - this.decY);
+      const z = this.decY;
+      this.env = Math.max(Math.abs(z), this.env * 0.9995);
+      if (this.prevY < 0 && z >= 0) {
+        const tz = this.t - z / (z - this.prevY);
+        if (this.lastZ >= 0) { const p = tz - this.lastZ; if (p > 8) { this.periodAcc += p; this.periodN++; } }
+        this.lastZ = tz;
+      }
+      this.prevY = z; this.t++;
+      out[i] = Math.tanh(y * this.vol);
+    }
+  }
+}
+RecorderModel.GEO = null; // set by geometry file
+// Autocorrelation pitch estimate on a buffer (returns {f, rms})
+function analyzePitch(buf, fs) {
+  const N = buf.length; let e = 0; for (let i = 0; i < N; i++) e += buf[i] * buf[i];
+  const rms = Math.sqrt(e / N); if (rms < 0.004) return { f: 0, rms };
+  const minL = Math.floor(fs / 4200), maxL = Math.ceil(fs / 220), r = new Float32Array(maxL + 2);
+  let gmax = 0;
+  for (let L = minL - 1; L <= maxL + 1; L++) { let s = 0; for (let i = 0; i + L < N; i++) s += buf[i] * buf[i + L]; r[L] = s / (N - L); if (L >= minL && L <= maxL && r[L] > gmax) gmax = r[L]; }
+  if (gmax < 0.3 * e / N) return { f: 0, rms };
+  for (let L = minL; L <= maxL; L++) if (r[L] > 0.86 * gmax && r[L] >= r[L - 1] && r[L] >= r[L + 1]) {
+    const a = r[L - 1], b = r[L], c = r[L + 1], d = 0.5 * (a - c) / (a - 2 * b + c || 1);
+    return { f: fs / (L + d), rms };
+  }
+  return { f: 0, rms };
+}
+RecorderModel.GEO = {"x":[0.097,0.10944,0.13464,0.15113,0.17561,0.18996,0.2116,0.23874],"L":0.28439,"holes":[[{"a":0.0059331,"b":0.002,"t":0.0035}],[{"a":0.0058476,"b":0.0018,"t":0.0035}],[{"a":0.0056743,"b":0.0023,"t":0.0035}],[{"a":0.005561,"b":0.0022,"t":0.0035}],[{"a":0.0053927,"b":0.0022,"t":0.0035}],[{"a":0.005294,"b":0.0025,"t":0.0035}],[{"a":0.0051452,"b":0.002,"t":0.0035},{"a":0.0051452,"b":0.0014,"t":0.0035}],[{"a":0.0049587,"b":0.0018,"t":0.0035},{"a":0.0049587,"b":0.0013,"t":0.0035}]],"W":0.0049,"conv":0.5876,"k":8.95,"jetLP":2500,"jetF":66.25,"jetH":11.69,"uj0":0.9556,"off":0.2,"G":0.6457,"noise":0.056,"lam":0,"srcLP":16715,"rho0":0.03,"rhoV":2,"mouthR":0.922,"mouthLP":5996,"endR":0.97,"endLP":2387,"outGain":0.6};
+// Breath with tonguing, score sequencer, pitch analyser, engine (worklet + fallback)
+class Breath {
+  // Tongue: armed after a short silence, fires when breath reaches speaking pressure
+  constructor(m, fs) { this.m = m; this.fs = fs; this.target = 0; this.tongue = 0; this.quiet = fs; }
+  set(P) { this.target = P; }
+  tick(n) {
+    const T = this.target;
+    if (T < 40) this.quiet += n;
+    if (this.quiet > 0.03 * this.fs && T >= 110) {
+      this.quiet = 0; this.tongue = Math.floor(0.02 * this.fs);
+      this.m.P = T; this.m.kick(0.12 * Math.sqrt(T / 300));
+    }
+    if (T >= 40) this.quiet = Math.min(this.quiet, 0);
+    if (this.tongue > 0) { this.m.Pt = T * 1.25; this.tongue -= n; } else this.m.Pt = T;
+  }
+}
+// score: {lanes:[10 arrays of {s,l,v}], air:[{s,l,p}]}; v = open amount (1 open, 0 closed)
+function evalScore(sc, b) {
+  const L = sc.lanes;
+  const v = j => { const a = L[j]; for (let i = 0; i < a.length; i++) { const g = a[i]; if (b >= g.s && b < g.s + g.l) return g.v; } return 0; };
+  let P = 0; const A = sc.air;
+  for (let i = 0; i < A.length; i++) { const g = A[i]; if (b >= g.s && b < g.s + g.l) { P = g.p; break; } }
+  return { holes: [[v(0)], [v(1)], [v(2)], [v(3)], [v(4)], [v(5)], [v(6), v(7)], [v(8), v(9)]], P };
+}
+class Analyser {
+  constructor(fs) { this.fs = fs; this.buf = new Float32Array(2048); this.i = 0; this.cnt = 0; this.dec = 0; this.lp = 0; }
+  push(out, n, cb) {
+    for (let k = 0; k < n; k++) {
+      this.lp += 0.5 * (out[k] - this.lp);
+      if ((this.dec++ & 1) === 0) { this.buf[this.i] = this.lp; this.i = (this.i + 1) & 2047; }
+    }
+    this.cnt += n;
+    if (this.cnt >= this.fs * 0.08) {
+      this.cnt = 0;
+      const lin = new Float32Array(2048);
+      for (let k = 0; k < 2048; k++) lin[k] = this.buf[(this.i + k) & 2047];
+      cb(analyzePitch(lin, this.fs / 2));
+    }
+  }
+}
+class Engine {
+  constructor(fs) {
+    this.m = new RecorderModel(fs, RecorderModel.GEO);
+    this.br = new Breath(this.m, fs); this.an = new Analyser(fs);
+    this.score = null; this.play = null;
+    this.manH = [[0], [0], [0], [0], [0], [0], [0, 0], [0, 0]]; this.manP = 0;
+  }
+  msg(d) {
+    if (d.holes) this.manH = d.holes;
+    if (d.P !== undefined) this.manP = d.P;
+    if (d.vol !== undefined) this.m.vol = d.vol;
+    if (d.score) this.score = d.score;
+    if (d.play) this.play = d.play;
+    if (d.stop) this.play = null;
+  }
+  render(o, n, t, cb) {
+    if (this.play && this.score) {
+      const p = this.play, st = evalScore(this.score, p.beat0 + (t - p.t0) * p.bpm / 60);
+      this.m.setHoles(st.holes); this.br.set(st.P);
+    } else { this.m.setHoles(this.manH); this.br.set(this.manP); }
+    this.br.tick(n);
+    this.m.process(o, n);
+    this.an.push(o, n, cb);
+  }
+}
+if (typeof AudioWorkletProcessor !== 'undefined') {
+  class RecorderProcessor extends AudioWorkletProcessor {
+    constructor() {
+      super();
+      this.e = new Engine(sampleRate);
+      this.port.onmessage = ev => this.e.msg(ev.data);
+    }
+    process(inputs, outputs) {
+      const out = outputs[0], o = out[0];
+      this.e.render(o, o.length, currentTime, r => this.port.postMessage(r));
+      for (let c = 1; c < out.length; c++) out[c].set(o);
+      return true;
+    }
+  }
+  registerProcessor('recorder', RecorderProcessor);
+}
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+// ---------- grepp ----------
+const NOTE_FING={C:'1111111111',D:'1111111100',E:'1111110000',F:'1111101111',G:'1111000000',A:'1110000000',B:'1101100000',H:'1100000000','C²':'1010000000','D²':'0010000000','E²':'h111110000'};
+const FINGS={'1111111111':['C',260],'1111111110':['Ciss',280],'1111111100':['D',300],'1111111000':['Diss',320],'1111110000':['E',340],'1111101111':['F',380],'1111101110':['F',380],'1111011100':['Fiss',400],'1111000000':['G',420],'1110111000':['Giss',460],'1110000000':['A',520],'1101100000':['B',650],'1100000000':['H',650],'1010000000':['C²',720],'0110000000':['Ciss²',800],'0010000000':['D²',650],'h111110000':['E²',1200],'h111101100':['F²',1300],'h111000000':['G²',1500]};
+const NAMES=['C','Ciss','D','Diss','E','F','Fiss','G','Giss','A','B','H'];
+// greppsystem: noten i rullen visas i valt system, ljudmotorn får alltid barockgrepp
+const T2B={'1111100000':'1111101111','1111011111':'1111011100'},B2T={'1111101111':'1111100000','1111101110':'1111100000','1111011100':'1111011111'};
+const FINGS_T=(()=>{const t={...FINGS};delete t['1111101111'];delete t['1111101110'];delete t['1111011100'];t['1111100000']=['F',380];t['1111011111']=['Fiss',400];return t;})();
+const NOTE_FING_T={...NOTE_FING,F:'1111100000'};
+let sys='barock';
+const FT=()=>sys==='tysk'?FINGS_T:FINGS, NF=()=>sys==='tysk'?NOTE_FING_T:NOTE_FING;
+const toB=k=>sys==='tysk'&&T2B[k]?T2B[k]:k;
+const ART=0.12, PRESETS=[220,300,420,520,650,850,1200,1500];
+const SONGS={
+  blinka:{name:'Blinka lilla stjärna',bpm:100,str:'C C G G A A G2 | F F E E D D C2 | G G F F E E D2 | G G F F E E D2 | C C G G A A G2 | F F E E D D C2'},
+  jakob:{name:'Broder Jakob',bpm:112,str:'F G A F | F G A F | A B C²2 | A B C²2 | C².5 D².5 C².5 B.5 A F | C².5 D².5 C².5 B.5 A F | F C F2 | F C F2'},
+  hymn:{name:'Glädjens hymn',bpm:100,str:'H H C² D² | D² C² H A | G G A H | H1.5 A.5 A2 | H H C² D² | D² C² H A | G G A H | A1.5 G.5 G2 | A A H G | A H.5 C².5 H G | A H.5 C².5 H A | G A D2 | H H C² D² | D² C² H A | G G A H | A1.5 G.5 G2'},
+  egen:{name:'Egen låt',bpm:90,str:''}
+};
+const Pof=a=>a<0.03?0:60*Math.pow(30,(a-0.03)/0.97);
+const aOf=P=>P<=0?0:0.03+0.97*Math.log(P/60)/Math.log(30);
+const snap=x=>Math.round(x*4)/4;
+const vOf=ch=>ch==='1'?0:ch==='h'?0.45:1;
+const flat=h=>[h[0][0],h[1][0],h[2][0],h[3][0],h[4][0],h[5][0],h[6][0],h[6][1],h[7][0],h[7][1]];
+const keyOf=f=>f.map((x,i)=>x>=0.9?'0':x<=0.01?'1':(i===0?'h':'0')).join('');
+function build(str,bpm){
+  const sc=empty(bpm);let t=0;
+  for(const tok of str.trim().split(/\s+/)){
+    if(tok==='|')continue;
+    const m=tok.match(/^([A-H]²?|-)([\d.]*)$/); if(!m)continue;
+    const d=m[2]?+m[2]:1;
+    if(m[1]!=='-'){const key=NOTE_FING[m[1]];for(let j=0;j<10;j++)sc.lanes[j].push({s:t,l:d,v:vOf(key[j])});sc.air.push({s:t,l:+(d-ART).toFixed(3),p:FINGS[key][1]});}
+    t+=d;
+  }
+  return sc;
+}
+function empty(bpm){return {bpm,lanes:Array.from({length:10},()=>[]),air:[]};}
+
+// ---------- tillstånd ----------
+let store={songs:{},cur:'blinka',vol:700,air:0,grip:'auto',guess:'barock'};
+try{const s=JSON.parse(localStorage.getItem('blockflojt-v3')||'null');if(s&&s.songs)store=Object.assign(store,s);}catch(e){}
+const save=()=>{try{localStorage.setItem('blockflojt-v3',JSON.stringify(store))}catch(e){}};
+sys=store.grip==='auto'?(store.guess==='tysk'?'tysk':'barock'):store.grip;
+let songId='blinka',score=empty(90),undoStack=[],view=-1,target=-1,dirty=true;
+let playing=false,pb=null,ac=null,node=null,eng=null,eraser=false,G=null,dpr=1,scoreP=0;
+const open=Array(10).fill(false);let pinch=false;
+const allArrs=()=>[...score.lanes,score.air];
+const laneArr=j=>j===10?score.air:score.lanes[j];
+const songEnd=()=>{let e=0;for(const a of allArrs())for(const g of a)e=Math.max(e,g.s+g.l);return e;};
+function post(m){if(node)node.port.postMessage(m);else if(eng)eng.msg(m);}
+function convert(sc,map){
+  const starts=new Set();for(const a of sc.lanes)for(const g of a)starts.add(g.s);
+  for(const s0 of starts){const k=keyOf(flat(evalScore(sc,s0+1e-3).holes)),to=map[k];if(!to)continue;
+    let L=0;for(const a of sc.lanes)for(const g of a)if(Math.abs(g.s-s0)<1e-6)L=Math.max(L,g.l);
+    for(let j=0;j<10;j++){const g=sc.lanes[j].find(g=>Math.abs(g.s-s0)<1e-6);if(g)g.v=vOf(to[j]);else if(to[j]!==k[j])sc.lanes[j].push({s:s0,l:L,v:vOf(to[j])});}}
+  for(const a of sc.lanes)a.sort((x,y)=>x.s-y.s);return sc;
+}
+const clone=o=>JSON.parse(JSON.stringify(o));
+const canon=()=>sys==='tysk'?convert(clone(score),T2B):clone(score);
+const sendScore=()=>post({score:canon()});
+const manHoles=()=>{const o=open.map((v,i)=>v?(i===0&&pinch?0.45:1):0);return [[o[0]],[o[1]],[o[2]],[o[3]],[o[4]],[o[5]],[o[6],o[7]],[o[8],o[9]]];};
+const engHoles=h=>{const f=flat(h),k=keyOf(f),b=toB(k);if(b===k)return h;const v=b.split('').map(vOf);return [[v[0]],[v[1]],[v[2]],[v[3]],[v[4]],[v[5]],[v[6],v[7]],[v[8],v[9]]];};
+const sendManual=()=>post({holes:engHoles(manHoles()),P:Pof(store.air/1000)});
+let tt=0;function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms||2600);}
+
+// ---------- låtmeny ----------
+const songSel=$('song');
+songSel.innerHTML=Object.entries(SONGS).map(([k,s])=>`<option value="${k}">${s.name}</option>`).join('');
+function loadSong(id){
+  if(playing)stop();
+  songId=SONGS[id]?id:'blinka';store.cur=songId;songSel.value=songId;
+  const st=store.songs[songId];
+  score=st?clone(st):(SONGS[songId].str?build(SONGS[songId].str,SONGS[songId].bpm):empty(SONGS[songId].bpm));
+  if(sys==='tysk')convert(score,B2T);
+  if(typeof practice!=='undefined'){if(practice.on)stopPractice();practice.res=[];}
+  undoStack=[];sel=null;view=target=-1;tempo.value=score.bpm;updTempo();sendScore();updReset();dirty=true;save();
+}
+songSel.addEventListener('change',()=>loadSong(songSel.value));
+function commit(){if(typeof practice!=='undefined')practice.res=[];for(const a of allArrs())a.sort((x,y)=>x.s-y.s);store.songs[songId]=canon();save();sendScore();updReset();dirty=true;}
+function pushUndo(){undoStack.push(JSON.stringify(score));if(undoStack.length>80)undoStack.shift();}
+$('undo').addEventListener('click',()=>{if(!undoStack.length)return toast('Det finns inget att ångra.');score=JSON.parse(undoStack.pop());sel=null;commit();});
+// ---------- markerad ton (hel kolumn) ----------
+const EPS=1e-6;let sel=null;
+const atA=(g,a)=>Math.abs(g.s-a)<EPS;
+function noteLen(a){let L=0;for(let j=0;j<10;j++)for(const g of score.lanes[j])if(atA(g,a))L=Math.max(L,g.l);if(!L)for(const g of score.air)if(atA(g,a))L=g.l+ART;return snap(Math.max(.25,L))||.25;}
+function select(a){sel={a,L:noteLen(a)};dirty=true;}
+function shiftFrom(t,d){for(const arr of allArrs())for(const g of arr)if(g.s>=t-EPS)g.s=+(g.s+d).toFixed(4);}
+function colResize(orig,a,L0,newL){
+  score=JSON.parse(orig);const d=newL-L0;
+  allArrs().forEach((arr,j)=>{for(const g of arr){
+    if(atA(g,a)){if(j<10)g.l=Math.abs(g.l-L0)<EPS?newL:Math.max(.25,g.l+d);else g.l=+Math.max(.125,g.l+d).toFixed(4);}
+    else if(g.s>=a+L0-EPS)g.s=+(g.s+d).toFixed(4);}});
+  sel={a,L:newL};
+}
+function colMove(orig,a,d){
+  score=JSON.parse(orig);let prevEnd=0;
+  for(const arr of allArrs())for(const g of arr)if(g.s<a-EPS)prevEnd=Math.max(prevEnd,g.s+g.l);
+  d=Math.max(prevEnd-a,d);shiftFrom(a,d);sel={a:a+d,L:sel.L};
+}
+$('seldel').addEventListener('click',()=>{if(!sel)return;pushUndo();const {a,L}=sel;for(const arr of allArrs())for(let i=arr.length-1;i>=0;i--)if(atA(arr[i],a))arr.splice(i,1);shiftFrom(a+L,-L);sel=null;commit();});
+$('selcopy').addEventListener('click',()=>{if(!sel)return;pushUndo();const {a,L}=sel;const copies=[];allArrs().forEach((arr,j)=>{for(const g of arr)if(atA(g,a))copies.push([j,{...g,s:a+L}]);});shiftFrom(a+L,L);for(const [j,g] of copies)laneArr(j).push(g);sel={a:a+L,L};commit();});
+$('seldone').addEventListener('click',()=>{sel=null;dirty=true;});
+const resetBtn=$('reset');let resetArm=0;
+function updReset(){resetBtn.textContent=SONGS[songId].str?'Återställ låten':'Rensa låten';}
+resetBtn.addEventListener('click',()=>{
+  if(Date.now()-resetArm>3000){resetArm=Date.now();resetBtn.textContent='Tryck igen för att bekräfta';setTimeout(()=>{if(Date.now()-resetArm>=2900)updReset();},3000);return;}
+  resetArm=0;const u=undoStack.slice();u.push(JSON.stringify(score));delete store.songs[songId];loadSong(songId);undoStack=u;
+});
+
+// ---------- tempo, volym, luft ----------
+const tempo=$('tempo'),vol=$('vol'),air=$('air');
+const fillP=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');
+function updTempo(){$('tempoo').textContent=tempo.value+' bpm';fillP(tempo);}
+tempo.addEventListener('input',()=>{score.bpm=+tempo.value;updTempo();store.songs[songId]=canon();save();if(playing&&ac){pb={beat0:view,t0:ac.currentTime+0.02,bpm:score.bpm};post({play:pb});}});
+vol.value=store.vol;
+const updVol=()=>{$('volo').textContent=Math.round(vol.value/10)+' %';fillP(vol);post({vol:2.2*(vol.value/1000)**2});};
+vol.addEventListener('input',()=>{store.vol=+vol.value;updVol();save();});
+air.value=store.air;
+function showAir(P){$('airo').textContent=P<1?'Inget flöde':Math.round(P)+' Pa';fillP(air);}
+air.addEventListener('input',()=>{store.air=+air.value;showAir(Pof(store.air/1000));if(!playing)sendManual();save();});
+updVol();showAir(Pof(store.air/1000));
+
+// ---------- transport ----------
+const playBtn=$('play');
+function setPlayUI(){
+  playBtn.innerHTML=playing?'<svg viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="1.5" fill="currentColor"/></svg>Stoppa':'<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg>Spela';
+  air.disabled=playing;
+}
+function play(){
+  if(!ac)return;if(practice.on)stopPractice();
+  if(view>songEnd()-0.25)view=target=-1;
+  pb={beat0:view,t0:ac.currentTime+0.06,bpm:+tempo.value};
+  sel=null;sendScore();post({play:pb});playing=true;setPlayUI();
+}
+function stop(){
+  playing=false;post({stop:true});sendManual();renderManual();setPlayUI();target=view=Math.max(-1,snap(view));
+  air.value=store.air;showAir(Pof(store.air/1000));dirty=true;
+}
+playBtn.addEventListener('click',()=>playing?stop():play());
+$('rew').addEventListener('click',()=>{view=target=-1;if(playing&&ac){pb={beat0:-1,t0:ac.currentTime+0.04,bpm:+tempo.value};post({play:pb});}dirty=true;});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='SELECT'){e.preventDefault();playing?stop():play();}});
+
+// ---------- tonknappar ----------
+const lenSel=$('len');
+lenSel.innerHTML=[[.5,'½ slag'],[1,'1 slag'],[1.5,'1½ slag'],[2,'2 slag'],[3,'3 slag'],[4,'4 slag']].map(([v,t])=>`<option value="${v}"${v===1?' selected':''}>${t}</option>`).join('');
+$('keys').innerHTML=[...Object.keys(NOTE_FING),'Paus'].map(n=>`<button data-n="${n}">${n}</button>`).join('');
+function clearRange(a,b){
+  for(const arr of allArrs()){
+    for(let i=arr.length-1;i>=0;i--){
+      const g=arr[i],e=g.s+g.l;
+      if(e<=a||g.s>=b)continue;
+      if(g.s>=a&&e<=b){arr.splice(i,1);continue;}
+      if(g.s<a&&e>b){arr.push({...g,s:b,l:e-b});g.l=a-g.s;continue;}
+      if(g.s<a)g.l=a-g.s;else{g.l=e-b;g.s=b;}
+    }
+  }
+}
+let audT=0;
+function audition(key){
+  if(!ac||playing)return;
+  const f=key.split('').map(vOf),b=toB(key).split('').map(vOf);
+  post({holes:[[b[0]],[b[1]],[b[2]],[b[3]],[b[4]],[b[5]],[b[6],b[7]],[b[8],b[9]]],P:FT()[key][1]});showHoles(f);
+  clearTimeout(audT);audT=setTimeout(()=>{if(!playing){sendManual();renderManual();}},380);
+}
+$('keys').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(practice.on)return toast('Avsluta övningen för att skriva in toner.');
+  if(playing)return toast('Stoppa uppspelningen för att skriva in toner.');
+  const n=b.dataset.n;
+  if(sel){
+    if(n==='Paus')return toast('Använd Ta bort för att ta bort den markerade tonen.');
+    pushUndo();const key=NF()[n],{a,L}=sel;
+    for(let j=0;j<10;j++){const g=score.lanes[j].find(g=>atA(g,a));if(g)g.v=vOf(key[j]);else score.lanes[j].push({s:a,l:L,v:vOf(key[j])});}
+    const ga=score.air.find(g=>atA(g,a));if(ga)ga.p=FT()[key][1];else score.air.push({s:a,l:+(L-ART).toFixed(3),p:FT()[key][1]});
+    audition(key);commit();return;
+  }
+  const len=+lenSel.value,s=Math.max(0,snap(target));
+  pushUndo();clearRange(s,s+len);
+  if(n!=='Paus'){const key=NF()[n];for(let j=0;j<10;j++)score.lanes[j].push({s,l:len,v:vOf(key[j])});score.air.push({s,l:+(len-ART).toFixed(3),p:FT()[key][1]});audition(key);}
+  target=s+len;commit();
+});
+$('erase').addEventListener('click',e=>{eraser=!eraser;e.currentTarget.setAttribute('aria-pressed',eraser);toast(eraser?'Sudda: tryck på en cirkel för att ta bort den.':'Sudda är avstängt.');});
+$('pinch').addEventListener('click',e=>{pinch=!pinch;e.currentTarget.setAttribute('aria-pressed',pinch);if(!playing){renderManual();sendManual();}});
+
+// ---------- layout ----------
+const stage=$('stage'),cv=$('roll'),ctx=cv.getContext('2d'),flute=$('flute');
+const LANES=[{lab:'Tumme',u:1},{lab:'1',u:1},{lab:'2',u:1},{lab:'3',u:1,ga:.35},{lab:'4',u:1},{lab:'5',u:1},{lab:'6',u:1},{lab:'6 litet',u:.72,sm:1},{lab:'7',u:1},{lab:'7 litet',u:.72,sm:1},{lab:'Luft',u:1.15,air:1,gb:.9}];
+const LW=62;
+function layout(){
+  const W=stage.clientWidth,H=stage.clientHeight;if(!W||!H)return;
+  const U=0.2+2.7+LANES.reduce((a,l)=>a+l.u+(l.ga||0)+(l.gb||0),0)+0.2;
+  const h=Math.max(20,Math.min(66,H/U)),top0=0.2*h;
+  let y=top0+2.7*h;
+  const rows=LANES.map(l=>{y+=(l.gb||0)*h;const r={...l,y0:y,y1:y+l.u*h,yc:y+l.u*h/2};y+=l.u*h+(l.ga||0)*h;return r;});
+  const fw=Math.max(30,Math.min(82,h*1.22)),d=Math.min(h*0.66,fw*0.64);
+  rows.forEach(r=>r.d=r.air?h*0.66:(r.sm?d*0.62:d));
+  G={W,H,h,rows,fw,d,top0,ppb:Math.max(44,d*2.2),px0:Math.max(LW+fw,Math.round(W*0.22)),yE:rows[10].y0};
+  dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  buildFlute();dirty=true;
+}
+new ResizeObserver(layout).observe(stage);
+
+// ---------- flöjten (SVG) ----------
+let holeEls=[],shownKey='';
+function buildFlute(){
+  const {fw,h,rows,top0,yE}=G,sw=Math.ceil(fw*1.7),cx=sw/2;
+  const yT=rows[0].y0,yJ=yT-0.5*h,r1=0.3*h,yB=yJ+r1,yF=rows[8].y0-0.12*h,r2=0.24*h,yF1=yF+r2;
+  const hw=fw*.52,bk=fw*.43,bw0=fw*.5,bw1=fw*.455,rw=fw*.585,f0=fw*.47,f1=fw*.55;
+  const yW=top0+1.0*h,wW=fw*.42,wH=0.4*h;
+  const head=`M${cx-bk},${top0+.32*h}Q${cx-bk},${top0} ${cx},${top0}Q${cx+bk},${top0} ${cx+bk},${top0+.32*h}L${cx+hw},${top0+.95*h}L${cx+hw},${yJ+1}L${cx-hw},${yJ+1}L${cx-hw},${top0+.95*h}Z`;
+  const body=`M${cx-bw0},${yB-1}L${cx+bw0},${yB-1}L${cx+bw1},${yF+1}L${cx-bw1},${yF+1}Z`;
+  const foot=`M${cx-f0},${yF1-1}L${cx+f0},${yF1-1}L${cx+f0*.97},${yE-.5*h}Q${cx+f1},${yE-.28*h} ${cx+f1},${yE-.09*h}Q${cx+f1},${yE} ${cx+f1-.1*h},${yE}L${cx-f1+.1*h},${yE}Q${cx-f1},${yE} ${cx-f1},${yE-.09*h}Q${cx-f1},${yE-.28*h} ${cx-f0*.97},${yE-.5*h}Z`;
+  const ring=(y,hh,w)=>`<rect x="${cx-w}" y="${y}" width="${2*w}" height="${hh}" rx="${hh*.28}"/>`;
+  const shapes=`<path d="${head}"/>${ring(yJ,r1,rw)}<path d="${body}"/>${ring(yF,r2,rw*.97)}<path d="${foot}"/>`;
+  const grooves=[yJ+r1*.3,yJ+r1*.7,yF+r2*.5,yE-.2*h].map(y=>`<line x1="${cx-rw+2}" x2="${cx+rw-2}" y1="${y}" y2="${y}" stroke="#4a2a10" stroke-opacity=".45" stroke-width="1"/>`).join('');
+  const hole=(i,x,r,row)=>{const y=row.yc,rc=r*1.1;return `<g class="hole" data-i="${i}"><rect x="0" y="${row.y0}" width="${sw}" height="${row.y1-row.y0}" fill="transparent"/>`+
+    `<circle class="pit" cx="${x}" cy="${y}" r="${r}" fill="url(#pit)" stroke="#3a200b" stroke-width="1.2"${i===0?' opacity=".8"':''}/>`+
+    `<path d="M${x-r*.78},${y+r*.6}A${r},${r} 0 0 0 ${x+r*.78},${y+r*.6}" fill="none" stroke="#ffe9c8" stroke-opacity=".5" stroke-width="1.2"/>`+
+    `<circle class="capS" cx="${x+1.5}" cy="${y+2.5}" r="${rc}" fill="#1a0c03" opacity=".35"/><circle class="cap" cx="${x}" cy="${y}" r="${rc}" fill="url(#cap)"/>`+
+    (i===0?`<path class="capH" d="M${x-rc},${y}A${rc},${rc} 0 0 0 ${x+rc},${y}Z" fill="url(#cap)"/><circle cx="${x}" cy="${y}" r="${r*1.3}" fill="none" stroke="#fff3e0" stroke-opacity=".8" stroke-width="1.3" stroke-dasharray="3 3"/>`:'')+`</g>`;};
+  const holes=rows.slice(0,10).map((row,i)=>{const r=row.d/2,x=cx+(i===6||i===8?-fw*.1:i===7||i===9?fw*.19:0);return hole(i,x,r,row);}).join('');
+  flute.setAttribute('width',sw);flute.setAttribute('height',Math.ceil(yE+4));flute.setAttribute('viewBox',`0 0 ${sw} ${Math.ceil(yE+4)}`);
+  flute.style.left=(G.px0-cx)+'px';
+  flute.innerHTML=`<defs>
+<linearGradient id="wd" x1="0" x2="1"><stop offset="0" stop-color="#9a6230"/><stop offset=".3" stop-color="#dfb57d"/><stop offset=".58" stop-color="#cd9b5e"/><stop offset="1" stop-color="#875226"/></linearGradient>
+<linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#241002" stop-opacity=".6"/><stop offset=".16" stop-color="#241002" stop-opacity=".06"/><stop offset=".29" stop-color="#fff7e8" stop-opacity=".55"/><stop offset=".4" stop-color="#fff7e8" stop-opacity="0"/><stop offset=".78" stop-color="#241002" stop-opacity=".14"/><stop offset="1" stop-color="#1a0b02" stop-opacity=".7"/></linearGradient>
+<linearGradient id="rp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dcb0" stop-opacity=".85"/><stop offset="1" stop-color="#f6dcb0" stop-opacity="0"/></linearGradient>
+<radialGradient id="pit" cx=".5" cy=".4" r=".62"><stop offset="0" stop-color="#040201"/><stop offset=".72" stop-color="#1b0e05"/><stop offset="1" stop-color="#4b2a10"/></radialGradient>
+<radialGradient id="cap" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fdf6ea"/><stop offset=".65" stop-color="#eadbc3"/><stop offset="1" stop-color="#c7ae89"/></radialGradient>
+<filter id="gr" x="-5%" y="-1%" width="110%" height="102%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="${(24/fw).toFixed(3)} 0.009" numOctaves="4" seed="4" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 .42  0 0 0 0 .24  0 0 0 0 .09  1.25 0 0 0 -.5" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gi"/><feBlend in="gi" in2="SourceGraphic" mode="multiply"/></filter></defs>
+<g fill="url(#wd)" filter="url(#gr)">${shapes}</g><g fill="url(#sh)">${shapes}</g>${grooves}
+<rect x="${cx-fw*.26}" y="${top0+.07*h}" width="${fw*.52}" height="${Math.max(2,.07*h)}" rx="1.5" fill="#140903" opacity=".85"/>
+<path d="M${cx-wW/2},${yW+wH}L${cx+wW/2},${yW+wH}L${cx+wW*.38},${yW+wH+.55*h}L${cx-wW*.38},${yW+wH+.55*h}Z" fill="url(#rp)"/>
+<rect x="${cx-wW/2}" y="${yW}" width="${wW}" height="${wH}" rx="1.5" fill="#160a03"/><line x1="${cx-wW/2+1}" x2="${cx+wW/2-1}" y1="${yW+wH}" y2="${yW+wH}" stroke="#ffe9c4" stroke-opacity=".75" stroke-width="1.2"/>
+${holes}`;
+  holeEls=[...flute.querySelectorAll('.hole')];shownKey='';
+  holeEls.forEach(el=>{
+    const i=+el.dataset.i;
+    el.addEventListener('pointerdown',e=>{e.preventDefault();if(practice.on)return toast('Under övningen spelar du på din riktiga flöjt.');if(playing)return toast('Flöjten spelar låten. Tryck på Stoppa för att spela själv.');try{el.setPointerCapture(e.pointerId)}catch(_){};ptr.set(e.pointerId,i);open[i]=true;renderManual();sendManual();});
+    const up=e=>{if(!ptr.has(e.pointerId))return;const j=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(![...ptr.values()].includes(j)){open[j]=false;if(!playing){renderManual();sendManual();}}};
+    el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);
+    el.addEventListener('contextmenu',e=>e.preventDefault());
+  });
+  if(!playing)renderManual();
+}
+const ptr=new Map();
+function showHoles(f){const k=f.map(x=>x>=0.9?'o':x<=0.01?'c':'h').join('');if(k===shownKey)return;shownKey=k;holeEls.forEach(el=>{const x=f[+el.dataset.i];el.classList.toggle('open',x>=0.9);el.classList.toggle('half',x>0.01&&x<0.9);});}
+const renderManual=()=>showHoles(open.map((v,i)=>v?(i===0&&pinch?0.45:1):0));
+window.addEventListener('blur',()=>{ptr.clear();open.fill(false);if(!playing){renderManual();sendManual();}});
+
+// ---------- notrullen ----------
+const X=b=>G.px0+(b-view)*G.ppb;
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+const hx=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
+const C0=hx('#7fb79c'),C1=hx('#ff8a65');
+const airCol=p=>{const t=Math.max(0,Math.min(1,Math.log(p/150)/Math.log(11)));return `rgb(${C0.map((v,i)=>Math.round(v+(C1[i]-v)*t)).join(',')})`;};
+const FONT='Figtree,system-ui,sans-serif';
+function draw(){
+  if(!G)return;const c=ctx,{W,H,h,rows,ppb,px0,fw}=G;
+  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  const yA=rows[0].y0,yZ=rows[10].y1;
+  rows.forEach((r,i)=>{c.fillStyle=r.air?'rgba(255,138,101,.07)':(i%2?'rgba(0,0,0,.13)':'rgba(255,255,255,.025)');c.fillRect(LW,r.y0,W-LW,r.y1-r.y0);});
+  const bL=Math.floor(view-(px0-LW)/ppb),bR=Math.ceil(view+(W-px0)/ppb);
+  c.font=`600 12px ${FONT}`;c.textAlign='left';c.lineWidth=1;
+  for(let b=Math.max(0,bL);b<=bR;b++){const x=Math.round(X(b))+.5,bar=b%4===0;c.strokeStyle=bar?'rgba(244,236,223,.22)':'rgba(244,236,223,.07)';c.beginPath();c.moveTo(x,yA);c.lineTo(x,yZ);c.stroke();if(bar){c.fillStyle='rgba(169,194,180,.9)';c.fillText('Takt '+(b/4+1),x+5,G.top0+0.45*h+4);}}
+  c.strokeStyle='rgba(244,236,223,.32)';
+  rows.forEach(r=>{for(const yy of [r.y0,r.y1]){const y=Math.round(yy)+.5;c.beginPath();c.moveTo(LW,y);c.lineTo(W,y);c.stroke();}});
+  const fx0=px0-fw*.6;
+  if(sel){c.fillStyle='rgba(255,138,101,.22)';c.fillRect(X(sel.a),yA,X(sel.a+sel.L)-X(sel.a),yZ-yA);}
+  for(let j=0;j<11;j++){
+    const r=rows[j],arr=laneArr(j),dd=r.d,yc=r.yc;
+    for(const g of arr){
+      let x1=X(g.s)+2,x2=X(g.s+g.l)-2;if(x2<LW||x1>W)continue;if(x2-x1<4)x2=x1+4;
+      const w=x2-x1,rad=Math.min(dd/2,w/2),act=view>=g.s&&view<g.s+g.l;
+      c.globalAlpha=x2<fx0?0.45:1;
+      if(j===10){
+        rr(c,x1,yc-dd/2,w,dd,rad);c.fillStyle=airCol(g.p);c.fill();
+        if(act){c.lineWidth=2.5;c.strokeStyle='#fff3e0';c.stroke();}
+        if(w>50){c.fillStyle='#14251d';c.font=`600 12px ${FONT}`;c.textAlign='center';c.fillText(g.p+' Pa',(x1+x2)/2,yc+4);c.textAlign='left';}
+      }else{
+        const v=g.v;rr(c,x1,yc-dd/2,w,dd,rad);c.fillStyle=v>=0.9?'#151212':'#f3eadb';c.fill();
+        if(v>0.01&&v<0.9){c.save();c.clip();c.fillStyle='#151212';c.fillRect(x1,yc-dd/2,w,dd/2);c.restore();rr(c,x1,yc-dd/2,w,dd,rad);}
+        c.lineWidth=act?2.5:1.2;c.strokeStyle=act?'#ff8a65':(v>=0.9?'rgba(244,236,223,.55)':'rgba(0,0,0,.4)');c.stroke();
+      }
+    }
+  }
+  c.globalAlpha=1;
+  // tonnamn ovanför raderna
+  c.font=`700 15px ${FONT}`;let last=-1e9;const yN=yA-0.5*h+5;
+  for(const g of score.air){const x=X(g.s)+3;if(x>W)break;if(x<LW-30)continue;const nm=(FT()[keyOf(flat(evalScore(score,g.s+1e-3).holes))]||['?'])[0];if(x<last+6)continue;
+    c.fillStyle=view>=g.s&&view<g.s+g.l?'#ff8a65':'#f4ecdf';c.fillText(nm,x,yN);last=x+c.measureText(nm).width;}
+  if(!songEnd()){c.fillStyle='#a9c2b4';c.font=`600 15px ${FONT}`;const tx=px0+fw;c.fillText('Låten är tom. Tryck på en tonknapp nedanför eller på en tom plats i raderna.',tx,rows[4].yc+5);}
+  // övningsresultat
+  for(const r of practice.res){
+    const x1=X(r.a)+1,x2=X(r.a+r.L)-1;if(x2<LW||x1>W)continue;
+    if(r.ok){c.strokeStyle='#8fd6a8';c.lineWidth=3;c.beginPath();const xm=(x1+x2)/2,yy=yZ+0.0*h;c.moveTo(xm-7,yA-0.2*h);c.lineTo(xm-2,yA-0.2*h+5);c.lineTo(xm+8,yA-0.2*h-6);c.stroke();continue;}
+    c.fillStyle='rgba(235,70,55,.2)';c.fillRect(x1,yA,x2-x1,yZ-yA);
+    for(const j of r.bad){const rw=rows[j],dd=rw.d;rr(c,x1+1,rw.yc-dd/2-2,x2-x1-2,dd+4,Math.min(dd/2+2,(x2-x1)/2));c.lineWidth=3.5;c.strokeStyle='#ff4a3d';c.stroke();}
+    if(r.txt){c.fillStyle='#ff6b5e';c.font=`700 12px ${FONT}`;c.fillText(r.txt,x1+2,yA-0.12*h);}
+  }
+  if(practice.on&&practice.wait){const x1=X(practice.wait.a),x2=X(practice.wait.a+practice.wait.L);c.strokeStyle='#ff8a65';c.lineWidth=3;c.strokeRect(x1+1.5,yA+1.5,x2-x1-3,yZ-yA-3);}
+  // markerad ton
+  const sb=$('selbar');
+  if(sel){
+    const x1=X(sel.a),x2=X(sel.a+sel.L);
+    c.strokeStyle='#ff8a65';c.lineWidth=2;c.setLineDash([6,5]);c.strokeRect(x1+1,yA+1,x2-x1-2,yZ-yA-2);c.setLineDash([]);
+    c.fillStyle='#ff8a65';c.fillRect(x2-3,yA-0.3*h,6,yZ-yA+0.3*h);
+    c.beginPath();c.arc(x2,yA-0.3*h,9,0,7);c.fill();
+    c.fillStyle='#2b1209';c.fillRect(x2-1,yA-0.3*h-4,2,8);
+    sb.classList.add('on');sb.style.left=Math.max(LW+4,Math.min(W-sb.offsetWidth-6,x1))+'px';sb.style.top=(G.top0)+'px';
+  }else sb.classList.remove('on');
+  // etiketter
+  c.fillStyle='#10231a';c.fillRect(0,0,LW,H);const gr=c.createLinearGradient(LW,0,LW+20,0);gr.addColorStop(0,'rgba(16,35,26,1)');gr.addColorStop(1,'rgba(16,35,26,0)');c.fillStyle=gr;c.fillRect(LW,0,20,H);
+  c.textAlign='right';c.font=`600 12px ${FONT}`;c.fillStyle='#a9c2b4';rows.forEach(r=>c.fillText(r.lab,LW-8,r.yc+4));c.textAlign='left';
+}
+
+// ---------- redigering ----------
+let drag=null;
+const pt=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
+cv.addEventListener('pointerdown',e=>{
+  if(!G)return;const p=pt(e);e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  if(practice.on){drag={none:1};return toast('Avsluta övningen för att redigera.');}
+  if(playing){drag={none:1};return toast('Stoppa uppspelningen för att redigera.');}
+  const lane=G.rows.findIndex(r=>p.y>=r.y0&&p.y<r.y1),b=view+(p.x-G.px0)/G.ppb;
+  let seg=null,arr=null;if(lane>=0&&p.x>LW){arr=laneArr(lane);seg=arr.find(g=>b>=g.s&&b<g.s+g.l)||null;}
+  drag={x0:p.x,y0:p.y,b,lane,seg,arr,moved:false,mode:null,v0:view,orig:seg?{...seg}:null,ruler:p.y<G.rows[0].y0};
+  if(sel){
+    const xe=X(sel.a+sel.L),inY=p.y>=G.rows[0].y0-0.6*G.h&&p.y<G.rows[10].y1;
+    if(inY&&Math.abs(p.x-xe)<20)drag.colEdge=true;
+    else if(lane>=0&&b>=sel.a&&b<sel.a+sel.L)drag.inSel=true;
+    else{sel=null;dirty=true;}
+  }
+  if(seg&&!drag.colEdge&&!drag.inSel){const xr=X(seg.s+seg.l);drag.edge=xr-p.x<Math.max(12,Math.min(24,(xr-X(seg.s))*0.32));}
+  if(seg&&!eraser&&!drag.colEdge){const dd=drag;dd.lp=setTimeout(()=>{if(drag===dd&&!dd.moved){select(seg.s);dd.none=1;toast('Tonen är markerad. Dra i högerkanten för att ändra längden eller dra tonen för att flytta den. Tryck på en tonknapp för att byta ton.');}},450);}
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag||drag.none)return;const p=pt(e),dx=p.x-drag.x0,dy=p.y-drag.y0;
+  if(!drag.moved){if(Math.hypot(dx,dy)<7)return;drag.moved=true;clearTimeout(drag.lp);
+    if(drag.colEdge){drag.mode='csize';pushUndo();drag.snap=JSON.stringify(score);drag.a=sel.a;drag.L0=sel.L;}
+    else if(drag.inSel&&!(drag.lane===10&&drag.seg&&Math.abs(dy)>Math.abs(dx))){drag.mode='cmove';pushUndo();drag.snap=JSON.stringify(score);drag.a=sel.a;}
+    else if(drag.seg&&!eraser){drag.mode=drag.lane===10&&Math.abs(dy)>Math.abs(dx)?'str':drag.edge?'size':'move';pushUndo();const i=drag.arr.indexOf(drag.seg);drag.prev=drag.arr[i-1];drag.next=drag.arr[i+1];}
+    else drag.mode='pan';}
+  const g=drag.seg,o=drag.orig;
+  if(drag.mode==='csize'){colResize(drag.snap,drag.a,drag.L0,Math.max(.25,snap(drag.L0+dx/G.ppb)));}
+  else if(drag.mode==='cmove'){colMove(drag.snap,drag.a,snap(dx/G.ppb));}
+  else if(drag.mode==='pan'){view=target=Math.max(-2,Math.min(songEnd()+4,drag.v0-dx/G.ppb));}
+  else if(drag.mode==='move'){const lo=drag.prev?drag.prev.s+drag.prev.l:0,hi=drag.next?drag.next.s-g.l:1e9;g.s=Math.max(lo,Math.min(hi,snap(o.s+dx/G.ppb)));}
+  else if(drag.mode==='size'){const hi=drag.next?drag.next.s-g.s:1e9;g.l=Math.max(.25,Math.min(hi,snap(o.l+dx/G.ppb)));}
+  else if(drag.mode==='str'){g.p=Math.round(Pof(Math.max(.1,Math.min(1,aOf(o.p)-dy/180)))/10)*10;}
+  dirty=true;
+});
+const endDrag=e=>{
+  if(!drag)return;const d=drag;drag=null;clearTimeout(d.lp);if(d.none)return;
+  if(d.moved){if(d.mode!=='pan')commit();return;}
+  if(d.ruler){view=target=Math.max(-1,snap(d.b));dirty=true;return;}
+  if(d.lane<0||d.x0<=LW)return;
+  if(d.seg){
+    pushUndo();
+    if(eraser)d.arr.splice(d.arr.indexOf(d.seg),1);
+    else if(d.lane===10){const n=PRESETS.find(p=>p>d.seg.p);d.seg.p=n||PRESETS[0];}
+    else if(d.lane===0)d.seg.v=d.seg.v>=0.9?0.45:d.seg.v>0.01?0:1;
+    else d.seg.v=d.seg.v>=0.9?0:1;
+    commit();return;
+  }
+  if(eraser)return;
+  const s=Math.floor(d.b*4)/4;if(s<0)return;
+  const nx=d.arr.find(g=>g.s>s),l=Math.min(1,nx?nx.s-s:1);if(l<0.25)return;
+  pushUndo();
+  if(d.lane===10){const k=keyOf(flat(evalScore(score,s+1e-3).holes));d.arr.push({s,l,p:(FT()[k]||[0,420])[1]});}
+  else d.arr.push({s,l,v:1});
+  commit();
+};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',()=>{if(drag){clearTimeout(drag.lp);if(drag.moved&&drag.mode!=='pan')commit();}drag=null;});
+
+// ---------- tonvisning ----------
+const nn=$('nn'),ni=$('ni'),needle=$('needle');let miss=0;
+function showPitch(r){
+  const P=practice.on?1:playing?scoreP:Pof(store.air/1000);
+  if(!r.f||P<1){if(miss++>2){nn.textContent='–';ni.textContent='Ingen ton';needle.style.opacity=0;}return;}
+  miss=0;const m=69+12*Math.log2(r.f/440),mi=Math.round(m),c=Math.round((m-mi)*100),nm=NAMES[((mi%12)+12)%12];
+  nn.textContent=nm;ni.textContent=`${Math.round(r.f)} Hz · ${c>0?'+':''}${c} cent`;
+  needle.style.opacity=1;needle.style.left=(50+Math.max(-50,Math.min(50,c)))+'%';
+}
+
+// ---------- ljud ----------
+function makeReverb(x){
+  const len=Math.floor(x.sampleRate*1.7),ir=x.createBuffer(2,len,x.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let lp=0;for(let i=0;i<len;i++){const t=i/x.sampleRate;lp+=0.35*((Math.random()*2-1)-lp);d[i]=lp*Math.exp(-t*3.6)*(t<0.012?t/0.012:1);}}
+  const cv2=x.createConvolver();cv2.buffer=ir;return cv2;
+}
+async function startAudio(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+  ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+  const dry=ac.createGain();dry.gain.value=0.85;const wet=ac.createGain();wet.gain.value=0.22;
+  const rv=makeReverb(ac);rv.connect(wet);dry.connect(ac.destination);wet.connect(ac.destination);
+  let src=null;
+  if(ac.audioWorklet){try{const ws=document.getElementById('wsrc');await ac.audioWorklet.addModule(ws?URL.createObjectURL(new Blob([ws.textContent],{type:'application/javascript'})):'worklet.js');node=new AudioWorkletNode(ac,'recorder',{numberOfInputs:0,outputChannelCount:[1]});node.port.onmessage=e=>showPitch(e.data);src=node;}catch(e){node=null;}}
+  if(!src){eng=new Engine(ac.sampleRate);const p=ac.createScriptProcessor(1024,0,1);p.onaudioprocess=e=>{const o=e.outputBuffer.getChannelData(0);eng.render(o,o.length,ac.currentTime,showPitch);};src=p;}
+  src.connect(dry);src.connect(rv);
+  if(ac.state!=='running')await ac.resume();
+  updVol();sendScore();sendManual();
+}
+$('go').addEventListener('click',async()=>{try{await startAudio();$('start').remove();}catch(e){$('sp').textContent='Ljudet kunde inte startas: '+e.message;}});
+document.addEventListener('visibilitychange',()=>{if(ac&&!document.hidden&&ac.state!=='running')ac.resume();});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+
+// ---------- greppsystem ----------
+const gripEl=$('grip');
+function updGrip(){gripEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===store.grip));gripEl.querySelector('[data-g=auto]').textContent='Gissa: '+(sys==='tysk'?'tyskt':'barock');}
+function setSys(ns){
+  if(ns===sys)return;
+  convert(score,ns==='tysk'?B2T:T2B);sys=ns;undoStack=[];mkKeyOf();
+  if(practice.on){practice.notes=buildNotes();practice.res=practice.res.filter(r=>r.ok||!/^spelade (E|Fiss|F)$/.test(r.txt||''));practice.wrongDone=true;practice.broken=false;practice.forgive=true;updWait();}
+  if(!playing&&!practice.on){sendManual();}
+  updGrip();dirty=true;
+}
+function autoSwitch(ns){store.guess=ns;save();setSys(ns);toast(ns==='tysk'?'Det låter som att din flöjt har tyskt grepp. Notrullen visar nu tyska grepp. Välj Barock under Grepp om det blev fel.':'Det låter som att din flöjt har barockgrepp. Notrullen visar nu barockgrepp. Välj Tyskt under Grepp om det blev fel.',9000);}
+gripEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.grip=b.dataset.g;save();setSys(store.grip==='auto'?(store.guess==='tysk'?'tysk':'barock'):store.grip);updGrip();});
+updGrip();
+// ---------- övning med mikrofon ----------
+const MIDI={C:72,Ciss:73,D:74,Diss:75,E:76,F:77,Fiss:78,G:79,Giss:80,A:81,B:82,H:83,'C²':84,'Ciss²':85,'D²':86,'E²':88,'F²':89,'G²':91};
+let KEY_OF={};const mkKeyOf=()=>{KEY_OF={};for(const [k,[n]] of Object.entries(FT()))if(!(MIDI[n] in KEY_OF))KEY_OF[MIDI[n]]=k;};mkKeyOf();
+const midiName=m=>NAMES[((m%12)+12)%12]+(m>=96?'³':m>=84?'²':'');
+let mic=null;
+async function openMic(){
+  if(mic)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Webbläsaren saknar stöd för mikrofon här');
+  let st;
+  try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
+  catch(e){if(e&&e.name==='NotAllowedError')throw e;st=await navigator.mediaDevices.getUserMedia({audio:true});}
+  let ctx=ac,src=null;
+  try{src=ctx.createMediaStreamSource(st);}
+  catch(e){ // Firefox: mikrofonen och ljudmotorn har olika samplingsfrekvens
+    const tr=st.getAudioTracks()[0],sr=tr&&tr.getSettings?tr.getSettings().sampleRate:0;ctx=null;
+    for(const rate of [sr,0,44100,48000,32000,16000].filter((v,i,a)=>a.indexOf(v)===i)){
+      let c=null;try{c=new (window.AudioContext||window.webkitAudioContext)(rate?{sampleRate:rate}:{});src=c.createMediaStreamSource(st);ctx=c;break;}catch(e2){if(c)c.close();}
+    }
+    if(!ctx){st.getTracks().forEach(t=>t.stop());throw e;}
+    if(ctx.state!=='running')await ctx.resume();
+  }
+  const an=ctx.createAnalyser();an.fftSize=2048;src.connect(an);
+  mic={ctx,own:ctx!==ac,an,st,buf:new Float32Array(2048),floor:0.004,r:new Float32Array(160)};
+}
+function closeMic(){if(mic){mic.st.getTracks().forEach(t=>t.stop());if(mic.own)mic.ctx.close();mic=null;}}
+function detect(){
+  const {an,buf,r}=mic,fs=mic.ctx.sampleRate;an.getFloatTimeDomainData(buf);
+  let e=0;for(let i=0;i<buf.length;i++)e+=buf[i]*buf[i];const rms=Math.sqrt(e/buf.length);
+  mic.floor=rms<mic.floor?rms:Math.min(0.05,mic.floor*1.003);
+  if(rms<Math.max(0.006,mic.floor*3.5))return {rms,f:0};
+  const minL=Math.floor(fs/2200),maxL=Math.ceil(fs/400),N=buf.length-maxL-1;let best=0;
+  for(let L=minL-1;L<=maxL+1;L++){let xy=0,xx=0,yy=0;for(let i=0;i<N;i++){const a=buf[i],b=buf[i+L];xy+=a*b;xx+=a*a;yy+=b*b;}r[L-minL+1]=xy/Math.sqrt(xx*yy+1e-12);if(L>=minL&&L<=maxL)best=Math.max(best,r[L-minL+1]);}
+  if(best<0.8)return {rms,f:0};
+  for(let L=minL;L<=maxL;L++){const k=L-minL+1,a=r[k-1],b=r[k],c=r[k+1];if(b>0.9*best&&b>=a&&b>=c){const d=0.5*(a-c)/(a-2*b+c||1);return {rms,f:fs/(L+d)};}}
+  return {rms,f:0};
+}
+const practice={on:false,mode:'wait',res:[],wait:null,notes:[],idx:0,run:0,last:null,gap:0,broken:true,wrongDone:false};
+const pbar=$('pbar'),pBtn=$('practice'),waitEl=$('waitfor'),heardEl=$('heard'),lvlEl=$('lvl');
+function buildNotes(){
+  const out=[];
+  for(const g of score.air){const key=keyOf(flat(evalScore(score,g.s+1e-3).holes)),nm=(FT()[key]||[])[0],m=MIDI[nm];if(m)out.push({a:g.s,L:noteLen(g.s),end:g.s+g.l,midi:m,key,name:nm,frames:[]});}
+  return out;
+}
+function verdict(n,h){ // h = heard midi or null
+  if(h==null)return {txt:'ingen ton',bad:[]};
+  if(h===n.midi+12||h===n.midi+19)return {txt:'slog över',bad:[]};
+  if(h===n.midi-12)return {txt:'för svag luft',bad:[]};
+  const k2=KEY_OF[h],bad=[];if(k2)for(let j=0;j<10;j++)if(k2[j]!==n.key[j])bad.push(j);
+  return {txt:'spelade '+midiName(h),bad};
+}
+function addRes(n,ok,h){
+  if(store.grip==='auto'&&n.name==='F'){const P=practice;if(ok){P.gB=P.gT=0;}else if(sys==='barock'&&h===n.midi-1){if(++P.gB>=2){autoSwitch('tysk');return;}}else if(sys==='tysk'&&h===n.midi+1){if(++P.gT>=2){autoSwitch('barock');return;}}}practice.res=practice.res.filter(r=>Math.abs(r.a-n.a)>1e-6);practice.res.push(ok?{a:n.a,L:n.L,ok:1}:{a:n.a,L:n.L,ok:0,...verdict(n,h)});}
+function setMode(m){practice.mode=m;store.pmode=m;save();$('pmWait').setAttribute('aria-pressed',m==='wait');$('pmFixed').setAttribute('aria-pressed',m==='fixed');if(practice.on)startMode(Math.max(0,view));}
+$('pmWait').addEventListener('click',()=>setMode('wait'));
+practice.mode=store.pmode==='fixed'?'fixed':'wait';$('pmWait').setAttribute('aria-pressed',practice.mode==='wait');$('pmFixed').setAttribute('aria-pressed',practice.mode==='fixed');$('pmFixed').addEventListener('click',()=>setMode('fixed'));
+function startMode(from){
+  const P=practice;P.notes.forEach(n=>n.frames=[]);
+  let i=P.notes.findIndex(n=>n.end>from+1e-3);if(i<0)i=0;P.idx=i;P.run=0;P.last=null;P.broken=true;P.wrongDone=false;P.prevMidi=null;
+  if(P.mode==='fixed'){P.bpm=+tempo.value;P.beat0=P.notes[i].a-1;P.t0=ac.currentTime+0.05;view=target=P.beat0;P.wait=null;}
+  else{target=P.notes[i].a;P.wait=P.notes[i];}
+  updWait();
+}
+function updWait(){const P=practice,n=P.notes[P.idx];waitEl.textContent=n?(P.mode==='wait'?'Spela '+n.name:'Nästa: '+n.name):'Klart';}
+async function startPractice(){
+  if(!ac)return;if(playing)stop();
+  try{await openMic();}catch(e){toast(window.self!==window.top?'Mikrofonen är blockerad i Claude. Öppna den fristående filen för att öva med din riktiga flöjt.':(e&&e.name==='NotAllowedError'?'Mikrofonen är inte tillåten. Tillåt mikrofonen för den här sidan i webbläsaren och försök igen.':'Mikrofonen kunde inte startas ('+((e&&e.name)||'fel')+': '+((e&&e.message)||e)+'). Version 13.'),9000);return;}
+  const notes=buildNotes();if(!notes.length){closeMic();return toast('Låten har inga toner att öva på.');}
+  post({holes:manHoles(),P:0});sel=null;
+  mkKeyOf();Object.assign(practice,{on:true,res:[],notes,gB:0,gT:0});
+  pBtn.setAttribute('aria-pressed','true');pbar.classList.add('on');air.disabled=true;
+  startMode(view>notes[notes.length-1].end-1e-3?0:Math.max(0,view));dirty=true;
+}
+function stopPractice(msg){
+  practice.on=false;practice.wait=null;closeMic();pBtn.setAttribute('aria-pressed','false');pbar.classList.remove('on');air.disabled=false;
+  target=view=Math.max(-1,snap(view));sendManual();renderManual();dirty=true;if(msg)toast(msg);
+}
+function finishPractice(){const P=practice,ok=P.res.filter(r=>r.ok).length;stopPractice(`Klart! ${ok} av ${P.notes.length} toner rätt.`);}
+pBtn.addEventListener('click',()=>practice.on?stopPractice():startPractice());
+function practiceFrame(){
+  const P=practice,d=detect();
+  lvlEl.style.width=Math.min(100,Math.round(Math.sqrt(d.rms)*260))+'%';
+  const hc=d.f?69+12*Math.log2(d.f/440):null;let h=hc==null?null:Math.round(hc);
+  heardEl.textContent=h?midiName(h):'–';showPitch({f:d.f});
+  if(h===P.last)P.run++;else{P.run=1;P.last=h;}
+  if(h==null){if(++P.gap>=2)P.broken=true;}else P.gap=0;
+  const n=P.notes[P.idx];
+  if(!n){finishPractice();return;}
+  if(hc!=null&&Math.abs(hc-n.midi)<0.62){h=n.midi;if(P.last!==h){P.run=1;P.last=h;}} // tål en lite lågt eller högt stämd flöjt
+  showHoles((h&&KEY_OF[h]?KEY_OF[h]:n.key).split('').map(vOf));
+  if(P.mode==='fixed'){
+    const b=P.beat0+Math.max(0,ac.currentTime-P.t0)*P.bpm/60;view=target=b;
+    if(b>=n.a+Math.min(0.25,(n.end-n.a)*0.3)&&b<n.end)n.frames.push(h);
+    if(b>=n.end){
+      const f=n.frames,hit=f.filter(x=>x===n.midi).length;
+      if(f.length){if(hit>=0.5*f.length)addRes(n,true);else{const cnt={};let top=null,tc=0;for(const x of f){const k=String(x);cnt[k]=(cnt[k]||0)+1;if(cnt[k]>tc){tc=cnt[k];top=x;}}addRes(n,false,top);}}
+      P.idx++;updWait();
+    }
+  }else{
+    P.wait=n;
+    const needBreak=P.prevMidi===n.midi;
+    if(h===n.midi&&P.run>=8&&(!needBreak||P.broken)){
+      if(!P.wrongDone||P.forgive)addRes(n,true);
+      P.prevMidi=n.midi;P.broken=false;P.wrongDone=false;P.forgive=false;P.idx++;P.run=0;
+      const nx=P.notes[P.idx];if(nx){target=nx.a;}updWait();
+    }else if(h!=null&&h!==n.midi&&h!==P.prevMidi&&P.run>=15&&(!P.wrongDone||P.broken)){P.wrongDone=true;P.broken=false;addRes(n,false,h);}
+  }
+  dirty=true;
+}
+// ---------- bildruta ----------
+function frame(){
+  if(practice.on&&mic&&ac)practiceFrame();
+  if(playing&&ac){
+    const t=ac.currentTime-(ac.outputLatency||0);
+    view=target=pb.beat0+Math.max(0,t-pb.t0)*pb.bpm/60;
+    if(view>songEnd()+0.75){stop();view=target=-1;}
+    else{const st=evalScore(score,view);showHoles(flat(st.holes));if(st.P!==scoreP){scoreP=st.P;air.value=Math.round(aOf(st.P)*1000);showAir(st.P);}}
+    dirty=true;
+  }else if(Math.abs(target-view)>0.002){view+=(target-view)*0.3;dirty=true;}
+  else if(view!==target){view=target;dirty=true;}
+  if(dirty){dirty=false;draw();}
+  requestAnimationFrame(frame);
+}
+setPlayUI();loadSong(store.cur);requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
