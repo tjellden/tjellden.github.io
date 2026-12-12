@@ -119,8 +119,9 @@ h1{margin:0 4px 0 0;font-size:22px;line-height:1.05;font-weight:800}
     <label class="lab">Volym <input type="range" id="vol" min="0" max="1000"> <output id="volo"></output></label>
     <label class="lab">Luftflöde <input type="range" id="air" min="0" max="1000"> <output id="airo"></output></label>
     <button id="pinch" aria-pressed="false">Nypt tumhål</button>
+    <div class="lab">Grepp <div class="seg" id="grip" role="group" aria-label="Greppsystem"><button data-g="auto">Gissa</button><button data-g="barock">Barock</button><button data-g="tysk">Tyskt</button></div></div>
   </div>
-  <p class="legend"><i style="background:#151212"></i>öppet hål &nbsp; <i style="background:#f3eadb"></i>stängt hål. Tryck på en cirkel för att byta, dra den för att flytta och dra i högerkanten för att förlänga. Tryck på en tom plats för att lägga till en cirkel. Håll fingret på en ton för att markera hela tonen och ändra längden, flytta, byta, kopiera eller ta bort den. Dra luftbandet uppåt eller nedåt för att blåsa hårdare eller mjukare. <span class="ver">Re-Lab · version 12</span></p>
+  <p class="legend"><i style="background:#151212"></i>öppet hål &nbsp; <i style="background:#f3eadb"></i>stängt hål. Tryck på en cirkel för att byta, dra den för att flytta och dra i högerkanten för att förlänga. Tryck på en tom plats för att lägga till en cirkel. Håll fingret på en ton för att markera hela tonen och ändra längden, flytta, byta, kopiera eller ta bort den. Dra luftbandet uppåt eller nedåt för att blåsa hårdare eller mjukare. <span class="ver">Re-Lab · version 13</span></p>
 </footer>
 
 <style>
@@ -613,6 +614,13 @@ const $=id=>document.getElementById(id);
 const NOTE_FING={C:'1111111111',D:'1111111100',E:'1111110000',F:'1111101111',G:'1111000000',A:'1110000000',B:'1101100000',H:'1100000000','C²':'1010000000','D²':'0010000000','E²':'h111110000'};
 const FINGS={'1111111111':['C',260],'1111111110':['Ciss',280],'1111111100':['D',300],'1111111000':['Diss',320],'1111110000':['E',340],'1111101111':['F',380],'1111101110':['F',380],'1111011100':['Fiss',400],'1111000000':['G',420],'1110111000':['Giss',460],'1110000000':['A',520],'1101100000':['B',650],'1100000000':['H',650],'1010000000':['C²',720],'0110000000':['Ciss²',800],'0010000000':['D²',650],'h111110000':['E²',1200],'h111101100':['F²',1300],'h111000000':['G²',1500]};
 const NAMES=['C','Ciss','D','Diss','E','F','Fiss','G','Giss','A','B','H'];
+// greppsystem: noten i rullen visas i valt system, ljudmotorn får alltid barockgrepp
+const T2B={'1111100000':'1111101111','1111011111':'1111011100'},B2T={'1111101111':'1111100000','1111101110':'1111100000','1111011100':'1111011111'};
+const FINGS_T=(()=>{const t={...FINGS};delete t['1111101111'];delete t['1111101110'];delete t['1111011100'];t['1111100000']=['F',380];t['1111011111']=['Fiss',400];return t;})();
+const NOTE_FING_T={...NOTE_FING,F:'1111100000'};
+let sys='barock';
+const FT=()=>sys==='tysk'?FINGS_T:FINGS, NF=()=>sys==='tysk'?NOTE_FING_T:NOTE_FING;
+const toB=k=>sys==='tysk'&&T2B[k]?T2B[k]:k;
 const ART=0.12, PRESETS=[220,300,420,520,650,850,1200,1500];
 const SONGS={
   blinka:{name:'Blinka lilla stjärna',bpm:100,str:'C C G G A A G2 | F F E E D D C2 | G G F F E E D2 | G G F F E E D2 | C C G G A A G2 | F F E E D D C2'},
@@ -640,9 +648,10 @@ function build(str,bpm){
 function empty(bpm){return {bpm,lanes:Array.from({length:10},()=>[]),air:[]};}
 
 // ---------- tillstånd ----------
-let store={songs:{},cur:'blinka',vol:700,air:0};
+let store={songs:{},cur:'blinka',vol:700,air:0,grip:'auto',guess:'barock'};
 try{const s=JSON.parse(localStorage.getItem('blockflojt-v3')||'null');if(s&&s.songs)store=Object.assign(store,s);}catch(e){}
 const save=()=>{try{localStorage.setItem('blockflojt-v3',JSON.stringify(store))}catch(e){}};
+sys=store.grip==='auto'?(store.guess==='tysk'?'tysk':'barock'):store.grip;
 let songId='blinka',score=empty(90),undoStack=[],view=-1,target=-1,dirty=true;
 let playing=false,pb=null,ac=null,node=null,eng=null,eraser=false,G=null,dpr=1,scoreP=0;
 const open=Array(10).fill(false);let pinch=false;
@@ -650,9 +659,19 @@ const allArrs=()=>[...score.lanes,score.air];
 const laneArr=j=>j===10?score.air:score.lanes[j];
 const songEnd=()=>{let e=0;for(const a of allArrs())for(const g of a)e=Math.max(e,g.s+g.l);return e;};
 function post(m){if(node)node.port.postMessage(m);else if(eng)eng.msg(m);}
-const sendScore=()=>post({score:JSON.parse(JSON.stringify(score))});
+function convert(sc,map){
+  const starts=new Set();for(const a of sc.lanes)for(const g of a)starts.add(g.s);
+  for(const s0 of starts){const k=keyOf(flat(evalScore(sc,s0+1e-3).holes)),to=map[k];if(!to)continue;
+    let L=0;for(const a of sc.lanes)for(const g of a)if(Math.abs(g.s-s0)<1e-6)L=Math.max(L,g.l);
+    for(let j=0;j<10;j++){const g=sc.lanes[j].find(g=>Math.abs(g.s-s0)<1e-6);if(g)g.v=vOf(to[j]);else if(to[j]!==k[j])sc.lanes[j].push({s:s0,l:L,v:vOf(to[j])});}}
+  for(const a of sc.lanes)a.sort((x,y)=>x.s-y.s);return sc;
+}
+const clone=o=>JSON.parse(JSON.stringify(o));
+const canon=()=>sys==='tysk'?convert(clone(score),T2B):clone(score);
+const sendScore=()=>post({score:canon()});
 const manHoles=()=>{const o=open.map((v,i)=>v?(i===0&&pinch?0.45:1):0);return [[o[0]],[o[1]],[o[2]],[o[3]],[o[4]],[o[5]],[o[6],o[7]],[o[8],o[9]]];};
-const sendManual=()=>post({holes:manHoles(),P:Pof(store.air/1000)});
+const engHoles=h=>{const f=flat(h),k=keyOf(f),b=toB(k);if(b===k)return h;const v=b.split('').map(vOf);return [[v[0]],[v[1]],[v[2]],[v[3]],[v[4]],[v[5]],[v[6],v[7]],[v[8],v[9]]];};
+const sendManual=()=>post({holes:engHoles(manHoles()),P:Pof(store.air/1000)});
 let tt=0;function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms||2600);}
 
 // ---------- låtmeny ----------
@@ -662,12 +681,13 @@ function loadSong(id){
   if(playing)stop();
   songId=SONGS[id]?id:'blinka';store.cur=songId;songSel.value=songId;
   const st=store.songs[songId];
-  score=st?JSON.parse(JSON.stringify(st)):(SONGS[songId].str?build(SONGS[songId].str,SONGS[songId].bpm):empty(SONGS[songId].bpm));
+  score=st?clone(st):(SONGS[songId].str?build(SONGS[songId].str,SONGS[songId].bpm):empty(SONGS[songId].bpm));
+  if(sys==='tysk')convert(score,B2T);
   if(typeof practice!=='undefined'){if(practice.on)stopPractice();practice.res=[];}
   undoStack=[];sel=null;view=target=-1;tempo.value=score.bpm;updTempo();sendScore();updReset();dirty=true;save();
 }
 songSel.addEventListener('change',()=>loadSong(songSel.value));
-function commit(){if(typeof practice!=='undefined')practice.res=[];for(const a of allArrs())a.sort((x,y)=>x.s-y.s);store.songs[songId]=score;save();sendScore();updReset();dirty=true;}
+function commit(){if(typeof practice!=='undefined')practice.res=[];for(const a of allArrs())a.sort((x,y)=>x.s-y.s);store.songs[songId]=canon();save();sendScore();updReset();dirty=true;}
 function pushUndo(){undoStack.push(JSON.stringify(score));if(undoStack.length>80)undoStack.shift();}
 $('undo').addEventListener('click',()=>{if(!undoStack.length)return toast('Det finns inget att ångra.');score=JSON.parse(undoStack.pop());sel=null;commit();});
 // ---------- markerad ton (hel kolumn) ----------
@@ -702,7 +722,7 @@ resetBtn.addEventListener('click',()=>{
 const tempo=$('tempo'),vol=$('vol'),air=$('air');
 const fillP=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');
 function updTempo(){$('tempoo').textContent=tempo.value+' bpm';fillP(tempo);}
-tempo.addEventListener('input',()=>{score.bpm=+tempo.value;updTempo();store.songs[songId]=score;save();if(playing&&ac){pb={beat0:view,t0:ac.currentTime+0.02,bpm:score.bpm};post({play:pb});}});
+tempo.addEventListener('input',()=>{score.bpm=+tempo.value;updTempo();store.songs[songId]=canon();save();if(playing&&ac){pb={beat0:view,t0:ac.currentTime+0.02,bpm:score.bpm};post({play:pb});}});
 vol.value=store.vol;
 const updVol=()=>{$('volo').textContent=Math.round(vol.value/10)+' %';fillP(vol);post({vol:2.2*(vol.value/1000)**2});};
 vol.addEventListener('input',()=>{store.vol=+vol.value;updVol();save();});
@@ -749,8 +769,8 @@ function clearRange(a,b){
 let audT=0;
 function audition(key){
   if(!ac||playing)return;
-  const f=key.split('').map(vOf);
-  post({holes:[[f[0]],[f[1]],[f[2]],[f[3]],[f[4]],[f[5]],[f[6],f[7]],[f[8],f[9]]],P:FINGS[key][1]});showHoles(f);
+  const f=key.split('').map(vOf),b=toB(key).split('').map(vOf);
+  post({holes:[[b[0]],[b[1]],[b[2]],[b[3]],[b[4]],[b[5]],[b[6],b[7]],[b[8],b[9]]],P:FT()[key][1]});showHoles(f);
   clearTimeout(audT);audT=setTimeout(()=>{if(!playing){sendManual();renderManual();}},380);
 }
 $('keys').addEventListener('click',e=>{
@@ -760,14 +780,14 @@ $('keys').addEventListener('click',e=>{
   const n=b.dataset.n;
   if(sel){
     if(n==='Paus')return toast('Använd Ta bort för att ta bort den markerade tonen.');
-    pushUndo();const key=NOTE_FING[n],{a,L}=sel;
+    pushUndo();const key=NF()[n],{a,L}=sel;
     for(let j=0;j<10;j++){const g=score.lanes[j].find(g=>atA(g,a));if(g)g.v=vOf(key[j]);else score.lanes[j].push({s:a,l:L,v:vOf(key[j])});}
-    const ga=score.air.find(g=>atA(g,a));if(ga)ga.p=FINGS[key][1];else score.air.push({s:a,l:+(L-ART).toFixed(3),p:FINGS[key][1]});
+    const ga=score.air.find(g=>atA(g,a));if(ga)ga.p=FT()[key][1];else score.air.push({s:a,l:+(L-ART).toFixed(3),p:FT()[key][1]});
     audition(key);commit();return;
   }
   const len=+lenSel.value,s=Math.max(0,snap(target));
   pushUndo();clearRange(s,s+len);
-  if(n!=='Paus'){const key=NOTE_FING[n];for(let j=0;j<10;j++)score.lanes[j].push({s,l:len,v:vOf(key[j])});score.air.push({s,l:+(len-ART).toFixed(3),p:FINGS[key][1]});audition(key);}
+  if(n!=='Paus'){const key=NF()[n];for(let j=0;j<10;j++)score.lanes[j].push({s,l:len,v:vOf(key[j])});score.air.push({s,l:+(len-ART).toFixed(3),p:FT()[key][1]});audition(key);}
   target=s+len;commit();
 });
 $('erase').addEventListener('click',e=>{eraser=!eraser;e.currentTarget.setAttribute('aria-pressed',eraser);toast(eraser?'Sudda: tryck på en cirkel för att ta bort den.':'Sudda är avstängt.');});
@@ -881,7 +901,7 @@ function draw(){
   c.globalAlpha=1;
   // tonnamn ovanför raderna
   c.font=`700 15px ${FONT}`;let last=-1e9;const yN=yA-0.5*h+5;
-  for(const g of score.air){const x=X(g.s)+3;if(x>W)break;if(x<LW-30)continue;const nm=(FINGS[keyOf(flat(evalScore(score,g.s+1e-3).holes))]||['?'])[0];if(x<last+6)continue;
+  for(const g of score.air){const x=X(g.s)+3;if(x>W)break;if(x<LW-30)continue;const nm=(FT()[keyOf(flat(evalScore(score,g.s+1e-3).holes))]||['?'])[0];if(x<last+6)continue;
     c.fillStyle=view>=g.s&&view<g.s+g.l?'#ff8a65':'#f4ecdf';c.fillText(nm,x,yN);last=x+c.measureText(nm).width;}
   if(!songEnd()){c.fillStyle='#a9c2b4';c.font=`600 15px ${FONT}`;const tx=px0+fw;c.fillText('Låten är tom. Tryck på en tonknapp nedanför eller på en tom plats i raderna.',tx,rows[4].yc+5);}
   // övningsresultat
@@ -960,7 +980,7 @@ const endDrag=e=>{
   const s=Math.floor(d.b*4)/4;if(s<0)return;
   const nx=d.arr.find(g=>g.s>s),l=Math.min(1,nx?nx.s-s:1);if(l<0.25)return;
   pushUndo();
-  if(d.lane===10){const k=keyOf(flat(evalScore(score,s+1e-3).holes));d.arr.push({s,l,p:(FINGS[k]||[0,420])[1]});}
+  if(d.lane===10){const k=keyOf(flat(evalScore(score,s+1e-3).holes));d.arr.push({s,l,p:(FT()[k]||[0,420])[1]});}
   else d.arr.push({s,l,v:1});
   commit();
 };
@@ -998,9 +1018,22 @@ $('go').addEventListener('click',async()=>{try{await startAudio();$('start').rem
 document.addEventListener('visibilitychange',()=>{if(ac&&!document.hidden&&ac.state!=='running')ac.resume();});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
+// ---------- greppsystem ----------
+const gripEl=$('grip');
+function updGrip(){gripEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===store.grip));gripEl.querySelector('[data-g=auto]').textContent='Gissa: '+(sys==='tysk'?'tyskt':'barock');}
+function setSys(ns){
+  if(ns===sys)return;
+  convert(score,ns==='tysk'?B2T:T2B);sys=ns;undoStack=[];mkKeyOf();
+  if(practice.on){practice.notes=buildNotes();practice.res=practice.res.filter(r=>r.ok||!/^spelade (E|Fiss|F)$/.test(r.txt||''));practice.wrongDone=true;practice.broken=false;practice.forgive=true;updWait();}
+  if(!playing&&!practice.on){sendManual();}
+  updGrip();dirty=true;
+}
+function autoSwitch(ns){store.guess=ns;save();setSys(ns);toast(ns==='tysk'?'Det låter som att din flöjt har tyskt grepp. Notrullen visar nu tyska grepp. Välj Barock under Grepp om det blev fel.':'Det låter som att din flöjt har barockgrepp. Notrullen visar nu barockgrepp. Välj Tyskt under Grepp om det blev fel.',9000);}
+gripEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.grip=b.dataset.g;save();setSys(store.grip==='auto'?(store.guess==='tysk'?'tysk':'barock'):store.grip);updGrip();});
+updGrip();
 // ---------- övning med mikrofon ----------
 const MIDI={C:72,Ciss:73,D:74,Diss:75,E:76,F:77,Fiss:78,G:79,Giss:80,A:81,B:82,H:83,'C²':84,'Ciss²':85,'D²':86,'E²':88,'F²':89,'G²':91};
-const KEY_OF={};for(const [k,[n]] of Object.entries(FINGS))if(!(MIDI[n] in KEY_OF))KEY_OF[MIDI[n]]=k;
+let KEY_OF={};const mkKeyOf=()=>{KEY_OF={};for(const [k,[n]] of Object.entries(FT()))if(!(MIDI[n] in KEY_OF))KEY_OF[MIDI[n]]=k;};mkKeyOf();
 const midiName=m=>NAMES[((m%12)+12)%12]+(m>=96?'³':m>=84?'²':'');
 let mic=null;
 async function openMic(){
@@ -1038,7 +1071,7 @@ const practice={on:false,mode:'wait',res:[],wait:null,notes:[],idx:0,run:0,last:
 const pbar=$('pbar'),pBtn=$('practice'),waitEl=$('waitfor'),heardEl=$('heard'),lvlEl=$('lvl');
 function buildNotes(){
   const out=[];
-  for(const g of score.air){const key=keyOf(flat(evalScore(score,g.s+1e-3).holes)),nm=(FINGS[key]||[])[0],m=MIDI[nm];if(m)out.push({a:g.s,L:noteLen(g.s),end:g.s+g.l,midi:m,key,name:nm,frames:[]});}
+  for(const g of score.air){const key=keyOf(flat(evalScore(score,g.s+1e-3).holes)),nm=(FT()[key]||[])[0],m=MIDI[nm];if(m)out.push({a:g.s,L:noteLen(g.s),end:g.s+g.l,midi:m,key,name:nm,frames:[]});}
   return out;
 }
 function verdict(n,h){ // h = heard midi or null
@@ -1048,7 +1081,8 @@ function verdict(n,h){ // h = heard midi or null
   const k2=KEY_OF[h],bad=[];if(k2)for(let j=0;j<10;j++)if(k2[j]!==n.key[j])bad.push(j);
   return {txt:'spelade '+midiName(h),bad};
 }
-function addRes(n,ok,h){practice.res=practice.res.filter(r=>Math.abs(r.a-n.a)>1e-6);practice.res.push(ok?{a:n.a,L:n.L,ok:1}:{a:n.a,L:n.L,ok:0,...verdict(n,h)});}
+function addRes(n,ok,h){
+  if(store.grip==='auto'&&n.name==='F'){const P=practice;if(ok){P.gB=P.gT=0;}else if(sys==='barock'&&h===n.midi-1){if(++P.gB>=2){autoSwitch('tysk');return;}}else if(sys==='tysk'&&h===n.midi+1){if(++P.gT>=2){autoSwitch('barock');return;}}}practice.res=practice.res.filter(r=>Math.abs(r.a-n.a)>1e-6);practice.res.push(ok?{a:n.a,L:n.L,ok:1}:{a:n.a,L:n.L,ok:0,...verdict(n,h)});}
 function setMode(m){practice.mode=m;store.pmode=m;save();$('pmWait').setAttribute('aria-pressed',m==='wait');$('pmFixed').setAttribute('aria-pressed',m==='fixed');if(practice.on)startMode(Math.max(0,view));}
 $('pmWait').addEventListener('click',()=>setMode('wait'));
 practice.mode=store.pmode==='fixed'?'fixed':'wait';$('pmWait').setAttribute('aria-pressed',practice.mode==='wait');$('pmFixed').setAttribute('aria-pressed',practice.mode==='fixed');$('pmFixed').addEventListener('click',()=>setMode('fixed'));
@@ -1062,10 +1096,10 @@ function startMode(from){
 function updWait(){const P=practice,n=P.notes[P.idx];waitEl.textContent=n?(P.mode==='wait'?'Spela '+n.name:'Nästa: '+n.name):'Klart';}
 async function startPractice(){
   if(!ac)return;if(playing)stop();
-  try{await openMic();}catch(e){toast(window.self!==window.top?'Mikrofonen är blockerad i Claude. Öppna den fristående filen för att öva med din riktiga flöjt.':(e&&e.name==='NotAllowedError'?'Mikrofonen är inte tillåten. Tillåt mikrofonen för den här sidan i webbläsaren och försök igen.':'Mikrofonen kunde inte startas ('+((e&&e.name)||'fel')+': '+((e&&e.message)||e)+'). Version 12.'),9000);return;}
+  try{await openMic();}catch(e){toast(window.self!==window.top?'Mikrofonen är blockerad i Claude. Öppna den fristående filen för att öva med din riktiga flöjt.':(e&&e.name==='NotAllowedError'?'Mikrofonen är inte tillåten. Tillåt mikrofonen för den här sidan i webbläsaren och försök igen.':'Mikrofonen kunde inte startas ('+((e&&e.name)||'fel')+': '+((e&&e.message)||e)+'). Version 13.'),9000);return;}
   const notes=buildNotes();if(!notes.length){closeMic();return toast('Låten har inga toner att öva på.');}
   post({holes:manHoles(),P:0});sel=null;
-  Object.assign(practice,{on:true,res:[],notes});
+  mkKeyOf();Object.assign(practice,{on:true,res:[],notes,gB:0,gT:0});
   pBtn.setAttribute('aria-pressed','true');pbar.classList.add('on');air.disabled=true;
   startMode(view>notes[notes.length-1].end-1e-3?0:Math.max(0,view));dirty=true;
 }
@@ -1078,12 +1112,13 @@ pBtn.addEventListener('click',()=>practice.on?stopPractice():startPractice());
 function practiceFrame(){
   const P=practice,d=detect();
   lvlEl.style.width=Math.min(100,Math.round(Math.sqrt(d.rms)*260))+'%';
-  const h=d.f?Math.round(69+12*Math.log2(d.f/440)):null;
+  const hc=d.f?69+12*Math.log2(d.f/440):null;let h=hc==null?null:Math.round(hc);
   heardEl.textContent=h?midiName(h):'–';showPitch({f:d.f});
   if(h===P.last)P.run++;else{P.run=1;P.last=h;}
   if(h==null){if(++P.gap>=2)P.broken=true;}else P.gap=0;
   const n=P.notes[P.idx];
   if(!n){finishPractice();return;}
+  if(hc!=null&&Math.abs(hc-n.midi)<0.62){h=n.midi;if(P.last!==h){P.run=1;P.last=h;}} // tål en lite lågt eller högt stämd flöjt
   showHoles((h&&KEY_OF[h]?KEY_OF[h]:n.key).split('').map(vOf));
   if(P.mode==='fixed'){
     const b=P.beat0+Math.max(0,ac.currentTime-P.t0)*P.bpm/60;view=target=b;
@@ -1097,10 +1132,10 @@ function practiceFrame(){
     P.wait=n;
     const needBreak=P.prevMidi===n.midi;
     if(h===n.midi&&P.run>=8&&(!needBreak||P.broken)){
-      if(!P.wrongDone)addRes(n,true);
-      P.prevMidi=n.midi;P.broken=false;P.wrongDone=false;P.idx++;P.run=0;
+      if(!P.wrongDone||P.forgive)addRes(n,true);
+      P.prevMidi=n.midi;P.broken=false;P.wrongDone=false;P.forgive=false;P.idx++;P.run=0;
       const nx=P.notes[P.idx];if(nx){target=nx.a;}updWait();
-    }else if(h!=null&&h!==n.midi&&h!==P.prevMidi&&P.run>=15&&!P.wrongDone){addRes(n,false,h);P.wrongDone=true;}
+    }else if(h!=null&&h!==n.midi&&h!==P.prevMidi&&P.run>=15&&(!P.wrongDone||P.broken)){P.wrongDone=true;P.broken=false;addRes(n,false,h);}
   }
   dirty=true;
 }
