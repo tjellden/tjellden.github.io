@@ -122,7 +122,7 @@ h1{margin:0 4px 0 0;font-size:22px;line-height:1.05;font-weight:800}
     <button id="pinch" aria-pressed="false">Nypt tumhål</button>
     <div class="lab">Grepp <div class="seg" id="grip" role="group" aria-label="Greppsystem"><button data-g="auto">Gissa</button><button data-g="barock">Barock</button><button data-g="tysk">Tyskt</button></div></div>
   </div>
-  <p class="legend"><i style="background:#151212"></i>öppet hål &nbsp; <i style="background:#f3eadb"></i>stängt hål. Tryck på en cirkel för att byta, dra den för att flytta och dra i högerkanten för att förlänga. Tryck på en tom plats för att lägga till en cirkel. Håll fingret på en ton för att markera hela tonen och ändra längden, flytta, byta, kopiera eller ta bort den. Dra luftbandet uppåt eller nedåt för att blåsa hårdare eller mjukare. <span class="ver">Re-Lab · version 15</span></p>
+  <p class="legend"><i style="background:#151212"></i>öppet hål &nbsp; <i style="background:#f3eadb"></i>stängt hål. Tryck på en cirkel för att byta, dra den för att flytta och dra i högerkanten för att förlänga. Tryck på en tom plats för att lägga till en cirkel. Håll fingret på en ton för att markera hela tonen och ändra längden, flytta, byta, kopiera eller ta bort den. Dra luftbandet uppåt eller nedåt för att blåsa hårdare eller mjukare. <span class="ver">Re-Lab · version 16</span></p>
 </footer>
 
 <style>
@@ -1068,9 +1068,11 @@ let mic=null;
 async function openMic(){
   if(mic)return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Webbläsaren saknar stöd för mikrofon här');
+  const setSess=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t;}catch(e){}};
+  setSess('play-and-record'); // iPad: läget "bara uppspelning" stoppar mikrofonen
   let st;
   try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
-  catch(e){if(e&&e.name==='NotAllowedError')throw e;st=await navigator.mediaDevices.getUserMedia({audio:true});}
+  catch(e){if(e&&e.name==='NotAllowedError'){setSess('playback');throw e;}if(e&&e.name==='InvalidStateError')setSess('auto');try{st=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e2){setSess('playback');throw e2;}}
   let ctx=ac,src=null;
   try{src=ctx.createMediaStreamSource(st);}
   catch(e){ // Firefox: mikrofonen och ljudmotorn har olika samplingsfrekvens
@@ -1084,7 +1086,7 @@ async function openMic(){
   const an=ctx.createAnalyser();an.fftSize=2048;src.connect(an);
   mic={ctx,own:ctx!==ac,an,st,buf:new Float32Array(2048),floor:0.004,r:new Float32Array(160)};
 }
-function closeMic(){if(mic){mic.st.getTracks().forEach(t=>t.stop());if(mic.own)mic.ctx.close();mic=null;}}
+function closeMic(){if(mic){mic.st.getTracks().forEach(t=>t.stop());if(mic.own)mic.ctx.close();mic=null;}try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}}
 function detect(){
   const {an,buf,r}=mic,fs=mic.ctx.sampleRate;an.getFloatTimeDomainData(buf);
   let e=0;for(let i=0;i<buf.length;i++)e+=buf[i]*buf[i];const rms=Math.sqrt(e/buf.length);
@@ -1125,7 +1127,7 @@ function startMode(from){
 function updWait(){const P=practice,n=P.notes[P.idx];waitEl.textContent=n?(P.mode==='wait'?'Spela '+n.name:'Nästa: '+n.name):'Klart';}
 async function startPractice(){
   if(!ac)return;if(playing)stop();
-  try{await openMic();}catch(e){toast(window.self!==window.top?'Mikrofonen är blockerad i Claude. Öppna den fristående filen för att öva med din riktiga flöjt.':(e&&e.name==='NotAllowedError'?'Mikrofonen är inte tillåten. Tillåt mikrofonen för den här sidan i webbläsaren och försök igen.':'Mikrofonen kunde inte startas ('+((e&&e.name)||'fel')+': '+((e&&e.message)||e)+'). Version 15.'),9000);return;}
+  try{await openMic();}catch(e){toast(window.self!==window.top?'Mikrofonen är blockerad i Claude. Öppna den fristående filen för att öva med din riktiga flöjt.':(e&&e.name==='NotAllowedError'?'Mikrofonen är inte tillåten. Tillåt mikrofonen för den här sidan i webbläsaren och försök igen.':'Mikrofonen kunde inte startas ('+((e&&e.name)||'fel')+': '+((e&&e.message)||e)+'). Version 16.'),9000);return;}
   const notes=buildNotes();if(!notes.length){closeMic();return toast('Låten har inga toner att öva på.');}
   post({holes:manHoles(),P:0});sel=null;
   mkKeyOf();Object.assign(practice,{on:true,res:[],notes,gB:0,gT:0});
