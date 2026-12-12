@@ -103,6 +103,7 @@ h1{margin:0 4px 0 0;font-size:22px;line-height:1.05;font-weight:800}
 .keys button{min-width:44px;padding:0 8px}
 .mix{display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;margin-left:auto}
 .legend{flex-basis:100%;margin:0;color:var(--mut);font-size:13px}
+.legend .ver{white-space:nowrap;color:var(--ink);font-weight:600;margin-left:6px}
 .legend i{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:4px;border:1px solid rgba(244,236,223,.5)}
 </style>
 <footer class="bot">
@@ -119,7 +120,7 @@ h1{margin:0 4px 0 0;font-size:22px;line-height:1.05;font-weight:800}
     <label class="lab">Luftflöde <input type="range" id="air" min="0" max="1000"> <output id="airo"></output></label>
     <button id="pinch" aria-pressed="false">Nypt tumhål</button>
   </div>
-  <p class="legend"><i style="background:#151212"></i>öppet hål &nbsp; <i style="background:#f3eadb"></i>stängt hål. Tryck på en cirkel för att byta, dra den för att flytta och dra i högerkanten för att förlänga. Tryck på en tom plats för att lägga till en cirkel. Håll fingret på en ton för att markera hela tonen och ändra längden, flytta, byta, kopiera eller ta bort den. Dra luftbandet uppåt eller nedåt för att blåsa hårdare eller mjukare.</p>
+  <p class="legend"><i style="background:#151212"></i>öppet hål &nbsp; <i style="background:#f3eadb"></i>stängt hål. Tryck på en cirkel för att byta, dra den för att flytta och dra i högerkanten för att förlänga. Tryck på en tom plats för att lägga till en cirkel. Håll fingret på en ton för att markera hela tonen och ändra längden, flytta, byta, kopiera eller ta bort den. Dra luftbandet uppåt eller nedåt för att blåsa hårdare eller mjukare. <span class="ver">Re-Lab · version 12</span></p>
 </footer>
 
 <style>
@@ -652,7 +653,7 @@ function post(m){if(node)node.port.postMessage(m);else if(eng)eng.msg(m);}
 const sendScore=()=>post({score:JSON.parse(JSON.stringify(score))});
 const manHoles=()=>{const o=open.map((v,i)=>v?(i===0&&pinch?0.45:1):0);return [[o[0]],[o[1]],[o[2]],[o[3]],[o[4]],[o[5]],[o[6],o[7]],[o[8],o[9]]];};
 const sendManual=()=>post({holes:manHoles(),P:Pof(store.air/1000)});
-let tt=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600);}
+let tt=0;function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms||2600);}
 
 // ---------- låtmeny ----------
 const songSel=$('song');
@@ -1061,7 +1062,7 @@ function startMode(from){
 function updWait(){const P=practice,n=P.notes[P.idx];waitEl.textContent=n?(P.mode==='wait'?'Spela '+n.name:'Nästa: '+n.name):'Klart';}
 async function startPractice(){
   if(!ac)return;if(playing)stop();
-  try{await openMic();}catch(e){toast(window.self!==window.top?'Mikrofonen är blockerad i Claude. Öppna den fristående filen för att öva med din riktiga flöjt.':(e&&e.name==='NotAllowedError'?'Mikrofonen är inte tillåten. Tillåt mikrofonen för den här sidan i webbläsaren och försök igen.':'Mikrofonen kunde inte startas ('+((e&&e.name)||'fel')+': '+((e&&e.message)||e)+').'));return;}
+  try{await openMic();}catch(e){toast(window.self!==window.top?'Mikrofonen är blockerad i Claude. Öppna den fristående filen för att öva med din riktiga flöjt.':(e&&e.name==='NotAllowedError'?'Mikrofonen är inte tillåten. Tillåt mikrofonen för den här sidan i webbläsaren och försök igen.':'Mikrofonen kunde inte startas ('+((e&&e.name)||'fel')+': '+((e&&e.message)||e)+'). Version 12.'),9000);return;}
   const notes=buildNotes();if(!notes.length){closeMic();return toast('Låten har inga toner att öva på.');}
   post({holes:manHoles(),P:0});sel=null;
   Object.assign(practice,{on:true,res:[],notes});
