@@ -40,6 +40,7 @@ input[type=range]:disabled{opacity:.7}
 h1{margin:0 4px 0 0;font-size:22px;line-height:1.05;font-weight:800}
 .pri{background:var(--acc);border-color:var(--acc);color:#2b1209;display:inline-flex;align-items:center;gap:8px;min-width:112px;justify-content:center}
 .pri svg{width:16px;height:16px}
+#song{width:180px;text-overflow:ellipsis}
 .mic{display:inline-flex;align-items:center;gap:6px;padding:0 12px}.mic svg{width:16px;height:16px}
 .lab{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px;font-weight:600}
 .lab output{color:var(--ink);font-variant-numeric:tabular-nums;width:4.3em;white-space:nowrap;display:inline-block}
@@ -121,7 +122,7 @@ h1{margin:0 4px 0 0;font-size:22px;line-height:1.05;font-weight:800}
     <button id="pinch" aria-pressed="false">Nypt tumhål</button>
     <div class="lab">Grepp <div class="seg" id="grip" role="group" aria-label="Greppsystem"><button data-g="auto">Gissa</button><button data-g="barock">Barock</button><button data-g="tysk">Tyskt</button></div></div>
   </div>
-  <p class="legend"><i style="background:#151212"></i>öppet hål &nbsp; <i style="background:#f3eadb"></i>stängt hål. Tryck på en cirkel för att byta, dra den för att flytta och dra i högerkanten för att förlänga. Tryck på en tom plats för att lägga till en cirkel. Håll fingret på en ton för att markera hela tonen och ändra längden, flytta, byta, kopiera eller ta bort den. Dra luftbandet uppåt eller nedåt för att blåsa hårdare eller mjukare. <span class="ver">Re-Lab · version 14</span></p>
+  <p class="legend"><i style="background:#151212"></i>öppet hål &nbsp; <i style="background:#f3eadb"></i>stängt hål. Tryck på en cirkel för att byta, dra den för att flytta och dra i högerkanten för att förlänga. Tryck på en tom plats för att lägga till en cirkel. Håll fingret på en ton för att markera hela tonen och ändra längden, flytta, byta, kopiera eller ta bort den. Dra luftbandet uppåt eller nedåt för att blåsa hårdare eller mjukare. <span class="ver">Re-Lab · version 15</span></p>
 </footer>
 
 <style>
@@ -612,7 +613,7 @@ if (typeof AudioWorkletProcessor !== 'undefined') {
 const $=id=>document.getElementById(id);
 // ---------- grepp ----------
 const NOTE_FING={C:'1111111111',D:'1111111100',E:'1111110000',F:'1111101111',G:'1111000000',A:'1110000000',B:'1101100000',H:'1100000000','C²':'1010000000','D²':'0010000000','E²':'h111110000'};
-const FINGS={'1111111111':['C',260],'1111111110':['Ciss',280],'1111111100':['D',300],'1111111000':['Diss',320],'1111110000':['E',340],'1111101111':['F',380],'1111101110':['F',380],'1111011100':['Fiss',400],'1111000000':['G',420],'1110111000':['Giss',460],'1110000000':['A',520],'1101100000':['B',650],'1100000000':['H',650],'1010000000':['C²',720],'0110000000':['Ciss²',800],'0010000000':['D²',650],'h111110000':['E²',1200],'h111101100':['F²',1300],'h111000000':['G²',1500]};
+const FINGS={'1111111111':['C',260],'1111111110':['Ciss',280],'1111111100':['D',300],'1111111000':['Diss',320],'1111110000':['E',340],'1111101111':['F',380],'1111101110':['F',380],'1111011100':['Fiss',400],'1111000000':['G',420],'1110111000':['Giss',600],'1110000000':['A',520],'1101100000':['B',650],'1100000000':['H',650],'1010000000':['C²',720],'0110000000':['Ciss²',800],'0010000000':['D²',650],'h111110000':['E²',1200],'h111101100':['F²',1650],'h111000000':['G²',1500]};
 const NAMES=['C','Ciss','D','Diss','E','F','Fiss','G','Giss','A','B','H'];
 // greppsystem: noten i rullen visas i valt system, ljudmotorn får alltid barockgrepp
 const T2B={'1111100000':'1111101111','1111011111':'1111011100'},B2T={'1111101111':'1111100000','1111101110':'1111100000','1111011100':'1111011111'};
@@ -623,11 +624,22 @@ const FT=()=>sys==='tysk'?FINGS_T:FINGS, NF=()=>sys==='tysk'?NOTE_FING_T:NOTE_FI
 const toB=k=>sys==='tysk'&&T2B[k]?T2B[k]:k;
 const ART=0.12, PRESETS=[220,300,420,520,650,850,1200,1500];
 const SONGS={
-  blinka:{name:'Blinka lilla stjärna',bpm:100,str:'C C G G A A G2 | F F E E D D C2 | G G F F E E D2 | G G F F E E D2 | C C G G A A G2 | F F E E D D C2'},
-  jakob:{name:'Broder Jakob',bpm:112,str:'F G A F | F G A F | A B C²2 | A B C²2 | C².5 D².5 C².5 B.5 A F | C².5 D².5 C².5 B.5 A F | F C F2 | F C F2'},
-  hymn:{name:'Glädjens hymn',bpm:100,str:'H H C² D² | D² C² H A | G G A H | H1.5 A.5 A2 | H H C² D² | D² C² H A | G G A H | A1.5 G.5 G2 | A A H G | A H.5 C².5 H G | A H.5 C².5 H A | G A D2 | H H C² D² | D² C² H A | G G A H | A1.5 G.5 G2'},
-  egen:{name:'Egen låt',bpm:90,str:''}
+  bullar:{lvl:1,name:'Varma bullar',bpm:96,str:'H A G2 | H A G2 | G.5 G.5 G.5 G.5 A.5 A.5 A.5 A.5 | H A G2'},
+  mary:{lvl:1,name:'Mary had a little lamb',bpm:100,str:'E D C D | E E E2 | D D D2 | E G G2 | E D C D | E E E E | D D E D | C4'},
+  blinka:{lvl:1,name:'Blinka lilla stjärna',bpm:100,str:'C C G G A A G2 | F F E E D D C2 | G G F F E E D2 | G G F F E E D2 | C C G G A A G2 | F F E E D D C2'},
+  london:{lvl:1,name:'London Bridge',bpm:104,str:'G1.5 A.5 G F | E F G2 | D E F2 | E F G2 | G1.5 A.5 G F | E F G2 | D2 G2 | E C3'},
+  clair:{lvl:2,name:'Au clair de la lune',bpm:100,str:'G G G A | H2 A2 | G H A A | G4 | G G G A | H2 A2 | G H A A | G4 | A A A A | E2 E2 | A G Fiss E | D4 | G G G A | H2 A2 | G H A A | G4'},
+  macdonald:{lvl:2,name:'Old MacDonald',bpm:112,str:'G G G D | E E D2 | H H A A | G3 D | G G G D | E E D2 | H H A A | G3 D.5 D.5 | G G G D.5 D.5 | G G G2 | G.5 G.5 G G.5 G.5 G | G.5 G.5 G.5 G.5 G G | G G G D | E E D2 | H H A A | G4'},
+  jakob:{lvl:2,name:'Broder Jakob',bpm:112,str:'F G A F | F G A F | A B C²2 | A B C²2 | C².5 D².5 C².5 B.5 A F | C².5 D².5 C².5 B.5 A F | F C F2 | F C F2'},
+  hymn:{lvl:2,name:'Glädjens hymn',bpm:100,str:'H H C² D² | D² C² H A | G G A H | H1.5 A.5 A2 | H H C² D² | D² C² H A | G G A H | A1.5 G.5 G2 | A A H G | A H.5 C².5 H G | A H.5 C².5 H A | G A D2 | H H C² D² | D² C² H A | G G A H | A1.5 G.5 G2'},
+  row:{lvl:3,name:'Row, row, row your boat',bpm:110,str:'C1.5 C1.5 | C D.5 E1.5 | E D.5 E F.5 | G3 | C².5 C².5 C².5 G.5 G.5 G.5 | E.5 E.5 E.5 C.5 C.5 C.5 | G F.5 E D.5 | C3'},
+  jingle:{lvl:3,name:'Bjällerklang',bpm:120,str:'E E E2 | E E E2 | E G C1.5 D.5 | E4 | F F F1.5 F.5 | F E E E.5 E.5 | E D D E | D2 G2 | E E E2 | E E E2 | E G C1.5 D.5 | E4 | F F F F | F E E E.5 E.5 | G G F D | C4'},
+  saints:{lvl:3,name:'When the saints',bpm:120,str:'-1 C E F | G4 | -1 C E F | G4 | -1 C E F | G2 E2 | C2 E2 | D4 | -1 E E D | C3 C | E2 G2 | G F3 | -1 E F G | E2 C2 | D2 C4'},
+  grieg:{lvl:3,name:'Morgonstämning (Grieg)',bpm:72,str:'G.5 E.5 D.5 C.5 D.5 E.5 | G.5 E.5 D.5 C.5 D.5 E.5 | D.5 E.5 G.5 E.5 G.5 A.5 | E.5 A.5 G.5 E.5 D.5 C1.5 | G.5 E.5 D.5 C.5 D.5 E.5 | G.5 E.5 D.5 C.5 D.5 E.5 | D.5 E.5 G.5 E.5 G.5 A.5 | E.5 A.5 G.5 E.5 D.5 C1.5'},
+  green:{lvl:3,name:'Greensleeves',bpm:120,str:'A | C²2 D² | E²1.5 F².5 E² | D²2 H | G1.5 A.5 H | C²2 A | A1.5 Giss.5 A | H2 Giss | E2 A | C²2 D² | E²1.5 F².5 E² | D²2 H | G1.5 A.5 H | C²1.5 H.5 A | Giss1.5 Fiss.5 Giss | A3 | A2'},
+  egen:{lvl:0,name:'Egen låt',bpm:90,str:''}
 };
+const SONG_FING={...NOTE_FING,Ciss:'1111111110',Diss:'1111111000',Fiss:'1111011100',Giss:'1110111000','F²':'h111101100','G²':'h111000000'};
 const Pof=a=>a<0.03?0:60*Math.pow(30,(a-0.03)/0.97);
 const aOf=P=>P<=0?0:0.03+0.97*Math.log(P/60)/Math.log(30);
 const snap=x=>Math.round(x*4)/4;
@@ -638,9 +650,9 @@ function build(str,bpm){
   const sc=empty(bpm);let t=0;
   for(const tok of str.trim().split(/\s+/)){
     if(tok==='|')continue;
-    const m=tok.match(/^([A-H]²?|-)([\d.]*)$/); if(!m)continue;
+    const m=tok.match(/^((?:[A-H](?:iss)?)²?|-)([\d.]*)$/); if(!m||(m[1]!=='-'&&!SONG_FING[m[1]]))continue;
     const d=m[2]?+m[2]:1;
-    if(m[1]!=='-'){const key=NOTE_FING[m[1]];for(let j=0;j<10;j++)sc.lanes[j].push({s:t,l:d,v:vOf(key[j])});sc.air.push({s:t,l:+(d-ART).toFixed(3),p:FINGS[key][1]});}
+    if(m[1]!=='-'){const key=SONG_FING[m[1]];for(let j=0;j<10;j++)sc.lanes[j].push({s:t,l:d,v:vOf(key[j])});sc.air.push({s:t,l:+(d-ART).toFixed(3),p:FINGS[key][1]});}
     t+=d;
   }
   return sc;
@@ -676,7 +688,7 @@ let tt=0;function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add
 
 // ---------- låtmeny ----------
 const songSel=$('song');
-songSel.innerHTML=Object.entries(SONGS).map(([k,s])=>`<option value="${k}">${s.name}</option>`).join('');
+songSel.innerHTML=[[1,'Lätta'],[2,'Medel'],[3,'Svåra'],[0,'Egen']].map(([l,t])=>`<optgroup label="${t}">`+Object.entries(SONGS).filter(([k,s])=>s.lvl===l).map(([k,s])=>`<option value="${k}">${s.name}</option>`).join('')+'</optgroup>').join('');
 function loadSong(id){
   if(playing)stop();
   songId=SONGS[id]?id:'blinka';store.cur=songId;songSel.value=songId;
@@ -1113,7 +1125,7 @@ function startMode(from){
 function updWait(){const P=practice,n=P.notes[P.idx];waitEl.textContent=n?(P.mode==='wait'?'Spela '+n.name:'Nästa: '+n.name):'Klart';}
 async function startPractice(){
   if(!ac)return;if(playing)stop();
-  try{await openMic();}catch(e){toast(window.self!==window.top?'Mikrofonen är blockerad i Claude. Öppna den fristående filen för att öva med din riktiga flöjt.':(e&&e.name==='NotAllowedError'?'Mikrofonen är inte tillåten. Tillåt mikrofonen för den här sidan i webbläsaren och försök igen.':'Mikrofonen kunde inte startas ('+((e&&e.name)||'fel')+': '+((e&&e.message)||e)+'). Version 14.'),9000);return;}
+  try{await openMic();}catch(e){toast(window.self!==window.top?'Mikrofonen är blockerad i Claude. Öppna den fristående filen för att öva med din riktiga flöjt.':(e&&e.name==='NotAllowedError'?'Mikrofonen är inte tillåten. Tillåt mikrofonen för den här sidan i webbläsaren och försök igen.':'Mikrofonen kunde inte startas ('+((e&&e.name)||'fel')+': '+((e&&e.message)||e)+'). Version 15.'),9000);return;}
   const notes=buildNotes();if(!notes.length){closeMic();return toast('Låten har inga toner att öva på.');}
   post({holes:manHoles(),P:0});sel=null;
   mkKeyOf();Object.assign(practice,{on:true,res:[],notes,gB:0,gT:0});
