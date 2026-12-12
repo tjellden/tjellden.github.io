@@ -1004,14 +1004,26 @@ const midiName=m=>NAMES[((m%12)+12)%12]+(m>=96?'³':m>=84?'²':'');
 let mic=null;
 async function openMic(){
   if(mic)return;
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('nomic');
-  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-  const src=ac.createMediaStreamSource(st),an=ac.createAnalyser();an.fftSize=2048;src.connect(an);
-  mic={an,st,buf:new Float32Array(2048),floor:0.004,r:new Float32Array(160)};
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Webbläsaren saknar stöd för mikrofon här');
+  let st;
+  try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
+  catch(e){if(e&&e.name==='NotAllowedError')throw e;st=await navigator.mediaDevices.getUserMedia({audio:true});}
+  let ctx=ac,src=null;
+  try{src=ctx.createMediaStreamSource(st);}
+  catch(e){ // Firefox: mikrofonen och ljudmotorn har olika samplingsfrekvens
+    const tr=st.getAudioTracks()[0],sr=tr&&tr.getSettings?tr.getSettings().sampleRate:0;ctx=null;
+    for(const rate of [sr,0,44100,48000,32000,16000].filter((v,i,a)=>a.indexOf(v)===i)){
+      let c=null;try{c=new (window.AudioContext||window.webkitAudioContext)(rate?{sampleRate:rate}:{});src=c.createMediaStreamSource(st);ctx=c;break;}catch(e2){if(c)c.close();}
+    }
+    if(!ctx){st.getTracks().forEach(t=>t.stop());throw e;}
+    if(ctx.state!=='running')await ctx.resume();
+  }
+  const an=ctx.createAnalyser();an.fftSize=2048;src.connect(an);
+  mic={ctx,own:ctx!==ac,an,st,buf:new Float32Array(2048),floor:0.004,r:new Float32Array(160)};
 }
-function closeMic(){if(mic){mic.st.getTracks().forEach(t=>t.stop());mic=null;}}
+function closeMic(){if(mic){mic.st.getTracks().forEach(t=>t.stop());if(mic.own)mic.ctx.close();mic=null;}}
 function detect(){
-  const {an,buf,r}=mic,fs=ac.sampleRate;an.getFloatTimeDomainData(buf);
+  const {an,buf,r}=mic,fs=mic.ctx.sampleRate;an.getFloatTimeDomainData(buf);
   let e=0;for(let i=0;i<buf.length;i++)e+=buf[i]*buf[i];const rms=Math.sqrt(e/buf.length);
   mic.floor=rms<mic.floor?rms:Math.min(0.05,mic.floor*1.003);
   if(rms<Math.max(0.006,mic.floor*3.5))return {rms,f:0};
@@ -1049,7 +1061,7 @@ function startMode(from){
 function updWait(){const P=practice,n=P.notes[P.idx];waitEl.textContent=n?(P.mode==='wait'?'Spela '+n.name:'Nästa: '+n.name):'Klart';}
 async function startPractice(){
   if(!ac)return;if(playing)stop();
-  try{await openMic();}catch(e){toast(window.self!==window.top?'Mikrofonen är blockerad i Claude. Öppna den fristående filen för att öva med din riktiga flöjt.':'Mikrofonen kunde inte startas. Tillåt mikrofonen i webbläsaren och försök igen.');return;}
+  try{await openMic();}catch(e){toast(window.self!==window.top?'Mikrofonen är blockerad i Claude. Öppna den fristående filen för att öva med din riktiga flöjt.':(e&&e.name==='NotAllowedError'?'Mikrofonen är inte tillåten. Tillåt mikrofonen för den här sidan i webbläsaren och försök igen.':'Mikrofonen kunde inte startas ('+((e&&e.name)||'fel')+': '+((e&&e.message)||e)+').'));return;}
   const notes=buildNotes();if(!notes.length){closeMic();return toast('Låten har inga toner att öva på.');}
   post({holes:manHoles(),P:0});sel=null;
   Object.assign(practice,{on:true,res:[],notes});
