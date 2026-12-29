@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Korsstygn från foto</title>
+<meta name="claude:search" content="Cross stitch pattern maker, in Swedish. Open a photo and a WebAssembly core turns it into a counted chart with DMC thread colours, symbols, backstitch outlines and a thread list. Mark finished stitches, see how many remain per colour, undo and redo, and download the chart as PDF or PNG. Pink page with a white zoomable grid.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f6d5de;--panel:#fff;--ink:#2b0d16;--soft:#7a4a58;--line:#e3b3c0;--acc:#b81f33;--on:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#2a0f17;--panel:#3b1722;--ink:#fdeaef;--soft:#d9a5b3;--line:#663040;--acc:#ff8795;--on:#2a0f17}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#2a0f17;--panel:#3b1722;--ink:#fdeaef;--soft:#d9a5b3;--line:#663040;--acc:#ff8795;--on:#2a0f17}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Familjen Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+[hidden]{display:none!important}
+h1{font-size:24px;line-height:1.05;margin:0}h2{font-size:19px;line-height:1.1;margin:0}
+p{margin:0}small,.s{font-size:14px;color:var(--soft)}
+button,.btn,select,input[type=file]{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:disabled{opacity:.45;cursor:default}
+.main,button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+select{min-height:44px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px}
+header h1{margin-right:auto}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#file:focus-visible+label{outline:3px solid var(--acc);outline-offset:2px}
+main{display:grid;gap:16px;padding:0 16px 16px}
+.work{display:flex;flex-direction:column;gap:8px}
+.bar{display:flex;flex-wrap:wrap;gap:6px}
+#view{position:relative;height:62vh;height:62dvh;min-height:300px;background:#fff;border-radius:8px;overflow:hidden}
+#chart{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.zoom button{background:#fff;color:#2b0d16;border-color:#e3b3c0;min-width:44px}
+#busy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#2b0d16;color:#fff;padding:8px 16px;border-radius:8px}
+.side{display:grid;gap:16px;align-content:start}.side,.side section{scrollbar-width:thin;scrollbar-color:var(--soft) transparent}
+section{background:var(--panel);border-radius:8px;padding:16px;display:grid;gap:12px;align-content:start}
+.big{font-size:34px;font-weight:700;line-height:1}
+progress{width:100%;height:10px;accent-color:var(--acc);display:block}
+#list{list-style:none;margin:0 -8px;padding:0}
+#list button{width:100%;border:0;background:none;color:inherit;font-weight:400;display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;text-align:left;padding:6px 8px;border-radius:6px}
+#list button[aria-pressed=true]{background:var(--bg);box-shadow:inset 0 0 0 2px var(--acc)}
+#list canvas{width:32px;height:32px;border-radius:4px;border:1px solid var(--line)}
+#list b{display:block;line-height:1.2}#list .s{display:block;line-height:1.2}
+#list .r{text-align:right;font-variant-numeric:tabular-nums}
+label.f{display:grid;gap:4px;font-weight:600}label.f span{display:flex;justify-content:space-between}label.f output{font-weight:400;color:var(--soft)}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--acc)}
+#photo{width:100%;display:block;border-radius:6px;touch-action:none;cursor:crosshair;background:#fff}
+details{border-top:1px solid var(--line)}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}details>div{display:grid;gap:12px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2b0d16;color:#fff;padding:12px 18px;border-radius:8px;max-width:calc(100vw - 32px);z-index:9;box-shadow:0 0 0 1px #fff4}
+dialog{border:0;border-radius:10px;padding:22px;max-width:min(420px,calc(100vw - 32px));background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:#2b0d1699}dialog p{margin:10px 0 18px}
+.drop #view{box-shadow:0 0 0 4px var(--acc)}
+/* phone or tablet on its side, small windows: chart beside a scrolling column */
+@media(orientation:landscape) and (min-width:560px){
+ body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+ main{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) clamp(250px,34%,330px);grid-template-rows:minmax(0,1fr)}
+ .work{min-height:0}#view{flex:1;height:auto;min-height:0}
+ .side{overflow-y:auto;-webkit-overflow-scrolling:touch}
+}
+@media(orientation:landscape) and (min-width:1150px){
+ main{grid-template-columns:290px minmax(0,1fr) 310px}
+ .side{display:contents}.work{grid-area:1/2}.set{grid-area:1/1}.leg{grid-area:1/3}
+ .side section{overflow-y:auto}
+}
+@media(max-height:500px) and (orientation:landscape){
+ body{display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,34%,330px);grid-template-rows:auto minmax(0,1fr);gap:8px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ main{display:contents}.work{grid-area:1/1/3/2;min-height:0}header{grid-area:1/2;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}header h1,#hint{display:none}
+ header .btn,header button{min-height:40px;padding:0 6px;font-size:14px}.side{grid-area:2/2;display:grid}.side section{overflow:visible;padding:12px}
+ .bar{flex-wrap:nowrap;overflow-x:auto;flex:none;scrollbar-width:none}.bar::-webkit-scrollbar{display:none}.bar button{padding:0 10px;font-size:15px}.bar button{flex:none}
+}
+@media(max-width:480px) and (orientation:portrait){header{display:grid;grid-template-columns:1fr 1fr}header h1{grid-column:1/-1}.bar button{flex:1 1 auto;padding:0 10px}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Korsstygn från foto</h1>
+ <input type="file" id="file" accept="image/*,.json,application/json"><label class="btn main" for="file">Öppna foto</label>
+ <button id="pdf">Ladda ner PDF</button><button id="png">PNG</button><button id="proj">Spara projektfil</button>
+</header>
+<main>
+ <div class="work">
+  <div class="bar" role="group" aria-label="Verktyg">
+   <button data-tool="pan" aria-pressed="true">Flytta</button><button data-tool="done" aria-pressed="false">Markera klar</button>
+   <button data-tool="paint" aria-pressed="false">Måla</button><button data-tool="erase" aria-pressed="false">Sudda</button>
+   <button id="undo" disabled>Ångra</button><button id="redo" disabled>Gör om</button><button id="clear" disabled>Börja om</button>
+  </div>
+  <div id="view"><canvas id="chart" tabindex="0" role="img" aria-label="Korsstygnsmönster"></canvas><div id="busy" hidden>Räknar stygn …</div>
+   <div class="zoom"><button id="zout" aria-label="Zooma ut">−</button><button id="fit">Hela</button><button id="zin" aria-label="Zooma in">+</button></div></div>
+  <p class="s" id="hint"></p>
+ </div>
+ <div class="side">
+  <section class="leg">
+   <h2>Trådar</h2>
+   <div><span class="big" id="left">–</span> <span id="lefts">stygn kvar</span></div>
+   <progress id="prog" max="1" value="0" aria-label="Andel klara stygn"></progress>
+   <div id="pick" hidden style="display:grid;gap:8px">
+    <label class="f"><span>Byt vald färg mot</span><select id="swap"></select></label>
+    <button id="alldone">Markera hela färgen klar</button>
+   </div>
+   <ul id="list"></ul>
+   <p class="s" id="back"></p>
+  </section>
+  <section class="set">
+   <h2>Mönster</h2>
+   <label class="f" id="oldl" hidden><span>Tidigare bilder</span><select id="old"></select></label>
+   <canvas id="photo" aria-label="Fotot. Dra för att välja utsnitt."></canvas>
+   <p class="s">Dra i bilden för att välja utsnitt.</p><button id="whole">Hela bilden</button>
+   <label class="f"><span>Bredd <output for="W"></output></span><input type="range" id="W" min="20" max="250" value="80"></label>
+   <label class="f"><span>Högst antal färger <output for="K"></output></span><input type="range" id="K" min="2" max="48" value="20"></label>
+   <label class="f"><span>Minsta färgfläck <output for="min"></output></span><input type="range" id="min" min="1" max="12" value="2"></label>
+   <label class="f"><span>Ta bort bakgrund <output for="bg"></output></span><input type="range" id="bg" min="0" max="60" value="0"></label>
+   <label class="f"><span>Efterstygn</span><select id="edge"><option value="0">Inga</option><option value="999" selected>Runt motivet</option><option value="35">Tydliga kanter</option><option value="20">Många kanter</option></select></label>
+   <label class="f"><span>Aidaväv</span><select id="ct"><option value="11">11 ct (4,3 rutor/cm)</option><option value="14" selected>14 ct (5,5 rutor/cm)</option><option value="16">16 ct (6,3 rutor/cm)</option><option value="18">18 ct (7,1 rutor/cm)</option></select></label>
+   <p class="s" id="size"></p>
+   <details><summary>Justera bilden</summary><div>
+    <label class="f"><span>Ljusstyrka <output for="br"></output></span><input type="range" id="br" min="-50" max="50" value="0"></label>
+    <label class="f"><span>Kontrast <output for="co"></output></span><input type="range" id="co" min="50" max="200" value="100"></label>
+    <label class="f"><span>Färgmättnad <output for="sa"></output></span><input type="range" id="sa" min="0" max="200" value="100"></label>
+    <label class="f"><span>Blanda färger (dithering) <output for="di"></output></span><input type="range" id="di" min="0" max="100" value="0"></label>
+   </div></details>
+   <p class="s">Bilden bearbetas på din enhet och skickas ingenstans. Trådfärgerna är ungefärliga på skärm. Color data: craft-color-codes by <a href="https://makebead.com/" style="color:inherit">MakeBead</a>, CC BY 4.0. DMC är ett varumärke som tillhör DMC.</p>
+  </section>
+ </div>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"><h2 id="dt"></h2><p id="dp"></p><div class="bar"><button id="dy" class="main"></button><button id="dn">Avbryt</button></div></dialog>
+<script>
+{
+const PAL = [["3713","Salmon Very Light","FFE2E2"],
+["761","Salmon Light","FFC9C9"],
+["760","Salmon","F5ADAD"],
+["3712","Salmon Medium","F18787"],
+["3328","Salmon Dark","E36D6D"],
+["347","Salmon Very Dark","BF2D2D"],
+["353","Peach","FED7CC"],
+["352","Coral Light","FD9C97"],
+["351","Coral","E96A67"],
+["350","Coral Medium","E04848"],
+["349","Coral Dark","D21035"],
+["817","Coral Red Very Dark","BB051F"],
+["3708","Melon Light","FFCBD5"],
+["3706","Melon Medium","FFADBC"],
+["3705","Melon Dark","FF7992"],
+["3801","Melon Very Dark","E74967"],
+["666","Bright Red","E31D42"],
+["321","Red","C72B3B"],
+["304","Red Medium","B71F33"],
+["498","Red Dark","A7132B"],
+["816","Garnet","970B23"],
+["815","Garnet Medium","87071F"],
+["814","Garnet Dark","7B001B"],
+["894","Carnation Very Light","FFB2BB"],
+["893","Carnation Light","FC90A2"],
+["892","Carnation Medium","FF798C"],
+["891","Carnation Dark","FF5773"],
+["818","Baby Pink","FFDFD9"],
+["957","Geranium Pale","FDB5B5"],
+["956","Geranium","FF9191"],
+["309","Rose Dark","C12041"],
+["963","Dusty Rose Ultra Very Light","FFD7D7"],
+["3716","Dusty Rose Medium Very Light","FFBDBD"],
+["962","Dusty Rose Medium","E68A8A"],
+["961","Dusty Rose Dark","CF7373"],
+["3833","Raspberry Light","EA8699"],
+["3832","Raspberry Medium","DB556E"],
+["3831","Raspberry Dark","B32F48"],
+["777","Raspberry Very Dark","913546"],
+["819","Baby Pink Light","FFEEEB"],
+["3326","Rose Light","FBADB4"],
+["776","Pink Medium","FCB0B9"],
+["899","Rose Medium","F27688"],
+["335","Rose","EE546E"],
+["326","Rose Very Dark","B33B4B"],
+["151","Dusty Rose Very Light","F0CED4"],
+["3354","Dusty Rose Light","E4A6AC"],
+["3733","Dusty Rose","E8879B"],
+["3731","Dusty Rose Very Dark","DA6783"],
+["3350","Dusty Rose Ultra Dark","BC4365"],
+["150","Dusty Rose Ultra Very Dark","AB0249"],
+["3689","Mauve Light","FBBFC2"],
+["3688","Mauve Medium","E7A9AC"],
+["3687","Mauve","C96B70"],
+["3803","Mauve Dark","AB3357"],
+["3685","Mauve Very Dark","881531"],
+["605","Cranberry Very Light","FFC0CD"],
+["604","Cranberry Light","FFB0BE"],
+["603","Cranberry","FFA4BE"],
+["602","Cranberry Medium","E24874"],
+["601","Cranberry Dark","D1286A"],
+["600","Cranberry Very Dark","CD2F63"],
+["3806","Cyclamen Pink Light","FF8CAE"],
+["3805","Cyclamen Pink","F3478B"],
+["3804","Cyclamen Pink Dark","E02876"],
+["3609","Plum Ultra Light","F4AED5"],
+["3608","Plum Very Light","EA9CC4"],
+["3607","Plum Light","C54989"],
+["718","Plum","9C2462"],
+["917","Plum Medium","9B1359"],
+["915","Plum Dark","820043"],
+["225","Shell Pink Ultra Very Light","FFDFD5"],
+["224","Shell Pink Very Light","EBB7AF"],
+["152","Shell Pink Medium Light","E2A099"],
+["223","Shell Pink Light","CC847C"],
+["3722","Shell Pink Medium","BC6C64"],
+["3721","Shell Pink Dark","A14B51"],
+["221","Shell Pink Very Dark","883E43"],
+["778","Antique Mauve Very Light","DFB3BB"],
+["3727","Antique Mauve Light","DBA9B2"],
+["316","Antique Mauve Medium","B7737F"],
+["3726","Antique Mauve Dark","9B5B66"],
+["315","Antique Mauve Medium Dark","814952"],
+["3802","Antique Mauve Very Dark","714149"],
+["902","Garnet Very Dark","822637"],
+["3743","Antique Violet Very Light","D7CBD3"],
+["3042","Antique Violet Light","B79DA7"],
+["3041","Antique Violet Medium","956F7C"],
+["3740","Antique Violet Dark","785762"],
+["3836","Grape Light","BA91AA"],
+["3835","Grape Medium","946083"],
+["3834","Grape Dark","72375D"],
+["154","Grape Very Dark","572433"],
+["211","Lavender Light","E3CBE3"],
+["210","Lavender Medium","C39FC3"],
+["209","Lavender Dark","A37BA7"],
+["208","Lavender Very Dark","835B8B"],
+["3837","Lavender Ultra Dark","6C3A6E"],
+["327","Violet Dark","633666"],
+["153","Violet Very Light","E6CCD9"],
+["554","Violet Light","DBB3CB"],
+["553","Violet","A3638B"],
+["552","Violet  Medium","803A6B"],
+["550","Violet Very Dark","5C184E"],
+["3747","Blue Violet Very Light","D3D7ED"],
+["341","Blue Violet Light","B7BFDD"],
+["156","Blue Violet Medium Light","A3AED1"],
+["340","Blue Violet Medium","ADA7C7"],
+["155","Blue Violet Medium Dark","9891B6"],
+["3746","Blue Violet Dark","776B98"],
+["333","Blue Violet Very Dark","5C5478"],
+["157","Cornflower Blue Very Light","BBC3D9"],
+["794","Cornflower Blue Light","8F9CC1"],
+["793","Cornflower Blue Medium","707DA2"],
+["3807","Cornflower Blue","60678C"],
+["792","Cornflower Blue Dark","555B7B"],
+["158","Cornflower Blue  Very Dark","4C526E"],
+["791","Cornflower Blue Very Dark","464563"],
+["3840","Lavender Blue Light","B0C0DA"],
+["3839","Lavender Blue Medium","7B8EAB"],
+["3838","Lavender Blue Dark","5C7294"],
+["800","Delft Blue Pale","C0CCDE"],
+["809","Delft Blue","94A8C6"],
+["799","Delft Blue Medium","748EB6"],
+["798","Delft Blue Dark","466A8E"],
+["797","Royal Blue","13477D"],
+["796","Royal Blue Dark","11416D"],
+["820","Royal Blue Very Dark","0E365C"],
+["162","Blue Ultra Very Light","DBECF5"],
+["827","Blue Very Light","BDDDED"],
+["813","Blue Light","A1C2D7"],
+["826","Blue Medium","6B9EBF"],
+["825","Blue Dark","4781A5"],
+["824","Blue Very Dark","396987"],
+["996","Electric Blue Medium","30C2EC"],
+["3843","Electric Blue","14AAD0"],
+["995","Electric Blue Dark","2696B6"],
+["3846","Turquoise Bright Light","06E3E6"],
+["3845","Turquoise Bright Medium","04C4CA"],
+["3844","Turquoise Bright Dark","12AEBA"],
+["159","Blue Gray Light","C7CAD7"],
+["160","Blue Gray Medium","999FB7"],
+["161","Blue Gray","7880A4"],
+["3756","Baby Blue Ultra Very Light","EEFCFC"],
+["775","Baby Blue Very Light","D9EBF1"],
+["3841","Baby Blue Pale","CDDFED"],
+["3325","Baby Blue Light","B8D2E6"],
+["3755","Baby Blue","93B4CE"],
+["334","Baby Blue Medium","739FC1"],
+["322","Baby Blue Dark","5A8FB8"],
+["312","Baby Blue Very Dark","35668B"],
+["803","Baby Blue Ultra Very Dark","2C597C"],
+["336","Navy Blue","253B73"],
+["823","Navy Blue Dark","213063"],
+["939","Navy Blue Very Dark","1B2853"],
+["3753","Antique Blue Ultra Very Light","DBE2E9"],
+["3752","Antique Blue Very Light","C7D1DB"],
+["932","Antique Blue Light","A2B5C6"],
+["931","Antique Blue Medium","6A859E"],
+["930","Antique Blue Dark","455C71"],
+["3750","Antique Blue Very Dark","384C5E"],
+["828","Sky Blue Very Light","C5E8ED"],
+["3761","Sky Blue Light","ACD8E2"],
+["519","Sky Blue","7EB1C8"],
+["518","Wedgewood Light","4F93A7"],
+["3760","Wedgewood Medium","3E85A2"],
+["517","Wedgewood Dark","3B768F"],
+["3842","Wedgewood Very Dark","32667C"],
+["311","Wedgewood Ultra Very Dark","1C5066"],
+["747","Peacock Blue Very Light","E5FCFD"],
+["3766","Peacock Blue Light","99CFD9"],
+["807","Peacock Blue","64ABBA"],
+["806","Peacock Blue Dark","3D95A5"],
+["3765","Peacock Blue Very Dark","347F8C"],
+["3811","Turquoise Very Light","BCE3E6"],
+["598","Turquoise Light","90C3CC"],
+["597","Turquoise","5BA3B3"],
+["3810","Turquoise Dark","488E9A"],
+["3809","Turquoise Vy Dark","3F7C85"],
+["3808","Turquoise Ultra Very Dark","366970"],
+["928","Gray Green Very Light","DDE3E3"],
+["927","Gray Green Light","BDCBCB"],
+["926","Gray Green Medium","98AEAE"],
+["3768","Gray Green Dark","657F7F"],
+["924","Gray Green Vy Dark","566A6A"],
+["3849","Teal Green Light","52B3A4"],
+["3848","Teal Green Medium","559392"],
+["3847","Teal Green Dark","347D75"],
+["964","Sea Green Light","A9E2D8"],
+["959","Sea Green Medium","59C7B4"],
+["958","Sea Green Dark","3EB6A1"],
+["3812","Sea Green Very Dark","2F8C84"],
+["3851","Green Bright Light","49B3A1"],
+["943","Green Bright Medium","3D9384"],
+["3850","Green Bright Dark","378477"],
+["993","Aquamarine Very Light","90C0B4"],
+["992","Aquamarine Light","6FAE9F"],
+["3814","Aquamarine","508B7D"],
+["991","Aquamarine Dark","477B6E"],
+["966","Jade Ultra Very Light","B9D7C0"],
+["564","Jade Very Light","A7CDAF"],
+["563","Jade Light","8FC098"],
+["562","Jade Medium","53976A"],
+["505","Jade Green","338362"],
+["3817","Celadon Green Light","99C3AA"],
+["3816","Celadon Green","65A57D"],
+["163","Celadon Green Medium","4D8361"],
+["3815","Celadon Green Dark","477759"],
+["561","Celadon Green VD","2C6A45"],
+["504","Blue Green Very Light","C4DECC"],
+["3813","Blue Green Light","B2D4BD"],
+["503","Blue Green Medium","7BAC94"],
+["502","Blue Green","5B9071"],
+["501","Blue Green Dark","396F52"],
+["500","Blue Green Very Dark","044D33"],
+["955","Nile Green Light","A2D6AD"],
+["954","Nile Green","88BA91"],
+["913","Nile Green Medium","6DAB77"],
+["912","Emerald Green Light","1B9D6B"],
+["911","Emerald Green Medium","189065"],
+["910","Emerald Green Dark","187E56"],
+["909","Emerald Green Very Dark","156F49"],
+["3818","Emerald Green Ultra Very Dark","115A3B"],
+["369","Pistachio Green Very Light","D7EDCC"],
+["368","Pistachio Green Light","A6C298"],
+["320","Pistachio Green Medium","69885A"],
+["367","Pistachio Green Dark","617A52"],
+["319","Pistachio Grn Very Dark","205F2E"],
+["890","Pistachio Grn Ultra Very Dark","174923"],
+["164","Forest Green Light","C8D8B8"],
+["989","Forest Green","8DA675"],
+["988","Forest Green Medium","738B5B"],
+["987","Forest Green Dark","587141"],
+["986","Forest Green Very Dark","405230"],
+["772","Yellow Green Very Light","E4ECD4"],
+["3348","Yellow Green Light","CCD9B1"],
+["3347","Yellow Green Medium","71935C"],
+["3346","Hunter Green","406A3A"],
+["3345","Hunter Green Dark","1B5915"],
+["895","Hunter Green Very Dark","1B5300"],
+["704","Chartreuse Bright","9ECF34"],
+["703","Chartreuse","7BB547"],
+["702","Kelly Green","47A72F"],
+["701","Green Light","3F8F29"],
+["700","Green Bright","07731B"],
+["699","Green","056517"],
+["907","Parrot Green Light","C7E666"],
+["906","Parrot Green Medium","7FB335"],
+["905","Parrot Green Dark","628A28"],
+["904","Parrot Green Very Dark","557822"],
+["472","Avocado Green Ultra Light","D8E498"],
+["471","Avocado Grn Very Light","AEBF79"],
+["470","Avocado Grn Light","94AB4F"],
+["469","Avocado Green","72843C"],
+["937","Avocado Green Medium","627133"],
+["936","Avocado Green Very Dark","4C5826"],
+["935","Avocado Green Dark","424D21"],
+["934","Avocado Grn Black","313919"],
+["523","Fern Green Light","ABB197"],
+["3053","Green Gray","9CA482"],
+["3052","Green Gray Medium","889268"],
+["3051","Green Gray Dark","5F6648"],
+["524","Fern Green Very Light","C4CDAC"],
+["522","Fern Green","969E7E"],
+["520","Fern Green Dark","666D4F"],
+["3364","Pine Green","83975F"],
+["3363","Pine Green Medium","728256"],
+["3362","Pine Green Dark","5E6B47"],
+["165","Moss Green Very Light","EFF4A4"],
+["3819","Moss Green Light","E0E868"],
+["166","Moss Green Medium Light","C0C840"],
+["581","Moss Green","A7AE38"],
+["580","Moss Green Dark","888D33"],
+["734","Olive Green Light","C7C077"],
+["733","Olive Green Medium","BCB34C"],
+["732","Olive Green","948C36"],
+["731","Olive Green Dark","938B37"],
+["730","Olive Green Very Dark","827B30"],
+["3013","Khaki Green Light","B9B982"],
+["3012","Khaki Green Medium","A6A75D"],
+["3011","Khaki Green Dark","898A58"],
+["372","Mustard Light","CCB784"],
+["371","Mustard","BFA671"],
+["370","Mustard Medium","B89D64"],
+["834","Golden Olive Very Light","DBBE7F"],
+["833","Golden Olive Light","C8AB6C"],
+["832","Golden Olive","BD9B51"],
+["831","Golden Olive Medium","AA8F56"],
+["830","Golden Olive Dark","8D784B"],
+["829","Golden Olive Very Dark","7E6B42"],
+["613","Drab Brown Very Light","DCC4AA"],
+["612","Drab Brown Light","BC9A78"],
+["611","Drab Brown","967656"],
+["610","Drab Brown Dark","796047"],
+["3047","Yellow Beige Light","E7D6C1"],
+["3046","Yellow Beige Medium","D8BC9A"],
+["3045","Yellow Beige Dark","BC966A"],
+["167","Yellow Beige Very Dark","A77C49"],
+["746","Off White","FCFCEE"],
+["677","Old Gold Very Light","F5ECCB"],
+["422","Hazelnut Brown Light","C69F7B"],
+["3828","Hazelnut Brown","B78B61"],
+["420","Hazelnut Brown Dark","A07042"],
+["869","Hazelnut Brown Very Dark","835E39"],
+["728","Topaz","E4B468"],
+["783","Topaz Medium","CE9124"],
+["782","Topaz Dark","AE7720"],
+["781","Topaz Very Dark","A26D20"],
+["780","Topaz Ultra Very Dark","94631A"],
+["676","Old Gold Light","E5CE97"],
+["729","Old Gold Medium","D0A53E"],
+["680","Old Gold Dark","BC8D0E"],
+["3829","Old Gold Vy Dark","A98204"],
+["3822","Straw Light","F6DC98"],
+["3821","Straw","F3CE75"],
+["3820","Straw Dark","DFB65F"],
+["3852","Straw Very Dark","CD9D37"],
+["445","Lemon Light","FFFB8B"],
+["307","Lemon","FDED54"],
+["973","Canary Bright","FFE300"],
+["444","Lemon Dark","FFD600"],
+["3078","Golden Yellow Very Light","FDF9CD"],
+["727","Topaz Very Light","FFF1AF"],
+["726","Topaz Light","FDD755"],
+["725","Topaz Medium Light","FFC840"],
+["972","Canary Deep","FFB515"],
+["745","Yellow Pale Light","FFE9AD"],
+["744","Yellow Pale","FFE793"],
+["743","Yellow Medium","FED376"],
+["742","Tangerine Light","FFBF57"],
+["741","Tangerine Medium","FFA32B"],
+["740","Tangerine","FF8B00"],
+["970","Pumpkin Light","F78B13"],
+["971","Pumpkin","F67F00"],
+["947","Burnt Orange","FF7B4D"],
+["946","Burnt Orange Medium","EB6307"],
+["900","Burnt Orange Dark","D15807"],
+["967","Apricot Very Light","FFDED5"],
+["3824","Apricot Light","FECDC2"],
+["3341","Apricot","FCAB98"],
+["3340","Apricot Medium","FF836F"],
+["608","Burnt Orange Bright","FD5D35"],
+["606","Orange Red Bright","FA3203"],
+["951","Tawny Light","FFE2CF"],
+["3856","Mahogany Ultra Very Light","FFD3B5"],
+["722","Orange Spice Light","F7976F"],
+["721","Orange Spice Medium","F27842"],
+["720","Orange Spice Dark","E55C1F"],
+["3825","Pumpkin Pale","FDBD96"],
+["922","Copper Light","E27323"],
+["921","Copper","C66218"],
+["920","Copper Medium","AC5414"],
+["919","Red Copper","A64510"],
+["918","Red Copper Dark","82340A"],
+["3770","Tawny Vy Light","FFEEE3"],
+["945","Tawny","FBD5BB"],
+["402","Mahogany Very Light","F7A777"],
+["3776","Mahogany Light","CF7939"],
+["301","Mahogany Medium","B35F2B"],
+["400","Mahogany Dark","8F430F"],
+["300","Mahogany Very Dark","6F2F00"],
+["3823","Yellow Ultra Pale","FFFDE3"],
+["3855","Autumn Gold Light","FAD396"],
+["3854","Autumn Gold Medium","F2AF68"],
+["3853","Autumn Gold Dark","F29746"],
+["3827","Golden Brown Pale","F7BB77"],
+["977","Golden Brown Light","DC9C56"],
+["976","Golden Brown Medium","C28142"],
+["3826","Golden Brown","AD7239"],
+["975","Golden Brown Dark","914F12"],
+["948","Peach Very Light","FEE7DA"],
+["754","Peach Light","F7CBBF"],
+["3771","Terra Cotta Ultra Very Light","F4BBA9"],
+["758","Terra Cotta Very Light","EEAA9B"],
+["3778","Terra Cotta Light","D98978"],
+["356","Terra Cotta Medium","C56A5B"],
+["3830","Terra Cotta","B95544"],
+["355","Terra Cotta Dark","984436"],
+["3777","Terra Cotta Very Dark","863022"],
+["3779","Rosewood Ultra Very Light","F8CAC8"],
+["3859","Rosewood Light","BA8B7C"],
+["3858","Rosewood Medium","964A3F"],
+["3857","Rosewood Dark","68251A"],
+["3774","Desert Sand Very Light","F3E1D7"],
+["950","Desert Sand Light","EED3C4"],
+["3064","Desert Sand","C48E70"],
+["407","Desert Sand Medium","BB8161"],
+["3773","Desert Sand Dark","B67552"],
+["3772","Desert Sand Very Dark","A06C50"],
+["632","Desert Sand Ultra Very Dark","875539"],
+["453","Shell Gray Light","D7CECB"],
+["452","Shell Gray Medium","C0B3AE"],
+["451","Shell Gray Dark","917B73"],
+["3861","Cocoa Light","A68881"],
+["3860","Cocoa","7D5D57"],
+["779","Cocoa Dark","624B45"],
+["712","Cream","FFFBEF"],
+["739","Tan Ultra Very Light","F8E4C8"],
+["738","Tan Very Light","ECCC9E"],
+["437","Tan Light","E4BB8E"],
+["436","Tan","CB9051"],
+["435","Brown Very Light","B87748"],
+["434","Brown Light","985E33"],
+["433","Brown Medium","7A451F"],
+["801","Coffee Brown Dark","653919"],
+["898","Coffee Brown Very Dark","492A13"],
+["938","Coffee Brown Ultra Dark","361F0E"],
+["3371","Black Brown","1E1108"],
+["543","Beige Brown Ultra Very Light","F2E3CE"],
+["3864","Mocha Beige Light","CBB69C"],
+["3863","Mocha Beige Medium","A4835C"],
+["3862","Mocha Beige Dark","8A6E4E"],
+["3031","Mocha Brown Very Dark","4B3C2A"],
+["B5200","Snow White","FFFFFF"],
+["Blanc","White","FCFBF8"],
+["3865","Winter White","F9F7F1"],
+["Ecru","Ecru","F0EADA"],
+["822","Beige Gray Light","E7E2D3"],
+["644","Beige Gray Medium","DDD8CB"],
+["642","Beige Gray Dark","A49878"],
+["640","Beige Gray Very Dark","857B61"],
+["3787","Brown Gray Dark","625D50"],
+["3021","Brown Gray Very Dark","4F4B41"],
+["3024","Brown Gray Very Light","EBEAE7"],
+["3023","Brown Gray Light","B1AA97"],
+["3022","Brown Gray Medium","8E9078"],
+["535","Ash Gray Very Light","636458"],
+["3033","Mocha Brown Very Light","E3D8CC"],
+["3782","Mocha Brown Light","D2BCA6"],
+["3032","Mocha Brown Medium","B39F8B"],
+["3790","Beige Gray Ultra Dark","7F6A55"],
+["3781","Mocha Brown Dark","6B5743"],
+["3866","Mocha Brown Ultra Very Light","FAF6F0"],
+["842","Beige Brown Very Light","D1BAA1"],
+["841","Beige Brown Light","B69B7E"],
+["840","Beige Brown Medium","9A7C5C"],
+["839","Beige Brown Dark","675541"],
+["838","Beige Brown Very Dark","594937"],
+["3072","Beaver Gray Very Light","E6E8E8"],
+["648","Beaver Gray Light","BCB4AC"],
+["647","Beaver Gray Medium","B0A69C"],
+["646","Beaver Gray Dark","877D73"],
+["645","Beaver Gray Very Dark","6E655C"],
+["844","Beaver Gray Ultra Dark","484848"],
+["762","Pearl Gray Very Light","ECECEC"],
+["415","Pearl Gray","D3D3D6"],
+["318","Steel Gray Light","ABABAB"],
+["414","Steel Gray Dark","8C8C8C"],
+["168","Pewter Very Light","D1D1D1"],
+["169","Pewter Light","848484"],
+["317","Pewter Gray","6C6C6C"],
+["413","Pewter Gray Dark","565656"],
+["3799","Pewter Gray Very Dark","424242"],
+["310","Black","000000"],
+["01","White Tin","E3E3E6"],
+["02","Tin","D7D7D8"],
+["03","Tin Medium","B8B8BB"],
+["04","Tin Dark","AEAEB1"],
+["05","Driftwood Light","E3CCBE"],
+["06","Driftwood Medium Light","DCC6B8"],
+["07","Driftwood","8F7B6E"],
+["08","Driftwood Dark","6A5046"],
+["09","Cocoa Very Dark","55200E"],
+["10","Tender Green Very Light","EDFED9"],
+["11","Tender Green Light","E2EDB5"],
+["12","Tender Green","CDD99A"],
+["13","Nile Green Medium Light","BFF6E0"],
+["14","Apple Green Pale","D0FBB2"],
+["15","Apple Green","D1EDA4"],
+["16","Chartreuse Light","C9C258"],
+["17","Yellow Plum Light","E5E272"],
+["18","Yellow Plum","D9D56D"],
+["19","Autumn Gold medium Light","F7C95F"],
+["20","Shrimp","F7AF93"],
+["21","Alizarin Light","D79982"],
+["22","Alizarin","BC604E"],
+["23","Apple Blossom","EDE2ED"],
+["24","White Lavender","E0D7EE"],
+["25","Lavender Ultra Light","DAD2E9"],
+["26","Lavender Pale","D7CAE6"],
+["27","White Violet","F0EEF9"],
+["28","Eggplant Medium Light","9086A9"],
+["29","Eggplant","674076"],
+["30","Blueberry Medium Light","7D77A5"],
+["31","Blueberry","50518D"],
+["32","Blueberry Dark","4D2E8A"],
+["33","Fuchsia","9C599E"],
+["34","Fuchsia Dark","7D3064"],
+["35","Fuchsia Very Dark","46052D"]].map(([code, name, hex]) => ({ code, name, hex: '#' + hex, rgb: [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)) }));
+const WASM = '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PyAKpiILIAqgIgwgCyAMoSAKoCABIAqhIACgoKAgC6EiAEQAAAAAAAAAAGEEfCACQoCAgICAgICAgH+DvwUgAAsFIAoLRAAAAAAAABAAogsMAQsgA78iASABIACioAsLC8YBAQF8IABE1msfl904yz+iIAFEzTLV3Ybi5j+ioCACRJm7lpAPerI/oqAQBiIDRAAAAAAAAF1AokQAAAAAAAAwwKAkASAAREGoQYevZdo/oiABRM0y1d2G4tY/oqAgAkR/arx0kxjHP6KgRCeIug9Aau4/oxAGIAOhRAAAAAAAQH9AoiQCIAMgAEScCNEQRMyTP6IgAUSD4PHtXYO+P6KgIAJEnSbYJORo7j+ioER5dY4B2WvxP6MQBqFEAAAAAAAAaUCiJAMLsQIDAX8BfgJ8IABEmiyP0lQjgj9kBHwCfCAAIACgIAC9IgJCIIinQf////8HcSIBQYCAwP8HTw0AGiABQYCAwABJBH8gACAARAAAAAAAAFBDor0iAkIgiKdB/////wdxIgFFDQEaIAFBA25Bk/H9ywJqBSABQQNuQZPx/dQCagshASACQoCAgICAgICAgH+DIAGtQiCGhL8iBCAEoiAEIACjoiEDIAAgBCADIANEwtZJSmDx+T+iRCAk8JLgKP6/oKJEkuZhD+YD/j+gIAMgA6IgA6IgA0TX7eTUALDCP6JE2VHnvstE6L+goqCivUKAgICACHxCgICAgHyDvyIAIACioyEDIAAgACADIAChIAAgAKAgA6CjoqALBSAARML3/gbtJR9AokSWexphuafBP6ALC64EAwp+AX8BfCAAQv///////////wCDQjSIQpUIfSIBQj+DIQQgAUIGh6dBA3RBgAhqIgspAwAhAyALKQMIIQIgCykDECEBIARCAFIEQCADIASGIAJCwAAgBH0iBYiEIQMgAiAEhiABIAWIhCECIAEgBIYgCykDGCAFiIQhAQsgAEL/////////B4NCgICAgICAgAiEIgRC/////w+DIQUgAkL/////D4MiBiAEQiCIIgd+IAJCIIgiAiAFfiAFIAZ+IgVCIIh8IgZC/////w+DfCEIIAIgB34gBkIgiHwgCEIgiHwkDCAHIAFCIIh+IgEgBUL/////D4MgCEIghnx8IgIgAVStIwwgAyAEfnx8IgNCAoYgAkI+iIQiBEI/hyIFIAJCAoaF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';
+const $ = i => document.getElementById(i), EMPTY = 65535, NUM = ['W', 'K', 'min', 'bg', 'br', 'co', 'sa', 'di', 'edge', 'ct'];
+const fmt = v => Math.round(v).toLocaleString('sv-SE'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+for (const p of PAL) { p.dark = p.rgb[0] * .299 + p.rgb[1] * .587 + p.rgb[2] * .114 < 115; p.pale = p.rgb.map(v => Math.round(255 - (255 - v) * .18)); }
+const BACK = PAL.findIndex(p => p.code === '3371');
+
+/* ---------- WebAssembly core, in a worker when possible ---------- */
+function engine(bytes) {
+  const x = new WebAssembly.Instance(new WebAssembly.Module(bytes), {}).exports;
+  return j => {
+    x.reset();
+    const s = x.alloc(j.px.length), p = x.alloc(j.pal.length);
+    new Uint8Array(x.memory.buffer).set(j.px, s); new Uint8Array(x.memory.buffer).set(j.pal, p);
+    const r = x.generate(s, j.sw, j.sh, j.W, j.H, p, j.pal.length / 3, j.K, j.br / 100, j.co / 100, j.sa / 100, j.di / 100, j.min, j.bg, j.edge);
+    return { id: j.id, W: j.W, H: j.H, cells: new Uint16Array(x.memory.buffer, r, j.W * j.H).slice(), segs: new Uint16Array(x.memory.buffer, x.segments(), x.segmentCount() * 4).slice() };
+  };
+}
+const bytes = Uint8Array.from(atob(WASM), c => c.charCodeAt(0)), palBytes = Uint8Array.from(PAL.flatMap(p => p.rgb));
+let worker = null, local = null, jobId = 0, pending = null;
+const runLocal = () => { if (!pending) return; try { local ||= engine(bytes); finish(local(pending)); } catch (e) { $('busy').hidden = true; toast('Det gick inte att räkna ut mönstret: ' + e.message); } };
+try {
+  worker = new Worker(URL.createObjectURL(new Blob([`${engine};let g;onmessage=e=>{if(e.data.wasm)g=engine(e.data.wasm);else postMessage(g(e.data))}`], { type: 'text/javascript' })));
+  worker.onmessage = e => finish(e.data);
+  worker.onerror = e => { e.preventDefault(); worker = null; setTimeout(runLocal); };
+  worker.postMessage({ wasm: bytes });
+} catch { worker = null; }
+
+/* ---------- Symbols: polylines in a -1..1 box, shared by canvas and PDF ---------- */
+const poly = (n, r, a = 0, r2 = r) => Array.from({ length: n }, (_, i) => { const t = a + i * 2 * Math.PI / n, q = i % 2 ? r2 : r; return [q * Math.sin(t), -q * Math.cos(t)]; });
+const F = p => ({ p, f: 1 }), O = p => ({ p, c: 1 }), Ln = (...p) => ({ p });
+const box = r => [[-r, -r], [r, -r], [r, r], [-r, r]], X = r => [Ln([-r, -r], [r, r]), Ln([-r, r], [r, -r])], P = r => [Ln([0, -r], [0, r]), Ln([-r, 0], [r, 0])];
+const up = [[0, -.75], [.75, .65], [-.75, .65]], flip = a => a.map(([x, y]) => [x, -y]), dia = poly(4, .85), circ = poly(16, .7);
+const SYM = [
+  [O(box(.7)), F(box(.25))], [F(poly(10, .9, 0, .38))], [F(circ)], X(.65), [O(up)], [F(dia)], P(.8), [O(circ)], [F(up)], [F(box(.6))],
+  [O(dia)], [F(flip(up))], [Ln([-.7, .7], [.7, -.7])], [O(circ), F(poly(10, .25))], [F([[0, .8], [-.8, -.1], [-.7, -.6], [-.35, -.75], [0, -.4], [.35, -.75], [.7, -.6], [.8, -.1]])],
+  [O(flip(up))], [Ln([-.75, -.35], [.75, -.35]), Ln([-.75, .35], [.75, .35])], [O(circ), ...P(.7)], [Ln([-.7, -.7], [.7, .7])], [F([[-.7, -.75], [.7, -.75], [-.7, .75], [.7, .75]])],
+  [O(box(.7)), ...X(.7)], [F(poly(10, .3))], [Ln([-.35, -.75], [-.35, .75]), Ln([.35, -.75], [.35, .75])], [Ln([0, .8], [0, -.8]), Ln([-.5, -.3], [0, -.8], [.5, -.3])], [O(box(.7)), F([[-.7, -.7], [.7, .7], [-.7, .7]])],
+  [Ln([-.8, 0], [.8, 0]), Ln([.3, -.5], [.8, 0], [.3, .5])], ...'AHKTZ3S5E8R2N4PLB7FUY9'].slice(0, 48);
+const symOf = t => SYM[S.sym[t] ?? 0];
+function drawSym(c, y, cx, cy, r) {
+  if (typeof y === 'string') { c.font = `700 ${r * 2.3}px Arial,Helvetica,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(y, cx, cy + r * .1); return; }
+  c.lineWidth = Math.max(1, r * .28);
+  for (const q of y) {
+    c.beginPath(); q.p.forEach(([a, b], i) => i ? c.lineTo(cx + a * r, cy + b * r) : c.moveTo(cx + a * r, cy + b * r));
+    if (q.f) c.fill(); else { if (q.c) c.closePath(); c.stroke(); }
+  }
+}
+
+/* ---------- State ---------- */
+let S = null;              // {W,H,cells,done,segs,sym,cfg,crop}
+let photo = null, crop = [0, 0, 1, 1], proj = { key: 'exempel', name: 'Fjäril (exempel)' };
+let undo = [], redo = [], tool = 'pan', hi = -1, V = { x: 0, y: 0, s: 8 }, fitted = true, mini = null;
+const readCfg = () => Object.fromEntries(NUM.map(i => [i, +$(i).value]));
+const writeCfg = c => { for (const i of NUM) if (c[i] !== undefined) $(i).value = c[i]; labels(); };
+const snap = () => ({ ...S, cells: S.cells.slice(), done: S.done.slice(), sym: { ...S.sym }, cfg: { ...S.cfg }, crop: [...S.crop] });
+const push = () => { if (!S) return; undo.push(snap()); if (undo.length > 60) undo.shift(); redo = []; };
+function travel(from, to) { if (!from.length) return; stroke = null; to.push(snap()); const o = S; S = from.pop(); writeCfg(S.cfg); crop = [...S.crop]; if (o.W !== S.W || o.H !== S.H) fit(); drawPhoto(); changed(); }
+function giveSym(t) { if (S.sym[t] !== undefined) return; const u = new Set(Object.values(S.sym)); let i = 0; while (u.has(i) && i < SYM.length - 1) i++; S.sym[t] = i; }
+function stats() {
+  const m = new Map(); let total = 0, done = 0;
+  for (let i = 0; i < S.cells.length; i++) { const t = S.cells[i]; if (t === EMPTY) continue; let e = m.get(t); if (!e) m.set(t, e = { t, n: 0, d: 0 }); e.n++; total++; if (S.done[i]) { e.d++; done++; } }
+  return { list: [...m.values()].sort((a, b) => b.n - a.n), total, done };
+}
+// Two of six strands; about 4.83 cell sides of thread per cross, 40 % extra for ends; 8 m skeins.
+const skeins = n => Math.max(1, Math.ceil(n * 4.83 * 25.4 / S.cfg.ct * 2 * 1.4 / 48000));
+const cm = n => (n * 2.54 / S.cfg.ct).toLocaleString('sv-SE', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+
+function labels() {
+  const v = readCfg(), t = { W: v.W + ' stygn', K: v.K, min: v.min === 1 ? 'enstaka stygn' : v.min + ' stygn', bg: v.bg || 'av', br: v.br, co: v.co + ' %', sa: v.sa + ' %', di: v.di ? v.di + ' %' : 'av' };
+  for (const o of document.querySelectorAll('output')) o.textContent = t[o.htmlFor[0]];
+}
+let toastT;
+function toast(m) { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 4500); }
+function ask(t, p, y) {
+  return new Promise(r => {
+    $('dt').textContent = t; $('dp').textContent = p; $('dy').textContent = y; const end = ok => { $('dlg').close(); r(ok); };
+    $('dy').onclick = () => end(true); $('dn').onclick = () => end(false); $('dlg').oncancel = e => { e.preventDefault(); end(false); }; $('dlg').showModal(); // not the close event: browsers delay it in hidden tabs
+  });
+}
+
+/* ---------- Generate ---------- */
+let genT, asking = false;
+function request(ms = 160) { labels(); clearTimeout(genT); genT = setTimeout(generate, ms); }
+async function generate() {
+  if (!photo || asking) return;
+  if (S) {
+    const c = readCfg(), n = S.done.reduce((a, b) => a + b, 0);
+    if (NUM.every(k => k === 'ct' || c[k] === S.cfg[k]) && crop.every((v, i) => v === S.crop[i])) { S.cfg.ct = c.ct; changed(); return; }
+    if (n) {
+      asking = true; const ok = await ask('Göra om mönstret?', `Du har markerat ${fmt(n)} stygn som klara. Ett nytt mönster får andra rutor, så markeringarna nollställs.`, 'Gör om mönstret'); asking = false;
+      if (!ok) { writeCfg(S.cfg); crop = [...S.crop]; drawPhoto(); return; }
+    }
+  }
+  const [a, b, c, d] = crop, sw = Math.max(1, Math.round((c - a) * photo.width)), sh = Math.max(1, Math.round((d - b) * photo.height));
+  const px = photo.getContext('2d').getImageData(Math.round(a * photo.width), Math.round(b * photo.height), sw, sh).data, cfg = readCfg();
+  pending = { ...cfg, id: ++jobId, px: new Uint8Array(px), pal: palBytes, sw, sh, W: cfg.W, H: clamp(Math.round(cfg.W * sh / sw), 1, 400), cfg, crop: [...crop], key: proj.key };
+  $('busy').hidden = false;
+  worker ? worker.postMessage(pending) : setTimeout(runLocal, 30);
+}
+function finish(r) {
+  if (!pending || r.id !== pending.id || pending.key !== proj.key) return;
+  const j = pending; pending = null; $('busy').hidden = true;
+  if (S) push();
+  const size = !S || S.W !== r.W || S.H !== r.H;
+  S = { W: r.W, H: r.H, cells: r.cells, segs: r.segs, done: new Uint8Array(r.W * r.H), sym: {}, cfg: j.cfg, crop: j.crop };
+  stats().list.forEach(e => giveSym(e.t));
+  if (size) fit(); changed();
+}
+
+/* ---------- Side lists ---------- */
+function changed() { mini = null; panel(); draw(); saveSoon(); }
+function panel() {
+  if (!S) return;
+  const st = stats(), left = st.total - st.done;
+  if (hi >= 0 && !st.list.some(e => e.t === hi)) hi = -1;
+  $('left').textContent = fmt(left); $('lefts').textContent = `av ${fmt(st.total)} stygn kvar`; $('prog').value = st.total ? st.done / st.total : 0;
+  $('undo').disabled = !undo.length; $('redo').disabled = !redo.length; $('clear').disabled = !st.done;
+  $('pick').hidden = hi < 0; $('pick').style.display = hi < 0 ? 'none' : 'grid'; if (hi >= 0) $('swap').value = hi;
+  const focus = document.activeElement?.dataset?.t, top = $('list').children.length;
+  $('list').innerHTML = st.list.map(e => `<li><button data-t="${e.t}" aria-pressed="${e.t === hi}"><canvas width="64" height="64"></canvas><span><b>DMC ${PAL[e.t].code}</b><span class="s">${PAL[e.t].name}</span></span><span class="r"><b>${e.d === e.n ? 'Klar' : fmt(e.n - e.d) + ' kvar'}</b><span class="s">av ${fmt(e.n)}, ${skeins(e.n)} ${skeins(e.n) === 1 ? 'docka' : 'dockor'}</span></span></button></li>`).join('');
+  for (const b of $('list').querySelectorAll('button')) {
+    const t = +b.dataset.t, c = b.querySelector('canvas').getContext('2d'); c.fillStyle = PAL[t].hex; c.fillRect(0, 0, 64, 64);
+    c.fillStyle = c.strokeStyle = PAL[t].dark ? '#fff' : '#000'; drawSym(c, symOf(t), 32, 32, 21); if (t == focus && top) b.focus({ preventScroll: true });
+  }
+  $('back').textContent = S.segs.length ? `Efterstygn: DMC ${PAL[BACK].code} ${PAL[BACK].name}, en tråd.` : '';
+  $('size').textContent = `${S.W} × ${S.H} stygn blir ${cm(S.W)} × ${cm(S.H)} cm.`;
+  hint();
+}
+function hint() {
+  $('hint').textContent = { pan: 'Dra för att flytta, zooma med hjul eller två fingrar. Klicka på en ruta för att lyfta fram färgen.', done: hi >= 0 ? `Dra över rutor för att markera DMC ${PAL[hi].code}. Andra färger påverkas inte.` : 'Dra över rutor som är sydda. Klicka på en markerad ruta för att ta bort markeringen.', paint: hi >= 0 ? `Målar med DMC ${PAL[hi].code}.` : 'Välj först en färg i trådlistan.', erase: 'Dra över rutor som inte ska sys.' }[tool];
+}
+function select(t) { hi = hi === t ? -1 : t; panel(); draw(); }
+$('swap').innerHTML = PAL.map((p, i) => `<option value="${i}">${p.code} ${p.name}</option>`).join('');
+$('list').onclick = e => { const b = e.target.closest('button'); if (b) select(+b.dataset.t); };
+$('swap').onchange = () => { const to = +$('swap').value, from = hi; if (from < 0 || to === from) return; push(); const had = S.cells.includes(to); for (let i = 0; i < S.cells.length; i++) if (S.cells[i] === from) S.cells[i] = to; if (!had) S.sym[to] = S.sym[from]; delete S.sym[from]; hi = to; changed(); };
+$('alldone').onclick = () => { if (hi < 0) return; push(); for (let i = 0; i < S.cells.length; i++) if (S.cells[i] === hi) S.done[i] = 1; changed(); };
+
+/* ---------- Chart ---------- */
+const cv = $('chart'), RUL = 28; let raf = 0;
+const draw = () => { raf ||= requestAnimationFrame(() => { raf = 0; paint(); }); };
+function fit() { const w = cv.clientWidth, h = cv.clientHeight; if (!S || !w) return; V.s = Math.max(.5, Math.min((w - RUL - 12) / S.W, (h - RUL - 12) / S.H)); V.x = RUL + (w - RUL - S.W * V.s) / 2; V.y = RUL + (h - RUL - S.H * V.s) / 2; fitted = true; draw(); }
+function miniMap() {
+  mini = document.createElement('canvas'); mini.width = S.W; mini.height = S.H; const c = mini.getContext('2d'), d = c.createImageData(S.W, S.H);
+  for (let i = 0; i < S.cells.length; i++) { const t = S.cells[i]; if (t === EMPTY) continue; const q = hi >= 0 && t !== hi ? PAL[t].pale : PAL[t].rgb; d.data.set([...q, 255], i * 4); }
+  c.putImageData(d, 0, 0); mini.hi = hi;
+}
+function grid(c, x, y, s, x0, y0, x1, y1) {
+  for (const [every, col, w] of [[1, '#0002', 1], [5, '#0005', 1], [10, '#000a', 1.5]]) {
+    if (s * every < 4) continue; c.strokeStyle = col; c.lineWidth = w; c.beginPath();
+    for (let i = Math.ceil(x0 / every) * every; i <= x1; i += every) { c.moveTo(x + i * s, y + y0 * s); c.lineTo(x + i * s, y + y1 * s); }
+    for (let i = Math.ceil(y0 / every) * every; i <= y1; i += every) { c.moveTo(x + x0 * s, y + i * s); c.lineTo(x + x1 * s, y + i * s); }
+    c.stroke();
+  }
+}
+function chart(c, x, y, s, x0, y0, x1, y1, h, marks) {
+  if (!mini || mini.hi !== h) { const k = hi; hi = h; miniMap(); hi = k; }
+  c.imageSmoothingEnabled = false; if (x1 > x0 && y1 > y0) c.drawImage(mini, x0, y0, x1 - x0, y1 - y0, x + x0 * s, y + y0 * s, (x1 - x0) * s, (y1 - y0) * s);
+  grid(c, x, y, s, x0, y0, x1, y1);
+  for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) {
+    const k = j * S.W + i, t = S.cells[k]; if (t === EMPTY) continue;
+    const dim = h >= 0 && t !== h, px = x + i * s, py = y + j * s;
+    if (marks && S.done[k]) { // sewn: white veil and a red cross
+      c.fillStyle = '#fff9'; c.fillRect(px, py, s, s);
+      if (s >= 5 && !dim) { c.strokeStyle = '#d3122a'; c.lineWidth = Math.max(1, s * .13); c.beginPath(); c.moveTo(px + s * .2, py + s * .2); c.lineTo(px + s * .8, py + s * .8); c.moveTo(px + s * .8, py + s * .2); c.lineTo(px + s * .2, py + s * .8); c.stroke(); }
+      continue;
+    }
+    if (s < 7 || (dim && s < 14)) continue;
+    c.fillStyle = c.strokeStyle = dim ? '#0003' : PAL[t].dark ? '#fff' : '#000'; drawSym(c, symOf(t), px + s / 2, py + s / 2, s * .34);
+  }
+  if (h >= 0 && s >= 12) { // run length after each unbroken run of the chosen colour
+    c.font = `600 ${s * .55}px Arial,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (let j = y0; j < y1; j++) for (let i = 0, n = 0; i <= S.W; i++) {
+      if (i < S.W && S.cells[j * S.W + i] === h) { n++; continue; }
+      if (n > 1 && i >= x0 && i <= x1) { c.fillStyle = '#ffffffd9'; c.fillRect(x + i * s + 1, y + j * s + 1, s - 2, s - 2); c.fillStyle = '#000'; c.fillText(n, x + (i + .5) * s, y + (j + .5) * s, s - 2); } n = 0;
+    }
+  }
+  c.strokeStyle = h >= 0 ? PAL[BACK].hex + '55' : PAL[BACK].hex; c.lineWidth = Math.max(1, s * .16); c.lineCap = 'round'; c.beginPath();
+  const g = S.segs; for (let i = 0; i < g.length; i += 4) { if (Math.max(g[i], g[i + 2]) < x0 || Math.min(g[i], g[i + 2]) > x1 || Math.max(g[i + 1], g[i + 3]) < y0 || Math.min(g[i + 1], g[i + 3]) > y1) continue; c.moveTo(x + g[i] * s, y + g[i + 1] * s); c.lineTo(x + g[i + 2] * s, y + g[i + 3] * s); }
+  c.stroke(); c.lineCap = 'butt'; c.strokeStyle = '#000'; c.lineWidth = 2; c.strokeRect(x, y, S.W * s, S.H * s);
+}
+function rulers(c, w, h, x, y, s) {
+  c.fillStyle = '#fff'; c.fillRect(0, 0, w, RUL); c.fillRect(0, 0, RUL, h); c.fillStyle = '#000'; c.strokeStyle = '#000'; c.lineWidth = 1; c.font = '12px Arial,sans-serif'; c.textBaseline = 'middle';
+  const step = [5, 10, 20, 50, 100].find(q => q * s >= 28) || 100; c.beginPath();
+  for (let i = 0; i <= S.W; i += step) { const p = x + i * s; if (p < RUL || p > w) continue; c.moveTo(p, RUL - 6); c.lineTo(p, RUL); c.textAlign = 'center'; c.fillText(i, p, 11); }
+  for (let i = 0; i <= S.H; i += step) { const p = y + i * s; if (p < RUL || p > h) continue; c.moveTo(RUL - 5, p); c.lineTo(RUL, p); c.textAlign = 'right'; c.fillText(i, RUL - 6, p); }
+  c.stroke();
+}
+function paint() {
+  const w = cv.clientWidth, h = cv.clientHeight, r = Math.min(3, devicePixelRatio || 1), c = cv.getContext('2d');
+  if (!w || !h) return;
+  if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+  c.setTransform(r, 0, 0, r, 0, 0); c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); if (!S) return;
+  const { x, y, s } = V, q = (v, m) => clamp(v, 0, m);
+  chart(c, x, y, s, q(Math.floor((RUL - x) / s), S.W), q(Math.floor((RUL - y) / s), S.H), q(Math.ceil((w - x) / s), S.W), q(Math.ceil((h - y) / s), S.H), hi, true); rulers(c, w, h, x, y, s);
+}
+new ResizeObserver(() => fitted ? fit() : draw()).observe(cv);
+function zoom(f, cx = cv.clientWidth / 2, cy = cv.clientHeight / 2) { const s = clamp(V.s * f, .5, 60); V.x = cx - (cx - V.x) * s / V.s; V.y = cy - (cy - V.y) * s / V.s; V.s = s; fitted = false; keep(); draw(); }
+function keep() { if (!S) return; const m = 60; V.x = clamp(V.x, m - S.W * V.s, cv.clientWidth - m); V.y = clamp(V.y, m - S.H * V.s, cv.clientHeight - m); }
+
+/* ---------- Pointer: mouse, pen and touch ---------- */
+const ptr = new Map(); let stroke = null, pinch = null, moved = 0;
+const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+const cellAt = ([x, y]) => { const i = Math.floor((x - V.x) / V.s), j = Math.floor((y - V.y) / V.s); return x < RUL || y < RUL || i < 0 || j < 0 || i >= S.W || j >= S.H ? -1 : j * S.W + i; };
+function apply(k) {
+  if (k < 0) return; const t = S.cells[k];
+  if (tool === 'done') { if (t === EMPTY || (hi >= 0 && t !== hi)) return; stroke.val ??= S.done[k] ? 0 : 1; if (S.done[k] === stroke.val) return; before(); S.done[k] = stroke.val; }
+  else { const v = tool === 'paint' ? hi : EMPTY; if (t === v) return; before(); S.cells[k] = v; S.done[k] = 0; if (v !== EMPTY) giveSym(v); mini = null; }
+  draw();
+}
+const before = () => { if (!stroke.hit) { push(); stroke.hit = true; } };
+function lineTo(p) { const [a, b] = stroke.at, n = Math.max(1, Math.ceil(Math.hypot(p[0] - a, p[1] - b) / (V.s / 2))); for (let i = 1; i <= n; i++) apply(cellAt([a + (p[0] - a) * i / n, b + (p[1] - b) * i / n])); stroke.at = p; }
+cv.onpointerdown = e => {
+  if (!S || e.button > 1) return; try { cv.setPointerCapture(e.pointerId); } catch {} ptr.set(e.pointerId, at(e)); moved = 0;
+  if (ptr.size === 2) { // second finger: the first was the start of a pinch, take back its mark
+    if (stroke?.hit) { S = undo.pop(); mini = null; } stroke = null; const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; draw(); return;
+  }
+  if (tool !== 'pan' && e.button === 0 && ptr.size === 1) { if (tool === 'paint' && hi < 0) { toast('Välj en färg i trådlistan först.'); return; } stroke = { at: at(e) }; apply(cellAt(at(e))); }
+};
+cv.onpointermove = e => {
+  const o = ptr.get(e.pointerId); if (!o || !S) return; const p = at(e); ptr.set(e.pointerId, p);
+  if (pinch && ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2; V.x += x - pinch.x; V.y += y - pinch.y; zoom(d / (pinch.d || 1), x, y); pinch = { d, x, y }; moved = 99; return; }
+  if (stroke) { lineTo(p); return; }
+  if (pinch || (tool !== 'pan' && !(e.buttons & 4))) return;
+  moved += Math.abs(p[0] - o[0]) + Math.abs(p[1] - o[1]); if (moved < 5) return; V.x += p[0] - o[0]; V.y += p[1] - o[1]; fitted = false; keep(); draw();
+};
+const lift = e => {
+  if (!ptr.delete(e.pointerId)) return;
+  if (stroke) { const h = stroke.hit; stroke = null; if (h) changed(); }
+  else if (tool === 'pan' && !pinch && moved < 5 && e.type === 'pointerup' && e.button === 0) { const k = cellAt(at(e)); if (k >= 0 && S.cells[k] !== EMPTY) select(S.cells[k]); else if (hi >= 0) select(hi); }
+  if (!ptr.size) pinch = null;
+};
+cv.onpointerup = cv.onpointercancel = lift;
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-clamp(e.deltaY * (e.deltaMode ? 30 : 1), -240, 240) * (e.ctrlKey ? .01 : .0018)), ...at(e)); }, { passive: false });
+for (const t of ['gesturestart', 'gesturechange']) cv.addEventListener(t, e => e.preventDefault()); // Safari page zoom
+$('zin').onclick = () => zoom(1.4); $('zout').onclick = () => zoom(1 / 1.4); $('fit').onclick = fit;
+cv.onkeydown = e => { const d = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key]; if (d) { V.x += d[0]; V.y += d[1]; fitted = false; keep(); draw(); e.preventDefault(); } else if (e.key === '+') zoom(1.4); else if (e.key === '-') zoom(1 / 1.4); };
+addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || $('dlg').open) return; const k = e.key.toLowerCase(); if (k === 'z' && !e.shiftKey) { e.preventDefault(); travel(undo, redo); } else if (k === 'y' || k === 'z') { e.preventDefault(); travel(redo, undo); } });
+for (const b of document.querySelectorAll('[data-tool]')) b.onclick = () => { tool = b.dataset.tool; for (const q of document.querySelectorAll('[data-tool]')) q.setAttribute('aria-pressed', q === b); cv.style.cursor = tool === 'pan' ? 'grab' : 'crosshair'; hint(); };
+cv.style.cursor = 'grab';
+$('undo').onclick = () => travel(undo, redo); $('redo').onclick = () => travel(redo, undo);
+$('clear').onclick = async () => { const n = S.done.reduce((a, b) => a + b, 0); if (n && await ask('Börja om?', `Alla ${fmt(n)} markeringar tas bort. Mönstret och färgerna är kvar.`, 'Ta bort markeringar')) { push(); S.done.fill(0); changed(); } };
+
+/* ---------- Photo and crop ---------- */
+const pc = $('photo'); let cs = null;
+function drawPhoto() {
+  if (!photo) return; const w = 600, h = Math.round(600 * photo.height / photo.width), c = pc.getContext('2d'); pc.width = w; pc.height = h; c.drawImage(photo, 0, 0, w, h);
+  const [a, b, d, e] = crop; if (a || b || d < 1 || e < 1) { c.fillStyle = '#2b0d16aa'; c.beginPath(); c.rect(0, 0, w, h); c.rect(a * w, b * h, (d - a) * w, (e - b) * h); c.fill('evenodd'); c.strokeStyle = '#fff'; c.lineWidth = 4; c.strokeRect(a * w, b * h, (d - a) * w, (e - b) * h); }
+}
+const pp = e => { const b = pc.getBoundingClientRect(); return [clamp((e.clientX - b.left) / b.width, 0, 1), clamp((e.clientY - b.top) / b.height, 0, 1)]; };
+pc.onpointerdown = e => { if (!photo) return; try { pc.setPointerCapture(e.pointerId); } catch {} cs = { p: pp(e), old: [...crop] }; };
+pc.onpointermove = e => { if (!cs) return; const [x, y] = pp(e), [a, b] = cs.p; crop = [Math.min(a, x), Math.min(b, y), Math.max(a, x), Math.max(b, y)]; drawPhoto(); };
+pc.onpointerup = pc.onpointercancel = e => { if (!cs) return; if (e.type !== 'pointerup' || (crop[2] - crop[0]) * photo.width < 20 || (crop[3] - crop[1]) * photo.height < 20) crop = cs.old; cs = null; drawPhoto(); request(0); };
+$('whole').onclick = () => { crop = [0, 0, 1, 1]; drawPhoto(); request(0); };
+for (const i of NUM) $(i).addEventListener($(i).type === 'range' ? 'change' : 'input', () => request()); // regenerate on release
+for (const i of NUM) $(i).addEventListener('input', labels);
+
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('bilden kan inte läsas')); i.src = src; });
+function toCanvas(img) { const k = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k)); const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); return c; }
+function keyOf(b) { let a = 2166136261, c = 5381; for (let i = 0; i < b.length; i++) { a = Math.imul(a ^ b[i], 16777619); c = Math.imul(c, 33) + b[i] | 0; } return `${b.length}-${(a >>> 0).toString(36)}-${(c >>> 0).toString(36)}`; }
+async function openFile(f) {
+  if (!f) return;
+  try {
+    if (/json$/i.test(f.type) || /\.json$/i.test(f.name)) {
+      const r = JSON.parse(await f.text()); check(r); const own = await db('get', r.key).catch(() => null);
+      if (own && own.saved > r.saved && !await ask('Ersätta sparat arbete?', `Den här enheten har en nyare version av ”${r.name}” än projektfilen.`, 'Använd projektfilen')) return;
+      await flush(); await restore(r); saveSoon(); toast(`”${r.name}” är öppnat.`); return;
+    }
+    const key = keyOf(new Uint8Array(await f.arrayBuffer())); await flush();
+    const old = await db('get', key).catch(() => null);
+    if (old) { await restore(old); const s = stats(); toast(`Välkommen tillbaka. ${fmt(s.done)} av ${fmt(s.total)} stygn är klara.`); return; }
+    const u = URL.createObjectURL(f); let c; try { c = toCanvas(await loadImg(u)); } finally { URL.revokeObjectURL(u); }
+    begin(c, { key, name: f.name });
+  } catch (e) { console.warn(e); toast(/json/i.test(f.name) ? 'Filen är ingen giltig projektfil.' : 'Bilden kan inte läsas här. Prova en JPG eller PNG.'); }
+}
+function begin(c, p) { photo = c; proj = p; proj.img = null; crop = [0, 0, 1, 1]; S = null; undo = []; redo = []; hi = -1; pending = null; drawPhoto(); request(0); }
+$('file').onchange = e => { const f = e.target.files[0]; openFile(f); e.target.value = ''; };
+addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drop'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drop'); });
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drop'); openFile(e.dataTransfer.files[0]); });
+
+/* ---------- Saving: one record per picture in IndexedDB ---------- */
+let dbp, saveT, warned = false;
+const open = () => dbp ||= new Promise((ok, no) => { const r = indexedDB.open('korsstygn', 1); r.onupgradeneeded = () => r.result.createObjectStore('p', { keyPath: 'key' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const db = async (op, arg) => { const d = await open(); return new Promise((ok, no) => { const r = d.transaction('p', op === 'put' ? 'readwrite' : 'readonly').objectStore('p')[op](arg); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); };
+const b64 = a => { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
+const un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function encodePhoto() { const d = photo.getContext('2d').getImageData(0, 0, photo.width, photo.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] < 255) return photo.toDataURL('image/png'); return photo.toDataURL('image/jpeg', .9); }
+// Threads are stored by DMC code so a later palette change cannot shift them.
+function record() {
+  proj.img ||= encodePhoto(); const ts = stats().list.map(e => e.t), ix = new Map(ts.map((t, i) => [t, i]));
+  return { v: 1, key: proj.key, name: proj.name, saved: Date.now(), img: proj.img, W: S.W, H: S.H, cfg: S.cfg, crop: S.crop, threads: ts.map(t => [PAL[t].code, S.sym[t]]), cells: b64(S.cells.map(t => t === EMPTY ? EMPTY : ix.get(t))), done: b64(S.done), segs: b64(S.segs) };
+}
+function check(r) { const n = r && r.W * r.H; if (!r || r.v !== 1 || typeof r.key !== 'string' || typeof r.name !== 'string' || !/^data:image\/(png|jpeg);base64,/.test(r.img) || !(r.W > 0 && r.W <= 250 && r.H > 0 && r.H <= 400) || !Number.isInteger(n) || !Array.isArray(r.crop) || r.crop.length !== 4 || !r.crop.every(Number.isFinite) || !r.cfg || !NUM.every(k => Number.isFinite(r.cfg[k])) || un(r.cells).length !== n * 2 || un(r.done).length !== n || un(r.segs).length % 8) throw new Error('fel format'); }
+async function restore(r) {
+  const c = toCanvas(await loadImg(r.img)), ts = r.threads.map(([code]) => PAL.findIndex(p => p.code === code)), sym = {};
+  r.threads.forEach(([, y], i) => { if (ts[i] >= 0) sym[ts[i]] = clamp(y | 0, 0, SYM.length - 1); });
+  photo = c; proj = { key: r.key, name: r.name, img: r.img }; pending = null; clearTimeout(genT); $('busy').hidden = true; undo = []; redo = []; hi = -1; crop = [...r.crop]; writeCfg(r.cfg);
+  S = { W: r.W, H: r.H, cells: new Uint16Array(un(r.cells).buffer).map(i => ts[i] >= 0 ? ts[i] : EMPTY), done: un(r.done), segs: new Uint16Array(un(r.segs).buffer), sym, cfg: readCfg(), crop: [...r.crop] };
+  drawPhoto(); mini = null; fit(); panel(); try { localStorage.setItem('korsstygn-senast', r.key); } catch {} recent();
+}
+function saveSoon() { clearTimeout(saveT); saveT = setTimeout(flush, 350); }
+async function flush() {
+  if (!saveT || !S) return; clearTimeout(saveT); saveT = 0;
+  try { await db('put', record()); try { localStorage.setItem('korsstygn-senast', proj.key); } catch {} recent(); }
+  catch (e) { console.warn(e); if (!warned) { warned = true; toast('Webbläsaren kan inte spara här. Använd ”Spara projektfil” för att behålla markeringarna.'); } }
+}
+async function recent() {
+  try { const d = await open(), all = []; await new Promise((ok, no) => { const r = d.transaction('p').objectStore('p').openCursor(); r.onsuccess = () => { const c = r.result; if (!c) return ok(); all.push([c.value.key, c.value.name, c.value.saved]); c.continue(); }; r.onerror = no; });
+    all.sort((a, b) => b[2] - a[2]); $('old').replaceChildren(...all.map(([k, n]) => new Option(n, k, false, k === proj.key))); $('oldl').hidden = all.length < 2; } catch {}
+}
+$('old').onchange = async () => { const k = $('old').value; await flush(); const r = await db('get', k).catch(() => null); if (r) restore(r); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); }); addEventListener('pagehide', flush);
+
+/* ---------- Downloads ---------- */
+let dl = null; const hosted = !!window.claude?.use;
+if (hosted) { for (const i of ['pdf', 'png', 'proj']) $(i).hidden = true; window.claude.use('downloads').then(d => { dl = d; if (d) for (const i of ['pdf', 'png', 'proj']) $(i).hidden = false; }).catch(() => {}); }
+const base = () => proj.name.replace(/\.[^.]+$/, '').replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'monster';
+async function save(name, blob) {
+  if (dl) { try { await dl.save({ filename: name, data: blob }); } catch (e) { console.warn(e); toast('Filen sparades inte.'); } return; }
+  const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+$('proj').onclick = () => S && save(base() + '-korsstygn.json', new Blob([JSON.stringify(record())], { type: 'application/json' }));
+$('png').onclick = () => {
+  if (!S) return; const s = Math.min(20, Math.floor(4000 / Math.max(S.W, S.H))), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = S.W * s + RUL + 10; c.height = S.H * s + RUL + 10;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); chart(g, RUL, RUL, s, 0, 0, S.W, S.H, -1, false); rulers(g, c.width, c.height, RUL, RUL, s); mini = null;
+  c.toBlob(b => b ? save(base() + '-monster.png', b) : toast('Bilden blev för stor för webbläsaren.'));
+};
+$('pdf').onclick = async () => { if (!S) return; $('pdf').disabled = true; try { await save(base() + '-monster.pdf', await makePdf()); } catch (e) { console.warn(e); toast('Det gick inte att skapa PDF-filen.'); } $('pdf').disabled = false; };
+
+async function makePdf() {
+  const PW = 595, PH = 842, M = 40, COLS = 50, ROWS = 70, C = 10, st = stats(), g = S.segs;
+  const latin = s => Uint8Array.from(s, ch => { const k = ch.charCodeAt(0); return k < 256 ? k : { 8211: 150, 8221: 148, 8722: 45 }[k] ?? 63; });
+  const n2 = v => +v.toFixed(2), rgb = t => PAL[t].rgb.map(v => n2(v / 255)).join(' ');
+  const esc = s => String(s).replace(/\s/g, ' ').replace(/[\\()]/g, '\\$&');
+  const text = (x, y, s, z = 10, b = 0) => `BT /${b ? 'B' : 'R'} ${z} Tf ${n2(x)} ${n2(PH - y)} Td (${esc(s)}) Tj ET\n`;
+  const obj = [], add = b => obj.push(b), parts = [], enc = latin;
+  const stream = async (dict, s) => {
+    let d = enc(s), fl = '';
+    if (window.CompressionStream) { d = new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()); fl = '/Filter/FlateDecode'; }
+    return add([`<<${dict}${fl}/Length ${d.length}>>stream\n`, d, '\nendstream']);
+  };
+  add('<</Type/Catalog/Pages 2 0 R>>'); add(''); add('<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>'); add('<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>');
+  const xo = {}; let xs = '';
+  for (const { t } of st.list) {
+    const k = S.sym[t]; if (xo[k]) continue; const y = SYM[k], r = C * .33; let s = `${n2(r * .28)} w\n`;
+    if (typeof y === 'string') s += `BT /B 8 Tf ${{ L: -2.4, T: -2.4, Z: -2.4, F: -2.4 }[y] ?? (/\d/.test(y) ? -2.2 : -2.8)} -2.9 Td (${y}) Tj ET`;
+    else for (const q of y) s += q.p.map(([a, b], i) => `${n2(a * r)} ${n2(-b * r)} ${i ? 'l' : 'm'}`).join(' ') + (q.f ? ' f\n' : q.c ? ' s\n' : ' S\n');
+    xo[k] = await stream('/Type/XObject/Subtype/Form/BBox[-6 -6 6 6]/Resources<</Font<</B 4 0 R>>>>', s); xs += `/S${k} ${xo[k]} 0 R`;
+  }
+  const pages = [];
+  const cells = (ox, oy, s, x0, y0, x1, y1, sym) => { // y grows downwards from the page top
+    let o = '';
+    for (let j = y0; j < y1; j++) for (let i = x0; i < x1;) { const t = S.cells[j * S.W + i]; let e = i + 1; while (e < x1 && S.cells[j * S.W + e] === t) e++; if (t !== EMPTY) o += `${rgb(t)} rg ${n2(ox + (i - x0) * s)} ${n2(PH - oy - (j - y0 + 1) * s)} ${n2((e - i) * s)} ${n2(s)} re f\n`; i = e; }
+    if (sym) for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const t = S.cells[j * S.W + i]; if (t !== EMPTY) o += `q ${PAL[t].dark ? '1 g 1 G' : '0 g 0 G'} 1 0 0 1 ${n2(ox + (i - x0 + .5) * s)} ${n2(PH - oy - (j - y0 + .5) * s)} cm /S${S.sym[t]} Do Q\n`; }
+    return o;
+  };
+  const back = (ox, oy, s, x0, y0, x1, y1) => { let o = `q ${n2(ox)} ${n2(PH - oy - (y1 - y0) * s)} ${n2((x1 - x0) * s)} ${n2((y1 - y0) * s)} re W n ${rgb(BACK)} RG 1 J ${n2(Math.max(.4, s * .15))} w\n`; const f = (x, y) => `${n2(ox + (x - x0) * s)} ${n2(PH - oy - (y - y0) * s)}`; for (let i = 0; i < g.length; i += 4) if (Math.max(g[i], g[i + 2]) >= x0 && Math.min(g[i], g[i + 2]) <= x1 && Math.max(g[i + 1], g[i + 3]) >= y0 && Math.min(g[i + 1], g[i + 3]) <= y1) o += `${f(g[i], g[i + 1])} m ${f(g[i + 2], g[i + 3])} l\n`; return o + 'S Q\n'; };
+  const nx = Math.ceil(S.W / COLS), ny = Math.ceil(S.H / ROWS);
+  // Cover: picture of the finished piece with the page division
+  const k = Math.min((PW - 2 * M) / S.W, 560 / S.H), ox = (PW - S.W * k) / 2;
+  let o = text(M, 62, base(), 22, 1) + text(M, 84, `${S.W} × ${S.H} stygn, ${cm(S.W)} × ${cm(S.H)} cm på ${S.cfg.ct} ct aida, ${st.list.length} färger, ${fmt(st.total)} stygn`, 11) + cells(ox, 110, k, 0, 0, S.W, S.H, false) + back(ox, 110, k, 0, 0, S.W, S.H) + '0 G 0.8 w\n';
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const w = Math.min(COLS, S.W - i * COLS), h = Math.min(ROWS, S.H - j * ROWS); o += `${n2(ox + i * COLS * k)} ${n2(PH - 110 - (j * ROWS + h) * k)} ${n2(w * k)} ${n2(h * k)} re S\n`; }
+  o += '0 g\n' + text(M, 110 + S.H * k + 22, 'Sy korsstygn med två trådar och efterstygn med en tråd. Rutorna i bilden visar mönstersidorna.', 10) + text(M, 110 + S.H * k + 38, 'Trådfärger på skärm och papper är ungefärliga. Jämför med DMC:s färgkarta före köp.', 10); pages.push(o);
+  // Thread list
+  for (let i = 0; i < st.list.length; i += 32) {
+    o = text(M, 62, 'Trådlista', 18, 1) + text(M, 90, 'Symbol', 10, 1) + text(95, 90, 'DMC', 10, 1) + text(150, 90, 'Färg', 10, 1) + text(380, 90, 'Stygn', 10, 1) + text(450, 90, 'Dockor à 8 m', 10, 1);
+    st.list.slice(i, i + 32).forEach((e, r) => { const y = 112 + r * 21; o += `${rgb(e.t)} rg 0 G 0.4 w ${M} ${PH - y - 5} 30 17 re B\nq ${PAL[e.t].dark ? '1 g 1 G' : '0 g 0 G'} 1.3 0 0 1.3 ${M + 15} ${PH - y + 3.5} cm /S${S.sym[e.t]} Do Q\n0 g\n` + text(95, y, PAL[e.t].code, 11, 1) + text(150, y, PAL[e.t].name, 11) + text(380, y, fmt(e.n), 11) + text(450, y, skeins(e.n), 11); });
+    if (g.length && i + 32 >= st.list.length) o += text(M, 112 + (st.list.length - i) * 21 + 8, `Efterstygn: DMC ${PAL[BACK].code} ${PAL[BACK].name}`, 11);
+    pages.push(o);
+  }
+  // Chart pages
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const x0 = i * COLS, y0 = j * ROWS, x1 = Math.min(S.W, x0 + COLS), y1 = Math.min(S.H, y0 + ROWS), X0 = 55, Y0 = 82, w = (x1 - x0) * C, h = (y1 - y0) * C;
+    o = text(M, 48, `Mönstersida ${j * nx + i + 1} av ${nx * ny}`, 13, 1) + text(M, 63, `Kolumn ${x0 + 1}–${x1}, rad ${y0 + 1}–${y1}`, 10) + cells(X0, Y0, C, x0, y0, x1, y1, true);
+    for (const [ev, lw, gr] of [[1, .25, .55], [10, 1, 0]]) { o += `${gr} G ${lw} w\n`; for (let a = x0; a <= x1; a++) if (a % ev === 0 || a === x1) o += `${X0 + (a - x0) * C} ${PH - Y0} m ${X0 + (a - x0) * C} ${PH - Y0 - h} l\n`; for (let a = y0; a <= y1; a++) if (a % ev === 0 || a === y1) o += `${X0} ${PH - Y0 - (a - y0) * C} m ${X0 + w} ${PH - Y0 - (a - y0) * C} l\n`; o += 'S\n'; }
+    o += back(X0, Y0, C, x0, y0, x1, y1) + '0 g\n'; for (let a = x0 + 10; a <= x1; a += 10) o += text(X0 + (a - x0) * C - 6, Y0 - 4, a, 8); for (let a = y0 + 10; a <= y1; a += 10) o += text(X0 - 18, Y0 + (a - y0) * C + 3, a, 8); pages.push(o);
+  }
+  const ids = [];
+  for (let i = 0; i < pages.length; i++) { const s = await stream('', pages[i] + '0 g\n' + text(PW - M - 60, PH - 14, `Sida ${i + 1} av ${pages.length}`, 9)); ids.push(add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</Font<</R 3 0 R/B 4 0 R>>/XObject<<${xs}>>>>/Contents ${s} 0 R>>`)); }
+  obj[1] = `<</Type/Pages/Count ${ids.length}/Kids[${ids.map(i => i + ' 0 R').join(' ')}]>>`;
+  let pos = 0; const put = b => { const u = typeof b === 'string' ? enc(b) : b; parts.push(u); pos += u.length; }, off = [];
+  put('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'); obj.forEach((b, i) => { off.push(pos); put(`${i + 1} 0 obj\n`); (Array.isArray(b) ? b : [b]).forEach(put); put('\nendobj\n'); });
+  const xr = pos; put(`xref\n0 ${obj.length + 1}\n0000000000 65535 f \n${off.map(v => String(v).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size ${obj.length + 1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+
+/* ---------- Built-in example ---------- */
+function sample() {
+  const c = document.createElement('canvas'); c.width = 800; c.height = 640; const g = c.getContext('2d', { willReadFrequently: true });
+  for (const m of [1, -1]) {
+    g.save(); g.translate(400, 300); g.scale(m, 1);
+    const wing = (path, stops, r) => { const q = g.createRadialGradient(20, 0, 10, 20, 0, r); stops.forEach(([a, b]) => q.addColorStop(a, b)); g.fillStyle = q; g.fill(new Path2D(path)); };
+    wing('M15 20C90 40 230 50 235 140C240 200 200 215 205 290C170 300 150 250 120 235C70 215 30 120 12 50Z', [[0, '#cfe08a'], [.3, '#e9c3de'], [.62, '#b77fc4'], [1, '#5c2a78']], 310);
+    wing('M12 10C60 -90 210 -260 360 -265C385 -190 350 -60 285 0C210 60 80 45 12 25Z', [[0, '#d7e79a'], [.22, '#8ed0e6'], [.45, '#dcb0dc'], [.75, '#9a5fb5'], [1, '#54256e']], 430);
+    g.fillStyle = '#f7d43c'; for (const [x, y, r] of [[285, -190, 24], [235, -140, 17], [300, -125, 15], [185, 150, 15]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    g.strokeStyle = '#4a2430'; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(4, -70); g.quadraticCurveTo(30, -150, 85, -195); g.stroke(); g.restore();
+  }
+  g.fillStyle = '#6b3a34'; g.beginPath(); g.ellipse(400, 320, 18, 105, 0, 0, 7); g.fill(); g.beginPath(); g.arc(400, 212, 21, 0, 7); g.fill(); return c;
+}
+async function boot() {
+  labels(); let r = null; try { const k = localStorage.getItem('korsstygn-senast'); if (k) r = await db('get', k); } catch {}
+  if (r) try { await restore(r); return; } catch (e) { console.warn(e); }
+  begin(sample(), proj); try { navigator.storage?.persist?.()?.catch?.(() => {}); } catch {}
+}
+boot();
+}
+</script>
+</body>
+</html>
